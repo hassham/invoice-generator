@@ -19,6 +19,9 @@ interface InvoicePreviewProps {
   supportingContent: SupportingContentValues;
   templateCustomization: TemplateCustomization;
   logo: string | null;
+  /** Estimates share this preview; both default to the invoice wording. */
+  documentName?: string;
+  dueDateLabel?: string;
 }
 
 function formatCurrency(amount: number): string {
@@ -59,6 +62,8 @@ export function InvoicePreview({
   supportingContent,
   templateCustomization,
   logo,
+  documentName = "Invoice",
+  dueDateLabel = "Due date",
 }: InvoicePreviewProps) {
   const itemsWithContent = lineItems.filter(
     (item) => item.description.trim().length > 0 || item.unitPrice.trim().length > 0,
@@ -88,9 +93,9 @@ export function InvoicePreview({
           </div>
         </div>
         <div className={`${styles.identity} min-w-0 text-right`}>
-          {hasLayout && <p className={styles.documentTitle}>Invoice</p>}
+          {hasLayout && <p className={styles.documentTitle}>{documentName}</p>}
           <p className="font-mono text-lg font-bold text-ink" style={hasLayout ? undefined : { color: accentColor }}>
-            {header.invoiceNumber.trim() || (hasLayout ? "Draft" : "Invoice")}
+            {header.invoiceNumber.trim() || (hasLayout ? "Draft" : documentName)}
           </p>
           <p className="text-sm text-muted">{currency}</p>
           {headerStyle === "Plain" ? <span aria-hidden="true" className="ml-auto mt-1 block h-0.5 w-7" style={{ backgroundColor: accentColor }} /> : null}
@@ -100,7 +105,7 @@ export function InvoicePreview({
       <dl className={`${styles.dates} mt-6 grid grid-cols-2 gap-x-4 gap-y-1 text-sm`}>
         <dt className="text-muted">Issue date</dt>
         <dd className="text-ink">{header.issueDate || "—"}</dd>
-        <dt className="text-muted">Due date</dt>
+        <dt className="text-muted">{dueDateLabel}</dt>
         <dd className="text-ink">{header.dueDate || "—"}</dd>
         {header.reference.trim() ? (
           <>

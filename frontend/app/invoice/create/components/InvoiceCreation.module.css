@@ -22,6 +22,9 @@
   background: var(--color-paper);
 }
 
+/* Pages with the sticky site header: the toolbar scrolls with the form instead of hiding under it. */
+.toolbar.underHeader { position: static; }
+
 .body { padding: clamp(.85rem, 2vw, 1.25rem); }
 .start, .parties { display: grid; align-items: start; gap: .75rem; min-width: 0; }
 .party, .details { min-width: 0; }

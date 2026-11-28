@@ -8,6 +8,14 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Saved invoice, estimate editors match New invoice (2026-11-29, Claude)
+
+- User feedback on the rollout below: View invoice and New estimate still did not follow the guidelines (they kept the old stacked editor). Falls under IG-329. No Jira changes.
+- New estimate, saved invoice and saved estimate now use the New invoice layout: compact editor card, live preview (Edit/Preview tabs on phones) and folded-away template settings, via new `invoice/create/components/DocumentEditorParts.tsx`. Use it for further document editors. Payments and email history sit below. Save moved from the page heading to the foot of the form.
+- Behaviour change: New estimate has the Basic/Advanced switch and starts in Basic (Expiry Date, Reference, Ship To, discounts and notes/terms are under Advanced); a failed save on a hidden field opens Advanced. Saved documents show every field.
+- Verification: TypeScript, ESLint, 863/863 frontend tests and the production build passed. 98 route captures at 1360px and 390px showed no page errors or horizontal overflow; save, validation, template and preview states checked in the browser. Not deployed, not pushed.
+- Found, not fixed (pre-existing): the saved invoice's in-form "Amount Due" ignores recorded payments (the summary tile is correct); a failed "Mark as Issued" shows no error.
+
 ## Full Bevorly component rollout (2026-11-28, Sydney, Claude)
 
 - User request: carry the accepted dashboard, register, record-form and Settings design to every remaining page, form and card. Falls under IG-329 and its To Do Subtasks IG-339 to IG-343. Jira was read (all five unassigned) and not changed.

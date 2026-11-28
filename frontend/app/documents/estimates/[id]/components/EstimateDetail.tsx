@@ -16,15 +16,15 @@ import {
   type LineItem,
   type LineItemErrors,
 } from "../../../../invoice/create/lib/lineItems";
-import { NOTES_FIELD, TERMS_FIELD } from "../../../../invoice/create/lib/supportingContent";
 import { getDefaultCustomization, sanitizeTemplateCustomization } from "../../../../invoice/create/lib/templateCustomization";
 import { fetchTemplates, type Template } from "../../../../invoice/create/lib/templates";
 import { downloadInvoicePdf } from "../../../../invoice/create/lib/invoicePdf";
+import { DocumentEditorCard, DocumentPreviewPane, DocumentTextFields } from "../../../../invoice/create/components/DocumentEditorParts";
+import styles from "../../../../invoice/create/components/InvoiceCreation.module.css";
+import { InvoiceEditorLayout } from "../../../../invoice/create/components/InvoiceEditorLayout";
 import { InvoiceHeaderSection } from "../../../../invoice/create/components/InvoiceHeaderSection";
 import { LineItemsSection } from "../../../../invoice/create/components/LineItemsSection";
 import { InvoiceTotalsSection } from "../../../../invoice/create/components/InvoiceTotalsSection";
-import { TemplateSelector } from "../../../../invoice/create/components/TemplateSelector";
-import { TemplateCustomizationPanel } from "../../../../invoice/create/components/TemplateCustomizationPanel";
 import { TextAreaField } from "../../../../invoice/create/components/TextAreaField";
 import { buildEstimatePdfPayloadFromEditable } from "../../../../lib/estimatePdf";
 import { buildEstimateSavePayload, getEstimate, toEditableEstimate, updateEstimate, type EditableEstimate, type EstimateDetail as EstimateDetailData } from "../../../../lib/estimate";
@@ -273,259 +273,262 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
 
   return (
     <div>
-      <WorkspaceHeading
-        area="estimate"
-        eyebrow="Workspace / Saved estimate"
-        title={detail.estimateNumber}
-        back={{ href: "/documents/estimates", label: "Back to estimates" }}
-        description={<StatusBadge tone={toneForInvoiceStatus(detail.status)} label={detail.status} />}
-        actions={
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saveStatus === "saving"}
-            className="workspace-button-primary min-h-11"
-          >
-            {saveStatus === "saving" ? "Saving…" : "Save"}
-          </button>
+      <InvoiceEditorLayout
+        embedded
+        workspaceHeading={
+          <>
+            <WorkspaceHeading
+              area="estimate"
+              eyebrow="Workspace / Saved estimate"
+              title={detail.estimateNumber}
+              back={{ href: "/documents/estimates", label: "Back to estimates" }}
+              description={<StatusBadge tone={toneForInvoiceStatus(detail.status)} label={detail.status} />}
+            />
+
+            <section aria-label="Estimate actions" className="invoice-action-bar">
+              <p>Estimate actions</p>
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleDownloadPdf()}
+                  disabled={pdfDownloading}
+                  className="workspace-button-secondary"
+                >
+                  {pdfDownloading ? "Generating…" : "Download PDF"}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEmailSent(false);
+                    setEmailDialogOpen(true);
+                  }}
+                  className="workspace-button-secondary"
+                >
+                  Send by Email
+                </button>
+                {detail.status === "Accepted" ? (
+                  <button
+                    type="button"
+                    onClick={() => setConvertDialogOpen(true)}
+                    className="workspace-button-secondary"
+                  >
+                    Convert to Invoice
+                  </button>
+                ) : null}
+              </div>
+            </section>
+
+            {emailDialogOpen ? (
+              <SendEstimateEmailDialog
+                estimateId={estimateId}
+                estimateNumber={detail.estimateNumber}
+                customerId={detail.customerId}
+                onClose={() => setEmailDialogOpen(false)}
+                onSent={() => {
+                  setEmailDialogOpen(false);
+                  setEmailSent(true);
+                  setEmailHistoryRefreshKey((key) => key + 1);
+                  // IG-262: sending may have just transitioned status Draft -> Sent - refetch so the
+                  // status pill/badge reflects it instead of only updating after the next full reload.
+                  getEstimate(estimateId).then((loaded) => {
+                    setDetail(loaded);
+                    setEditable((current) => (current ? { ...current, ...toEditableEstimate(loaded) } : current));
+                  });
+                }}
+              />
+            ) : null}
+
+            {convertDialogOpen ? (
+              <ConvertToInvoiceDialog estimateId={estimateId} estimateNumber={detail.estimateNumber} onClose={() => setConvertDialogOpen(false)} />
+            ) : null}
+
+            <p className="mt-2 text-xs text-muted">
+              Created {formatDateTime(detail.createdAt)} · Last updated {formatDateTime(detail.updatedAt)}
+            </p>
+
+            {pdfError ? (
+              <p role="alert" className="workspace-notice" data-kind="error">
+                {pdfError}
+              </p>
+            ) : null}
+
+            {emailSent ? (
+              <p role="status" className="workspace-notice" data-kind="success">
+                Estimate sent.
+              </p>
+            ) : null}
+
+
+            <WorkspaceMetrics
+              label="Estimate totals"
+              metrics={[
+                { label: "Subtotal", value: formatCurrency(detail.subtotal, detail.currency), tone: "lavender" },
+                { label: "Tax", value: formatCurrency(detail.taxAmount, detail.currency), tone: "paper" },
+                { label: "Total", value: formatCurrency(detail.totalAmount, detail.currency), tone: "peach" },
+              ]}
+            />
+          </>
         }
-      />
-
-      <section aria-label="Estimate actions" className="invoice-action-bar">
-        <p>Estimate actions</p>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleDownloadPdf()}
-            disabled={pdfDownloading}
-            className="workspace-button-secondary"
+        editor={
+          <DocumentEditorCard
+            toolbar={<p className="invoice-edit-kicker !mb-0 !border-0 !pb-0">Edit estimate</p>}
+            appearanceLabel="Estimate appearance"
+            templates={templates}
+            selectedTemplateId={editable.templateId}
+            templatesLoading={templatesLoading}
+            templatesError={templatesError}
+            onTemplateSelect={handleTemplateSelect}
+            customization={editable.templateCustomization}
+            onCustomizationChange={(next) => setEditable({ ...editable, templateCustomization: sanitizeTemplateCustomization(next, selectedTemplateCode) })}
           >
-            {pdfDownloading ? "Generating…" : "Download PDF"}
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setEmailSent(false);
-              setEmailDialogOpen(true);
-            }}
-            className="workspace-button-secondary"
-          >
-            Send by Email
-          </button>
-          {detail.status === "Accepted" ? (
-            <button
-              type="button"
-              onClick={() => setConvertDialogOpen(true)}
-              className="workspace-button-secondary"
-            >
-              Convert to Invoice
-            </button>
-          ) : null}
-        </div>
-      </section>
+            <div className={styles.start}>
+              <div className={styles.parties}>
+                <div className={styles.party}>
+                  <TextAreaField
+                    field={FROM_FIELD}
+                    value={editable.seller}
+                    error={sellerError}
+                    rows={3}
+                    onChange={(_name, value) => {
+                      setEditable({ ...editable, seller: value });
+                      if (sellerError) {
+                        setSellerError(validateField(value, FROM_FIELD));
+                      }
+                    }}
+                    onBlur={() => setSellerError(validateField(editable.seller, FROM_FIELD))}
+                  />
+                </div>
+                <div className={styles.party}>
+                  <TextAreaField
+                    field={BILL_TO_FIELD}
+                    value={editable.customer}
+                    error={customerError}
+                    rows={3}
+                    onChange={(_name, value) => {
+                      setEditable({ ...editable, customer: value });
+                      if (customerError) {
+                        setCustomerError(validateField(value, BILL_TO_FIELD));
+                      }
+                    }}
+                    onBlur={() => setCustomerError(validateField(editable.customer, BILL_TO_FIELD))}
+                  />
+                </div>
+                <div className={styles.party}>
+                  <TextAreaField
+                    field={SHIP_TO_FIELD}
+                    value={editable.shipTo}
+                    error={shipToError}
+                    rows={3}
+                    onChange={(_name, value) => {
+                      setEditable({ ...editable, shipTo: value });
+                      if (shipToError) {
+                        setShipToError(validateField(value, SHIP_TO_FIELD));
+                      }
+                    }}
+                    onBlur={() => setShipToError(validateField(editable.shipTo, SHIP_TO_FIELD))}
+                  />
+                </div>
+              </div>
+              <div className={styles.details}>
+                <InvoiceHeaderSection
+                  compact
+                  values={editable.header}
+                  currency={editable.currency}
+                  errors={headerErrors}
+                  advancedVisible
+                  fields={ESTIMATE_HEADER_FIELDS}
+                  legend="Estimate details"
+                  onFieldChange={handleHeaderChange}
+                  onFieldBlur={handleHeaderBlur}
+                  onCurrencyChange={(value) => setEditable({ ...editable, currency: value })}
+                />
+              </div>
+            </div>
 
-      {emailDialogOpen ? (
-        <SendEstimateEmailDialog
-          estimateId={estimateId}
-          estimateNumber={detail.estimateNumber}
-          customerId={detail.customerId}
-          onClose={() => setEmailDialogOpen(false)}
-          onSent={() => {
-            setEmailDialogOpen(false);
-            setEmailSent(true);
-            setEmailHistoryRefreshKey((key) => key + 1);
-            // IG-262: sending may have just transitioned status Draft -> Sent - refetch so the
-            // status pill/badge reflects it instead of only updating after the next full reload.
-            getEstimate(estimateId).then((loaded) => {
-              setDetail(loaded);
-              setEditable((current) => (current ? { ...current, ...toEditableEstimate(loaded) } : current));
-            });
-          }}
-        />
-      ) : null}
+            <LineItemsSection
+              compact
+              items={editable.lineItems}
+              errors={lineItemErrors}
+              onFieldChange={handleLineItemFieldChange}
+              onFieldBlur={handleLineItemFieldBlur}
+              onAdd={handleAddLineItem}
+              onMoveUp={handleMoveLineItemUp}
+              onMoveDown={handleMoveLineItemDown}
+              onDuplicate={handleDuplicateLineItem}
+              onRemove={handleRemoveLineItem}
+            />
 
-      {convertDialogOpen ? (
-        <ConvertToInvoiceDialog estimateId={estimateId} estimateNumber={detail.estimateNumber} onClose={() => setConvertDialogOpen(false)} />
-      ) : null}
+            {totals ? (
+              <InvoiceTotalsSection
+                currency={editable.currency}
+                discountType={editable.discountType}
+                discountValue={editable.discountValue}
+                discountError={discountError}
+                onDiscountTypeChange={(value: InvoiceDiscountType) => {
+                  setEditable({ ...editable, discountType: value, discountValue: value === "None" ? "" : editable.discountValue });
+                  setDiscountError(undefined);
+                }}
+                onDiscountValueChange={(value) => {
+                  setEditable({ ...editable, discountValue: value });
+                  if (discountError) {
+                    setDiscountError(validateInvoiceDiscountValue(editable.discountType, value));
+                  }
+                }}
+                onDiscountBlur={() => setDiscountError(validateInvoiceDiscountValue(editable.discountType, editable.discountValue))}
+                totals={totals}
+              />
+            ) : null}
 
-      <p className="mt-2 text-xs text-muted">
-        Created {formatDateTime(detail.createdAt)} · Last updated {formatDateTime(detail.updatedAt)}
-      </p>
+            <DocumentTextFields
+              terms={editable.terms}
+              notes={editable.notes}
+              paymentInstructions={editable.paymentInstructions}
+              onChange={(field, value) => setEditable({ ...editable, [field]: value })}
+            />
 
-      {pdfError ? (
-        <p role="alert" className="workspace-notice" data-kind="error">
-          {pdfError}
-        </p>
-      ) : null}
+            <div className={styles.actions}>
+              <button type="button" onClick={() => void handleSave()} disabled={saveStatus === "saving"}
+                className="workspace-button-primary disabled:opacity-50">
+                {saveStatus === "saving" ? "Saving…" : "Save"}
+              </button>
+            </div>
 
-      {emailSent ? (
-        <p role="status" className="workspace-notice" data-kind="success">
-          Estimate sent.
-        </p>
-      ) : null}
-
-      {saveStatus === "saved" ? (
-        <p role="status" className="workspace-notice" data-kind="success">
-          Saved.
-        </p>
-      ) : null}
-      {saveStatus === "error" ? (
-        <p role="alert" className="workspace-notice" data-kind="error">
-          <span>{saveError}</span>
-          <button type="button" onClick={() => void handleSave()} className="font-semibold underline">
-            Retry
-          </button>
-        </p>
-      ) : null}
-
-      <WorkspaceMetrics
-        label="Estimate totals"
-        metrics={[
-          { label: "Subtotal", value: formatCurrency(detail.subtotal, detail.currency), tone: "lavender" },
-          { label: "Tax", value: formatCurrency(detail.taxAmount, detail.currency), tone: "paper" },
-          { label: "Total", value: formatCurrency(detail.totalAmount, detail.currency), tone: "peach" },
-        ]}
-      />
-
-      <div className="invoice-edit-panel document-editor" data-tone="peach">
-        <p className="invoice-edit-kicker">Edit estimate</p>
-        <TemplateSelector
-          templates={templates}
-          selectedTemplateId={editable.templateId}
-          loading={templatesLoading}
-          error={templatesError}
-          onSelect={handleTemplateSelect}
-        />
-        <TemplateCustomizationPanel
-          customization={editable.templateCustomization}
-          onChange={(next) => setEditable({ ...editable, templateCustomization: sanitizeTemplateCustomization(next, selectedTemplateCode) })}
-        />
-
-        <div className="mt-6 border-t border-border pt-6">
-          <InvoiceHeaderSection
-            values={editable.header}
+            {saveStatus === "saved" ? (
+              <p role="status" className="workspace-notice" data-kind="success">
+                Saved.
+              </p>
+            ) : null}
+            {saveStatus === "error" ? (
+              <p role="alert" className="workspace-notice" data-kind="error">
+                <span>{saveError}</span>
+                <button type="button" onClick={() => void handleSave()} className="font-semibold underline">
+                  Retry
+                </button>
+              </p>
+            ) : null}
+          </DocumentEditorCard>
+        }
+        preview={totals ? (
+          <DocumentPreviewPane
+            documentName="Estimate"
+            templates={templates}
+            templateId={editable.templateId}
+            header={editable.header}
             currency={editable.currency}
-            errors={headerErrors}
-            advancedVisible
-            fields={ESTIMATE_HEADER_FIELDS}
-            legend="Estimate details"
-            onFieldChange={handleHeaderChange}
-            onFieldBlur={handleHeaderBlur}
-            onCurrencyChange={(value) => setEditable({ ...editable, currency: value })}
-          />
-        </div>
-
-        <div className="mt-6 flex flex-col gap-4 border-t border-border pt-6">
-          <TextAreaField
-            field={FROM_FIELD}
-            value={editable.seller}
-            error={sellerError}
-            rows={4}
-            onChange={(_name, value) => {
-              setEditable({ ...editable, seller: value });
-              if (sellerError) {
-                setSellerError(validateField(value, FROM_FIELD));
-              }
-            }}
-            onBlur={() => setSellerError(validateField(editable.seller, FROM_FIELD))}
-          />
-          <TextAreaField
-            field={BILL_TO_FIELD}
-            value={editable.customer}
-            error={customerError}
-            rows={4}
-            onChange={(_name, value) => {
-              setEditable({ ...editable, customer: value });
-              if (customerError) {
-                setCustomerError(validateField(value, BILL_TO_FIELD));
-              }
-            }}
-            onBlur={() => setCustomerError(validateField(editable.customer, BILL_TO_FIELD))}
-          />
-          <TextAreaField
-            field={SHIP_TO_FIELD}
-            value={editable.shipTo}
-            error={shipToError}
-            rows={4}
-            onChange={(_name, value) => {
-              setEditable({ ...editable, shipTo: value });
-              if (shipToError) {
-                setShipToError(validateField(value, SHIP_TO_FIELD));
-              }
-            }}
-            onBlur={() => setShipToError(validateField(editable.shipTo, SHIP_TO_FIELD))}
-          />
-        </div>
-
-        <LineItemsSection
-          items={editable.lineItems}
-          errors={lineItemErrors}
-          onFieldChange={handleLineItemFieldChange}
-          onFieldBlur={handleLineItemFieldBlur}
-          onAdd={handleAddLineItem}
-          onMoveUp={handleMoveLineItemUp}
-          onMoveDown={handleMoveLineItemDown}
-          onDuplicate={handleDuplicateLineItem}
-          onRemove={handleRemoveLineItem}
-        />
-
-        {totals ? (
-          <InvoiceTotalsSection
-            currency={editable.currency}
-            discountType={editable.discountType}
-            discountValue={editable.discountValue}
-            discountError={discountError}
-            onDiscountTypeChange={(value: InvoiceDiscountType) => {
-              setEditable({ ...editable, discountType: value, discountValue: value === "None" ? "" : editable.discountValue });
-              setDiscountError(undefined);
-            }}
-            onDiscountValueChange={(value) => {
-              setEditable({ ...editable, discountValue: value });
-              if (discountError) {
-                setDiscountError(validateInvoiceDiscountValue(editable.discountType, value));
-              }
-            }}
-            onDiscountBlur={() => setDiscountError(validateInvoiceDiscountValue(editable.discountType, editable.discountValue))}
+            seller={editable.seller}
+            customer={editable.customer}
+            shipTo={editable.shipTo}
+            lineItems={editable.lineItems}
             totals={totals}
+            notes={editable.notes}
+            terms={editable.terms}
+            paymentInstructions={editable.paymentInstructions}
+            templateCustomization={editable.templateCustomization}
           />
         ) : null}
+      />
 
-        <fieldset className="mt-6 border-t border-border pt-6">
-          <legend className="text-base font-semibold text-ink">Terms and Conditions</legend>
-          <div className="mt-4">
-            <TextAreaField
-              field={TERMS_FIELD}
-              value={editable.terms}
-              rows={6}
-              onChange={(_name, value) => setEditable({ ...editable, terms: value })}
-              onBlur={() => {}}
-            />
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-6 border-t border-border pt-6">
-          <legend className="text-base font-semibold text-ink">Notes</legend>
-          <div className="mt-4">
-            <TextAreaField field={NOTES_FIELD} value={editable.notes} rows={4} onChange={(_name, value) => setEditable({ ...editable, notes: value })} onBlur={() => {}} />
-          </div>
-        </fieldset>
-
-        <fieldset className="mt-6 border-t border-border pt-6">
-          <legend className="text-base font-semibold text-ink">Payment Instructions</legend>
-          <div className="mt-4 flex flex-col gap-1">
-            <label htmlFor="estimate-detail-payment-instructions" className="text-sm font-medium text-ink">
-              Payment Instructions
-            </label>
-            <textarea
-              id="estimate-detail-payment-instructions"
-              value={editable.paymentInstructions}
-              onChange={(event) => setEditable({ ...editable, paymentInstructions: event.target.value })}
-              rows={4}
-              className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
-            />
-          </div>
-        </fieldset>
-
+      <div className="invoice-edit-panel document-editor print:hidden" data-tone="peach">
         <EstimateEmailHistorySection key={emailHistoryRefreshKey} estimateId={estimateId} />
       </div>
     </div>

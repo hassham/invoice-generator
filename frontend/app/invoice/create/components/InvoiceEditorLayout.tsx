@@ -13,6 +13,8 @@ interface InvoiceEditorLayoutProps {
   backHref?: string;
   backLabel?: string;
   workspaceHeading?: ReactNode;
+  /** True inside a page that already provides the outer width and padding. */
+  embedded?: boolean;
 }
 
 const TABS: EditorTab[] = ["edit", "preview"];
@@ -40,6 +42,7 @@ export function InvoiceEditorLayout({
   backHref,
   backLabel = "Back",
   workspaceHeading,
+  embedded = false,
 }: InvoiceEditorLayoutProps) {
   const [activeTab, setActiveTab] = useState<EditorTab>("edit");
   const labels: Record<EditorTab, string> = { edit: editorLabel, preview: previewLabel };
@@ -63,7 +66,7 @@ export function InvoiceEditorLayout({
   };
 
   return (
-    <div className="mx-auto max-w-[88rem] px-4 py-6 sm:px-6 print:max-w-none print:p-0">
+    <div className={embedded ? "min-w-0" : "mx-auto max-w-[88rem] px-4 py-6 sm:px-6 print:max-w-none print:p-0"}>
       {workspaceHeading ? <div className="mb-5 print:hidden">{workspaceHeading}</div> : null}
       {!workspaceHeading ? <h1 className="sr-only">Create an invoice</h1> : null}
       {!workspaceHeading && backHref ? (
@@ -111,7 +114,7 @@ export function InvoiceEditorLayout({
             className={
               tab === "edit"
                 ? `${activeTab === tab ? "block" : "hidden lg:block"} min-w-0 print:hidden`
-                : `${activeTab === tab ? "block" : "hidden lg:block"} min-w-0 lg:sticky lg:top-6 lg:self-start print:static`
+                : `${activeTab === tab ? "block" : "hidden lg:block"} min-w-0 lg:sticky ${embedded ? "lg:top-24" : "lg:top-6"} lg:self-start print:static`
             }
           >
             {tab === "edit" ? editor : preview}

@@ -1,6 +1,7 @@
 interface EditorModeTabsProps {
   advancedVisible: boolean;
   onChange: (advancedVisible: boolean) => void;
+  label?: string;
 }
 
 /**
@@ -10,9 +11,9 @@ interface EditorModeTabsProps {
  * their natural document position - Due Date next to Issue Date, Ship To after Bill To - rather
  * than swapping to a wholly different view). A pressed-button pair is the correct semantics here.
  */
-export function EditorModeTabs({ advancedVisible, onChange }: EditorModeTabsProps) {
+export function EditorModeTabs({ advancedVisible, onChange, label = "Invoice form detail level" }: EditorModeTabsProps) {
   return (
-    <div role="group" aria-label="Invoice form detail level" className="flex gap-2">
+    <div role="group" aria-label={label} className="flex gap-2">
       <button
         type="button"
         aria-pressed={!advancedVisible}

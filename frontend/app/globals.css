@@ -119,6 +119,7 @@ body {
 .invoice-summary dd { margin-top:.35rem; overflow-wrap:anywhere; font:700 clamp(1.125rem,2vw,1.55rem)/1.25 var(--font-mono); letter-spacing:-.04em; font-variant-numeric:tabular-nums; }
 .invoice-edit-panel { margin-top:1.25rem; padding:clamp(.875rem,2.75vw,1.5rem); border:1px solid var(--color-ink); border-radius:1rem; background:var(--color-paper); }
 .invoice-edit-kicker { padding-bottom:.65rem; border-bottom:1px solid var(--color-border); }
+.invoice-edit-panel > :first-child { margin-top:0; border-top:0; padding-top:0; }
 @media (max-width:45rem) {
   .invoice-summary { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }

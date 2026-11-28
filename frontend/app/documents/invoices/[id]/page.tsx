@@ -14,7 +14,7 @@ export default async function InvoiceDetailPage({ params }: { params: Promise<{ 
   return (
     <>
       <SiteHeader />
-      <main className="workspace-main max-w-4xl">
+      <main className="workspace-main max-w-[88rem]">
         <InvoiceDetail invoiceId={id} />
       </main>
       <SiteFooter workspace />
