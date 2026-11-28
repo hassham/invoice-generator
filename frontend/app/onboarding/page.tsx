@@ -12,7 +12,7 @@ export default function OnboardingPage() {
   return (
     <>
       <SiteHeader />
-      <main data-section="operations" className="workspace-polish">
+      <main>
         <OnboardingWizard />
       </main>
       <SiteFooter workspace />

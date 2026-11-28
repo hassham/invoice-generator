@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   getOutstandingReport,
   getOverdueReport,
@@ -14,6 +13,7 @@ import {
 } from "../../lib/dashboard";
 import { t, type MessageKey } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
+import { WorkspaceCollection, WorkspaceHeading, WorkspaceRowLink, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 type ReportType = "outstanding" | "overdue";
 
@@ -124,86 +124,62 @@ export function OutstandingAndOverdueView({ type }: Props) {
   };
 
   if (loading) {
-    return <div className="text-center text-muted">{t(keys.loading)}</div>;
+    return <WorkspaceState area="report" kind="loading">{t(keys.loading)}</WorkspaceState>;
   }
 
   if (error) {
-    return <div role="alert" className="workspace-state workspace-error">{t("reports.error.display", { message: error })}</div>;
+    return <WorkspaceState area="report" kind="error">{t("reports.error.display", { message: error })}</WorkspaceState>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="workspace-heading">{t(keys.title)}</h1>
-          <p className="text-sm text-muted mt-1">{t(keys.description)}</p>
-        </div>
-        {invoices.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={handleExport}
-              disabled={exporting}
-              className="workspace-button-secondary"
-            >
+    <div>
+      <WorkspaceHeading
+        area="report"
+        eyebrow={t("reports.eyebrow")}
+        title={t(keys.title)}
+        description={t(keys.description)}
+        actions={invoices.length > 0 ? (
+          <>
+            <button type="button" onClick={handleExport} disabled={exporting} className="workspace-button-secondary">
               {exporting ? t("reports.export.busy") : t("reports.export.csv")}
             </button>
-            <button
-              onClick={handleExportPdf}
-              disabled={exportingPdf}
-              className="workspace-button-secondary"
-            >
+            <button type="button" onClick={handleExportPdf} disabled={exportingPdf} className="workspace-button-secondary">
               {exportingPdf ? t("reports.export.busy") : t("reports.export.pdf")}
             </button>
-          </div>
-        )}
-      </div>
+          </>
+        ) : null}
+      />
 
       {invoices.length === 0 ? (
-        <div className="text-center py-8 text-muted">{t(keys.empty)}</div>
+        <WorkspaceState area="report" kind="empty">{t(keys.empty)}</WorkspaceState>
       ) : (
-        <div role="region" aria-label="Outstanding and overdue invoices" tabIndex={0} className="workspace-table-scroll">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="border-b border-border">
-                <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.invoice")}</th>
-                <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.customer")}</th>
-                <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.dueDate")}</th>
-                <th className="text-right tabular-nums py-3 px-4 font-semibold text-ink">{t("reports.column.amountDue")}</th>
-                <th className="text-center py-3 px-4 font-semibold text-ink">{t("reports.column.action")}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {invoices.map((invoice) => (
-                <tr key={invoice.id} className="border-b border-border hover:bg-canvas">
-                  <td className="py-3 px-4 text-ink font-medium">{invoice.invoiceNumber}</td>
-                  <td className="py-3 px-4 text-ink">{invoice.customerName}</td>
-                  <td className="py-3 px-4 text-ink">{formatDate(invoice.dueDate)}</td>
-                  <td className="py-3 px-4 text-right tabular-nums font-medium text-ink">
-                    {formatCurrency(invoice.amountDue, invoice.currency)}
-                  </td>
-                  <td className="py-3 px-4 text-center">
-                    <Link
-                      href={`/documents/invoices/${invoice.id}`}
-                      className="text-ink hover:text-status-sent-fg text-sm font-medium"
-                    >
-                      {t("reports.action.view")}
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <WorkspaceCollection
+          area="report"
+          title={t(type === "overdue" ? "reports.panel.overdue" : "reports.panel.outstanding")}
+          caption="Outstanding and overdue invoices"
+          rows={invoices}
+          rowKey={(invoice) => invoice.id}
+          columns={[
+            { key: "invoice", label: t("reports.column.invoice"), render: (invoice) => <span className="font-mono text-[.8125rem] font-bold">{invoice.invoiceNumber}</span> },
+            { key: "customer", label: t("reports.column.customer"), render: (invoice) => invoice.customerName },
+            { key: "due", label: t("reports.column.dueDate"), render: (invoice) => formatDate(invoice.dueDate) },
+            { key: "amount", label: t("reports.column.amountDue"), align: "end", render: (invoice) => formatCurrency(invoice.amountDue, invoice.currency) },
+            {
+              key: "action", label: t("reports.column.action"), align: "end", render: (invoice) => (
+                <WorkspaceRowLink href={`/documents/invoices/${invoice.id}`}>{t("reports.action.view")}</WorkspaceRowLink>
+              ),
+            },
+          ]}
+          footer={
+            <p className="text-sm text-muted">
+              {t(keys.total)}{" "}
+              <span className="font-semibold text-ink">
+                {t(invoices.length === 1 ? "reports.count.one" : "reports.count.many", { count: invoices.length })}
+              </span>
+            </p>
+          }
+        />
       )}
-
-      <div className="text-sm text-muted mt-4">
-        <p>
-          {t(keys.total)}{" "}
-          <span className="font-semibold text-ink">
-            {t(invoices.length === 1 ? "reports.count.one" : "reports.count.many", { count: invoices.length })}
-          </span>
-        </p>
-      </div>
     </div>
   );
 }

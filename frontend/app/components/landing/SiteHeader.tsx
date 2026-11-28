@@ -127,7 +127,7 @@ export function SiteHeader() {
                 }
               }}>
                 <summary className={`${navLink} cursor-pointer list-none whitespace-nowrap rounded-md marker:content-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ink`}>More <span aria-hidden="true">&#9662;</span></summary>
-                <ul className="absolute right-0 top-full mt-3 w-52 rounded-2xl border border-border bg-paper p-2 shadow-lg">
+                <ul className="absolute right-0 top-full mt-3 w-52 rounded-2xl border border-ink bg-paper p-2 shadow-[0_4px_0_var(--color-ink)]">
                   {workflowLinks.map((link) => <li key={link.href}><Link className={`${mobileNavLink} block`} href={link.href} onClick={() => { if (workflowRef.current) workflowRef.current.open = false; }}>{link.label}</Link></li>)}
                 </ul>
               </details>

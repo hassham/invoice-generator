@@ -20,8 +20,8 @@ export default function ReportsPage() {
   return (
     <>
       <SiteHeader />
-      <main data-section="reporting" className="workspace-main workspace-polish max-w-5xl">
-        <Link href="/reports/combined" className="mb-6 inline-block text-sm font-semibold text-ink underline">
+      <main className="workspace-main max-w-4xl">
+        <Link href="/reports/combined" className="workspace-button-secondary mb-5">
           {t("combined.link")}
         </Link>
         <RevenueReportView />

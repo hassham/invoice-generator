@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getBusinessProfile } from "../../../lib/business";
 import { listPurchaseOrders, type PurchaseOrder } from "../../../lib/purchaseOrders";
+import {
+  WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRecordName, WorkspaceRowLink, WorkspaceState,
+} from "../../../components/ui/WorkspaceCollection";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -44,77 +47,51 @@ export function PurchaseOrderListView() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="workspace-heading">Purchase Orders</h1>
-        <Link
-          href="/documents/purchase-orders/new"
-          className="workspace-button-primary"
-        >
-          New purchase order
-        </Link>
-      </div>
-      <p className="mt-2 text-sm text-muted">
-        Orders you have placed with your suppliers. These are separate from the invoices you send to
-        your customers, and use their own numbering sequence.
-      </p>
+      <WorkspaceHeading
+        area="order"
+        eyebrow="Workspace / Purchasing"
+        title="Purchase Orders"
+        description="Orders you have placed with your suppliers. These are separate from the invoices you send to your customers, and use their own numbering sequence."
+        actions={<WorkspaceCreateLink href="/documents/purchase-orders/new">New purchase order</WorkspaceCreateLink>}
+      />
 
-      {state === "loading" ? (
-        <p className="mt-6 text-sm text-muted">Loading purchase orders…</p>
-      ) : null}
+      {state === "loading" ? <WorkspaceState area="order" kind="loading">Loading purchase orders…</WorkspaceState> : null}
 
-      {state === "error" ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-          {error}
-        </p>
-      ) : null}
+      {state === "error" ? <WorkspaceState area="order" kind="error">{error}</WorkspaceState> : null}
 
       {state === "loaded" && items.length === 0 ? (
-        <p className="mt-6 text-sm text-muted">
+        <WorkspaceState area="order" kind="empty">
           No purchase orders yet.{" "}
-          <Link href="/documents/purchase-orders/new" className="font-medium text-ink hover:underline">
+          <Link href="/documents/purchase-orders/new" className="workspace-link">
             Raise your first purchase order
           </Link>
           .
-        </p>
+        </WorkspaceState>
       ) : null}
 
       {state === "loaded" && items.length > 0 ? (
-        <table className="mt-6 w-full text-left text-sm">
-          <caption className="sr-only">Purchase orders</caption>
-          <thead>
-            <tr className="border-b border-border text-muted">
-              <th className="py-2 pr-4 font-medium">Purchase order</th>
-              <th className="py-2 pr-4 font-medium">Type</th>
-              <th className="py-2 pr-4 font-medium">Supplier</th>
-              <th className="py-2 pr-4 font-medium">Issue date</th>
-              <th className="py-2 pr-4 font-medium">Total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {items.map((item) => (
-              <tr key={item.id} className="border-b border-border">
-                <td className="py-2 pr-4">
-                  <Link
-                    href={`/documents/purchase-orders/${item.id}`}
-                    className="font-medium text-ink hover:underline"
-                  >
-                    {item.poNumber}
-                  </Link>
-                </td>
-                <td className="py-2 pr-4">
-                  <span className="rounded-full bg-status-pending-bg px-3 py-1 text-xs font-semibold text-status-pending-fg">
-                    Purchase Order
-                  </span>
-                </td>
-                <td className="py-2 pr-4 text-ink">{item.supplierName}</td>
-                <td className="py-2 pr-4 text-ink">{item.issueDate}</td>
-                <td className="py-2 pr-4 text-ink">
-                  {formatCurrency(item.totalAmount, item.currency)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+        <WorkspaceCollection
+          area="order"
+          title="Supplier orders"
+          caption="Purchase orders"
+          note={`${items.length} ${items.length === 1 ? "order" : "orders"}`}
+          rows={items}
+          rowKey={(item) => item.id}
+          columns={[
+            { key: "number", label: "Purchase order", render: (item) => <WorkspaceRecordName area="order"><Link href={`/documents/purchase-orders/${item.id}`} className="font-mono text-[.8125rem] underline-offset-4 hover:underline">{item.poNumber}</Link></WorkspaceRecordName> },
+            { key: "type", label: "Type", render: () => <span className="inline-block whitespace-nowrap rounded-full border border-ink bg-yellow px-2.5 py-0.5 text-xs font-bold text-ink">Purchase Order</span> },
+            { key: "supplier", label: "Supplier", render: (item) => item.supplierName },
+            { key: "issued", label: "Issue date", render: (item) => item.issueDate },
+            { key: "total", label: "Total", align: "end", render: (item) => formatCurrency(item.totalAmount, item.currency) },
+            {
+              key: "actions", label: "Actions", align: "end", render: (item) => (
+                <WorkspaceRowLink href={`/documents/purchase-orders/${item.id}`}>
+                  View<span className="sr-only"> {item.poNumber}</span>
+                </WorkspaceRowLink>
+              ),
+            },
+          ]}
+        />
       ) : null}
     </div>
   );

@@ -7,6 +7,7 @@ import { CreditNoteList } from "./CreditNoteList";
 import { listByBusiness, CreditNote } from "../../lib/creditNotes";
 import { listInvoices, InvoiceListItem } from "../../lib/invoiceList";
 import { getBusinessProfile } from "../../lib/business";
+import { WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 export function CreditNoteContent() {
   const searchParams = useSearchParams();
@@ -74,94 +75,47 @@ export function CreditNoteContent() {
   };
 
   if (!businessId) {
-    return (
-      <div>
-        <div className="min-w-0">
-          <div className="workspace-panel p-6">
-            {businessError ? (
-              <p role="alert" className="text-status-overdue-fg">
-                {businessError}
-              </p>
-            ) : (
-              <p role="status" className="workspace-state">Loading credit notes...</p>
-            )}
-          </div>
-        </div>
-      </div>
+    return businessError ? (
+      <WorkspaceState area="credit" kind="error">{businessError}</WorkspaceState>
+    ) : (
+      <WorkspaceState area="credit" kind="loading">Loading credit notes...</WorkspaceState>
     );
   }
 
   return (
     <div>
-      <div className="min-w-0">
-        <div className="workspace-panel">
-          <header data-panel-heading>
-            <h1 className="workspace-heading">Credit Notes</h1>
-            <p className="mt-2 text-muted">
-              Create and manage credit notes for your invoices.
-            </p>
-          </header>
-          <div className="p-4 sm:p-7">
+      <WorkspaceHeading
+        area="credit"
+        eyebrow="Workspace / Billing"
+        title="Credit Notes"
+        description="Create and manage credit notes for your invoices."
+      />
 
-            <div className="mt-8">
-              <div className="flex flex-wrap gap-2 border-b border-border pb-3">
-                <button
-                  type="button"
-                  aria-pressed={activeTab === "list"}
-                  onClick={() => setActiveTab("list")}
-                  className={`workspace-tab ${
-                    activeTab === "list"
-                      ? "workspace-tab-active"
-                      : "workspace-tab-idle"
-                  }`}
-                >
-                  Credit Notes ({creditNotes.length})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={activeTab === "create"}
-                  onClick={() => setActiveTab("create")}
-                  className={`workspace-tab ${
-                    activeTab === "create"
-                      ? "workspace-tab-active"
-                      : "workspace-tab-idle"
-                  }`}
-                >
-                  Create New
-                </button>
-              </div>
-
-              {activeTab === "list" && (
-                <div className="mt-6">
-                  {loading ? (
-                    <p role="status" className="workspace-state">Loading credit notes...</p>
-                  ) : creditNotes.length === 0 ? (
-                    <p className="workspace-state">No credit notes yet.</p>
-                  ) : (
-                    <CreditNoteList
-                      businessId={businessId}
-                      creditNotes={creditNotes}
-                      onCreditNoteDeleted={() =>
-                        listByBusiness(businessId).then(setCreditNotes).catch(console.error)
-                      }
-                    />
-                  )}
-                </div>
-              )}
-
-              {activeTab === "create" && (
-                <div className="mt-6">
-                  <CreateCreditNoteForm
-                    businessId={businessId}
-                    invoices={invoices}
-                    onSuccess={handleSuccess}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      <div className="section-tabs">
+        <button type="button" aria-pressed={activeTab === "list"} onClick={() => setActiveTab("list")}>
+          Credit Notes ({creditNotes.length})
+        </button>
+        <button type="button" aria-pressed={activeTab === "create"} onClick={() => setActiveTab("create")}>
+          Create New
+        </button>
       </div>
+
+      {activeTab === "list" &&
+        (loading ? (
+          <WorkspaceState area="credit" kind="loading">Loading credit notes...</WorkspaceState>
+        ) : creditNotes.length === 0 ? (
+          <WorkspaceState area="credit" kind="empty">No credit notes yet.</WorkspaceState>
+        ) : (
+          <CreditNoteList
+            businessId={businessId}
+            creditNotes={creditNotes}
+            onCreditNoteDeleted={() => listByBusiness(businessId).then(setCreditNotes).catch(console.error)}
+          />
+        ))}
+
+      {activeTab === "create" && (
+        <CreateCreditNoteForm businessId={businessId} invoices={invoices} onSuccess={handleSuccess} />
+      )}
     </div>
   );
 }

@@ -39,7 +39,7 @@ export function EstimateEmailHistorySection({ estimateId }: EstimateEmailHistory
       <legend className="text-base font-semibold text-ink">Email History</legend>
 
       {loadError ? (
-        <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {loadError}
         </p>
       ) : null}
@@ -78,7 +78,7 @@ export function EstimateEmailHistorySection({ estimateId }: EstimateEmailHistory
           </table>
         </div>
       ) : loadError ? null : (
-        <p className="mt-4 text-sm text-muted">This estimate hasn&apos;t been emailed yet.</p>
+        <p className="workspace-state mt-4">This estimate hasn&apos;t been emailed yet.</p>
       )}
     </fieldset>
   );

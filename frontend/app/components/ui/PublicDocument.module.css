@@ -25,6 +25,9 @@
 .status { border: 1px solid var(--color-ink); border-radius: 99px; background: var(--color-paper); padding: .3rem .65rem; font-size: .75rem; font-weight: 700; }
 .status:is([data-status="Paid"], [data-status="Accepted"]) { background: var(--color-status-paid-bg); color: var(--color-status-paid-fg); }
 .status:is([data-status="Overdue"], [data-status="Declined"]) { background: var(--color-status-overdue-bg); color: var(--color-status-overdue-fg); }
+.status[data-status="PartiallyPaid"] { background: var(--color-status-partial-bg); color: var(--color-status-partial-fg); }
+.status[data-status="Sent"] { background: var(--color-status-sent-bg); color: var(--color-status-sent-fg); }
+.status[data-status="Draft"] { background: var(--color-status-draft-bg); color: var(--color-status-draft-fg); }
 .notice { margin-block: .75rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-paper); padding: .7rem .9rem; color: var(--color-ink); font-size: .875rem; overflow-wrap: anywhere; }
 .notice[data-tone="success"] { background: var(--color-status-paid-bg); color: var(--color-status-paid-fg); border-color: currentColor; }
 .notice[data-tone="error"] { background: var(--color-status-overdue-bg); color: var(--color-status-overdue-fg); border-color: currentColor; }
@@ -35,4 +38,10 @@
 .policy h1, .policy h2 { font-family: var(--font-display); }
 @media (min-width: 40rem) { .meta { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (max-width: 25rem) { .actions > * { flex: 1 0 100%; } }
+.state { display: flex; flex-direction: column; align-items: center; gap: .75rem; min-width: 0; border: 1px solid var(--color-ink); border-radius: 1rem; background: var(--color-paper); box-shadow: 0 3px 0 var(--color-ink); padding: clamp(1.25rem, 6vw, 2.5rem); text-align: center; overflow-wrap: anywhere; }
+.state[data-tone="error"] .stateMessage { color: var(--color-status-overdue-fg); font-weight: 650; }
+.state h1 { font: 700 clamp(1.75rem, 5vw, 2.25rem)/1.1 var(--font-display); letter-spacing: -.045em; }
+.state .actions { justify-content: center; margin-top: .5rem; }
+.doodle { width: min(100%, 10rem); height: auto; }
+.policy > h1::after { content: ""; display: block; width: 4rem; height: 6px; margin-top: .6rem; border: 1px solid var(--color-ink); border-radius: 3px; background: var(--color-accent); }
 .wordmark:focus-visible, .policy a:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }

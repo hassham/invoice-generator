@@ -8,6 +8,16 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Full Bevorly component rollout (2026-11-28, Sydney, Claude)
+
+- User request: carry the accepted dashboard, register, record-form and Settings design to every remaining page, form and card. Falls under IG-329 and its To Do Subtasks IG-339 to IG-343. Jira was read (all five unassigned) and not changed.
+- Documents, estimates, purchase orders, saved estimate and invoice sections, receipts, credit notes, recurring, reminders, reports, businesses, onboarding, templates, sign-in and password screens, invitations, hosted link states, 404, a new `app/error.tsx`, and all dialogs now use shared components: `WorkspaceCollection`/`Panel`/`Metrics`/`State`, `RecordFormLayout`, new `AuthShell` and `Doodle`, and the shared classes at the end of `app/globals.css`. The shallow `.workspace-polish` layer was removed. Use these for new screens.
+- `ConvertToInvoiceDialog` now uses the shared `Dialog`, which adds the missing dialog role, focus trap and Escape. No API, PDF, calculation or business-rule changes.
+- Verification: TypeScript, ESLint, 861/861 frontend tests and the production build (41/41 pages) passed on Node 24.18.0 (Engineering Note 48 did not reproduce). Backend untouched and not retested. Playwright captures of 98 route views at 1360px and 390px against a synthetic local account showed no page errors or horizontal overflow; dialogs, create tabs, empty, error and loading states were captured separately.
+- Not covered: backend email bodies and PDF documents. Not deployed, not pushed.
+- Next: user review on desktop and a physical phone; then fix the Recurring create form (needs a Jira issue).
+- Found, not fixed: the Recurring create form never loads its customer or invoice options (`RecurringScheduleContent.tsx` never calls `setCustomers`/`setInvoices`), so a schedule cannot be created from the UI; schedule cards show a truncated customer id instead of a name. While seeding, the local API's invoice and estimate send-email endpoints returned HTTP 500 (cause not investigated).
+
 ## Cross-screen branding pass (2026-11-28, Sydney)
 
 - User-requested combined review under IG-329 (In Progress), covering remaining screens from IG-341 and IG-342 and customer links and frontend copy from IG-343/344. Jira was read but not changed. Retained the accepted dashboard, invoice header, recent Business Profile and Team settings, and existing customer and item forms.

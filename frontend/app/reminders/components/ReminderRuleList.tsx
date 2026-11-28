@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { ReminderRule, updateReminderRule } from "../../lib/reminders";
+import { StatusBadge } from "../../components/ui/StatusBadge";
 
 interface ReminderRuleListProps {
   businessId: string;
@@ -58,144 +59,105 @@ export function ReminderRuleList({
 
   return (
     <>
-      {error && (
-        <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg mb-4">
-          {error}
-        </div>
-      )}
+      {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-      <div className="space-y-4">
+      <div className="record-list">
         {rules.map((rule) => (
-          <div
-            key={rule.id}
-            className="border border-border rounded-lg p-4 hover:border-border"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex-1">
-                <h3 className="font-medium text-ink">
+          <article key={rule.id} className="record-card" data-tone="peach">
+            <div className="record-card-head">
+              <div>
+                <h3>
                   {TRIGGER_TYPE_LABELS[rule.triggerType] || rule.triggerType}
                   {rule.triggerType === "DaysOverdue" && ` - ${rule.triggerValue} days`}
                   {rule.triggerType === "BeforeDue" && ` - ${rule.triggerValue} days`}
                 </h3>
               </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    rule.isActive
-                      ? "bg-status-paid-bg text-status-paid-fg"
-                      : "bg-status-draft-bg text-ink"
-                  }`}
-                >
-                  {rule.isActive ? "Active" : "Inactive"}
-                </span>
-              </div>
+              <StatusBadge
+                tone={rule.isActive ? "paid" : "draft"}
+                label={rule.isActive ? "Active" : "Inactive"}
+                className="border border-ink"
+              />
             </div>
 
             {editingId === rule.id ? (
-              <div className="space-y-3">
-                <div>
-                  <label className="block text-sm font-medium text-ink mb-1">
-                    Email Subject
-                  </label>
-                  <input
-                    type="text"
-                    value={editingData[rule.id]?.emailSubject || ""}
-                    onChange={(e) =>
-                      setEditingData({
-                        ...editingData,
-                        [rule.id]: {
-                          ...editingData[rule.id],
-                          emailSubject: e.target.value,
-                        },
-                      })
-                    }
-                    className="workspace-field w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ink"
-                  />
-                </div>
+              <>
+                <div className="record-card-body flex flex-col gap-4">
+                  <div className="brand-field">
+                    <label htmlFor={`subject-${rule.id}`}>Email Subject</label>
+                    <input
+                      id={`subject-${rule.id}`}
+                      type="text"
+                      value={editingData[rule.id]?.emailSubject || ""}
+                      onChange={(e) =>
+                        setEditingData({
+                          ...editingData,
+                          [rule.id]: { ...editingData[rule.id], emailSubject: e.target.value },
+                        })
+                      }
+                    />
+                  </div>
 
-                <div>
-                  <label className="block text-sm font-medium text-ink mb-1">
-                    Email Body
-                  </label>
-                  <textarea
-                    value={editingData[rule.id]?.emailBody || ""}
-                    onChange={(e) =>
-                      setEditingData({
-                        ...editingData,
-                        [rule.id]: {
-                          ...editingData[rule.id],
-                          emailBody: e.target.value,
-                        },
-                      })
-                    }
-                    rows={4}
-                    className="workspace-field w-full px-3 py-2 border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-ink"
-                  />
-                </div>
+                  <div className="brand-field">
+                    <label htmlFor={`body-${rule.id}`}>Email Body</label>
+                    <textarea
+                      id={`body-${rule.id}`}
+                      value={editingData[rule.id]?.emailBody || ""}
+                      onChange={(e) =>
+                        setEditingData({
+                          ...editingData,
+                          [rule.id]: { ...editingData[rule.id], emailBody: e.target.value },
+                        })
+                      }
+                      rows={4}
+                    />
+                  </div>
 
-                <div className="flex items-center gap-2">
-                  <input
-                    type="checkbox"
-                    id={`active-${rule.id}`}
-                    checked={editingData[rule.id]?.isActive || false}
-                    onChange={(e) =>
-                      setEditingData({
-                        ...editingData,
-                        [rule.id]: {
-                          ...editingData[rule.id],
-                          isActive: e.target.checked,
-                        },
-                      })
-                    }
-                    className="workspace-field h-4 w-4 text-ink border-border rounded"
-                  />
-                  <label
-                    htmlFor={`active-${rule.id}`}
-                    className="text-sm text-ink"
-                  >
+                  <label htmlFor={`active-${rule.id}`} className="brand-check">
+                    <input
+                      type="checkbox"
+                      id={`active-${rule.id}`}
+                      checked={editingData[rule.id]?.isActive || false}
+                      onChange={(e) =>
+                        setEditingData({
+                          ...editingData,
+                          [rule.id]: { ...editingData[rule.id], isActive: e.target.checked },
+                        })
+                      }
+                    />
                     Active
                   </label>
                 </div>
 
-                <div className="flex gap-2 pt-2">
-                  <button
-                    onClick={() => handleSave(rule)}
-                    disabled={loading}
-                    className="workspace-button-primary flex-1 disabled:opacity-50"
-                  >
+                <div className="record-card-actions">
+                  <button type="button" onClick={() => handleSave(rule)} disabled={loading} className="workspace-button-primary">
                     {loading ? "Saving..." : "Save"}
                   </button>
-                  <button
-                    onClick={handleCancel}
-                    className="flex-1 px-3 py-2 text-sm font-medium text-ink bg-status-draft-bg rounded-md hover:bg-status-draft-bg"
-                  >
+                  <button type="button" onClick={handleCancel} className="workspace-button-secondary">
                     Cancel
                   </button>
                 </div>
-              </div>
+              </>
             ) : (
               <>
-                <div className="mb-3 text-sm text-muted">
-                  <p className="font-medium">Subject:</p>
-                  <p className="text-ink">{rule.emailSubject}</p>
+                <div className="record-card-body flex flex-col gap-3">
+                  <div>
+                    <p className="record-fact-label">Subject</p>
+                    <p className="record-fact-value">{rule.emailSubject}</p>
+                  </div>
+                  <div>
+                    <p className="record-fact-label">Body</p>
+                    <p className="mt-1 whitespace-pre-wrap">{rule.emailBody}</p>
+                  </div>
                 </div>
 
-                <div className="mb-3 text-sm text-muted">
-                  <p className="font-medium">Body:</p>
-                  <p className="text-ink whitespace-pre-wrap">{rule.emailBody}</p>
-                </div>
-
-                <div className="pt-3 border-t">
-                  <button
-                    onClick={() => handleEdit(rule)}
-                    className="px-3 py-2 text-sm font-medium text-status-sent-fg bg-status-sent-bg/55 border border-status-sent-fg/25 rounded-md hover:bg-status-sent-bg"
-                  >
+                <div className="record-card-actions">
+                  <button type="button" onClick={() => handleEdit(rule)} className="workspace-button-secondary">
                     Edit
                   </button>
                 </div>
               </>
             )}
-          </div>
+          </article>
         ))}
       </div>
     </>

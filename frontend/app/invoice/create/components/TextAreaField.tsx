@@ -26,7 +26,7 @@ export function TextAreaField({ field, value, error, rows = 4, placeholder, onCh
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
+      <label htmlFor={id} className="text-sm font-medium text-ink">
         {field.label}
         {field.required ? <span aria-hidden="true"> *</span> : null}
       </label>
@@ -44,12 +44,12 @@ export function TextAreaField({ field, value, error, rows = 4, placeholder, onCh
         aria-describedby={error ? errorId : undefined}
         className={
           error
-            ? "rounded-md border border-red-500 px-3 py-2 text-sm text-slate-950"
-            : "rounded-md border border-slate-300 px-3 py-2 text-sm text-slate-950"
+            ? "rounded-md border border-status-overdue-fg px-3 py-2 text-sm text-ink"
+            : "rounded-md border border-border px-3 py-2 text-sm text-ink"
         }
       />
       {error ? (
-        <p id={errorId} role="alert" className="text-sm text-red-600">
+        <p id={errorId} role="alert" className="text-sm text-status-overdue-fg">
           {error}
         </p>
       ) : null}

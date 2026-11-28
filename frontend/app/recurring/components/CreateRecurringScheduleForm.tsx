@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { createRecurringSchedule, CreateRecurringScheduleRequest } from "../../lib/recurring";
+import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 
 interface Customer {
   id: string;
@@ -87,122 +88,124 @@ export function CreateRecurringScheduleForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-      <div>
-        <label htmlFor="customer" className="block text-sm font-medium text-ink">
-          Customer *
-        </label>
-        <select
-          id="customer"
-          value={customerId}
-          onChange={(e) => setCustomerId(e.target.value)}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          required
-        >
-          <option value="">Select a customer</option>
-          {customers.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-            </option>
-          ))}
-        </select>
-      </div>
+    <form onSubmit={handleSubmit} className="record-edit-sheet">
+      <RecordFormLayout kind="recurring">
+        <RecordFormSection number="01" title="What to bill" description="Choose the customer and the invoice to repeat.">
+          <div className="flex flex-col gap-4">
+            <div className="brand-field">
+              <label htmlFor="customer">
+                Customer *
+              </label>
+              <select
+                id="customer"
+                value={customerId}
+                onChange={(e) => setCustomerId(e.target.value)}
+                required
+              >
+                <option value="">Select a customer</option>
+                {customers.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      <div>
-        <label htmlFor="template" className="block text-sm font-medium text-ink">
-          Invoice Template *
-        </label>
-        <select
-          id="template"
-          value={invoiceTemplateId}
-          onChange={(e) => setInvoiceTemplateId(e.target.value)}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          required
-        >
-          <option value="">Select an invoice template</option>
-          {invoices.map((inv) => (
-            <option key={inv.id} value={inv.id}>
-              {inv.invoiceNumber}
-            </option>
-          ))}
-        </select>
-      </div>
+            <div className="brand-field">
+              <label htmlFor="template">
+                Invoice Template *
+              </label>
+              <select
+                id="template"
+                value={invoiceTemplateId}
+                onChange={(e) => setInvoiceTemplateId(e.target.value)}
+                required
+              >
+                <option value="">Select an invoice template</option>
+                {invoices.map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.invoiceNumber}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </RecordFormSection>
+        <RecordFormSection number="02" title="When to bill" description="Set how often it runs and whether to send it automatically.">
+          <div className="flex flex-col gap-4">
+            <div className="brand-field">
+              <label htmlFor="frequency">
+                Frequency *
+              </label>
+              <select
+                id="frequency"
+                value={frequency}
+                onChange={(e) => setFrequency(e.target.value)}
+              >
+                {FREQUENCIES.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      <div>
-        <label htmlFor="frequency" className="block text-sm font-medium text-ink">
-          Frequency *
-        </label>
-        <select
-          id="frequency"
-          value={frequency}
-          onChange={(e) => setFrequency(e.target.value)}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-        >
-          {FREQUENCIES.map((f) => (
-            <option key={f} value={f}>
-              {f}
-            </option>
-          ))}
-        </select>
-      </div>
+            <div className="brand-grid">
+              <div className="brand-field">
+                <label htmlFor="startDate">
+                  Start Date *
+                </label>
+                <input
+                  id="startDate"
+                  type="date"
+                  value={startDate}
+                  onChange={(e) => setStartDate(e.target.value)}
+                  required
+                />
+              </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div>
-          <label htmlFor="startDate" className="block text-sm font-medium text-ink">
-            Start Date *
-          </label>
-          <input
-            id="startDate"
-            type="date"
-            value={startDate}
-            onChange={(e) => setStartDate(e.target.value)}
-            className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-            required
-          />
+              <div className="brand-field">
+                <label htmlFor="endDate">
+                  End Date (Optional)
+                </label>
+                <input
+                  id="endDate"
+                  type="date"
+                  value={endDate}
+                  onChange={(e) => setEndDate(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="brand-check">
+              <input
+                id="autoSend"
+                type="checkbox"
+                checked={autoSend}
+                onChange={(e) => setAutoSend(e.target.checked)}
+              />
+              <label htmlFor="autoSend" className="text-ink">
+                Automatically send invoice when generated
+              </label>
+            </div>
+          </div>
+        </RecordFormSection>
+        <div className="border-t border-border p-4 [&>p:first-child]:mt-0 [&>button]:mt-3 [&>button:only-child]:mt-0">
+          {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
+
+          {success && (
+            <p role="status" className="workspace-notice" data-kind="success">Recurring schedule created successfully!</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="workspace-button-primary min-h-11"
+          >
+            {loading ? "Creating..." : "Create Recurring Schedule"}
+          </button>
         </div>
-
-        <div>
-          <label htmlFor="endDate" className="block text-sm font-medium text-ink">
-            End Date (Optional)
-          </label>
-          <input
-            id="endDate"
-            type="date"
-            value={endDate}
-            onChange={(e) => setEndDate(e.target.value)}
-            className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          />
-        </div>
-      </div>
-
-      <div className="flex items-center">
-        <input
-          id="autoSend"
-          type="checkbox"
-          checked={autoSend}
-          onChange={(e) => setAutoSend(e.target.checked)}
-          className="workspace-field h-4 w-4 text-ink focus:ring-ink border-border rounded"
-        />
-        <label htmlFor="autoSend" className="ml-2 block text-sm text-ink">
-          Automatically send invoice when generated
-        </label>
-      </div>
-
-      {error && <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg">{error}</div>}
-
-      {success && (
-        <div className="rounded-md bg-status-paid-bg/65 p-4 text-sm text-status-paid-fg">
-          Recurring schedule created successfully!
-        </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={loading}
-        className="workspace-button-primary w-full"
-      >
-        {loading ? "Creating..." : "Create Recurring Schedule"}
-      </button>
+      </RecordFormLayout>
     </form>
   );
 }

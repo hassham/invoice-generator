@@ -24,7 +24,7 @@ export default function ResetPasswordPage() {
             (next/navigation) - the App Router requires a Suspense boundary around any such
             client component on a statically-rendered route, or `next build` fails with a
             "missing suspense boundary" error (same requirement InvoiceListView already has). */}
-        <Suspense fallback={<p className="mx-auto max-w-md px-6 py-16 text-sm text-slate-600">Loading…</p>}>
+        <Suspense fallback={<p role="status" className="workspace-state mx-auto mt-12 max-w-md">Loading…</p>}>
           <ResetPasswordForm />
         </Suspense>
       </main>

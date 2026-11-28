@@ -54,7 +54,7 @@ export function TemplatePreviewModal({ template, onClose }: TemplatePreviewModal
   const previewProps = buildSamplePreviewProps(template.templateCode);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-ink/50 p-4">
+    <div className="brand-dialog-backdrop">
       <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 cursor-default" tabIndex={-1} />
       <div
         ref={dialogRef}
@@ -62,13 +62,13 @@ export function TemplatePreviewModal({ template, onClose }: TemplatePreviewModal
         aria-modal="true"
         aria-labelledby="template-preview-heading"
         tabIndex={-1}
-        className="relative w-full max-w-xl rounded-lg bg-paper p-6 shadow-xl outline-none"
+        className="brand-dialog" data-size="lg"
       >
         <div className="mb-4 flex items-center justify-between">
-          <h2 id="template-preview-heading" className="text-lg font-bold text-ink">
+          <h2 id="template-preview-heading" className="brand-dialog-title">
             {template.name}
           </h2>
-          <button type="button" onClick={onClose} className="text-sm font-medium text-muted hover:text-ink">
+          <button type="button" onClick={onClose} className="workspace-button-secondary">
             Close
           </button>
         </div>

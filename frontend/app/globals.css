@@ -52,8 +52,6 @@ body {
 /* Shared interior layouts. Kept in the component layer so route utilities can refine them. */
 @layer components {
   .workspace-main { @apply mx-auto min-w-0 px-4 py-8 text-ink; }
-  .workspace-heading { @apply break-words font-display text-3xl font-bold tracking-tight text-ink; }
-  .workspace-panel { @apply min-w-0 rounded-2xl border border-border bg-paper; }
   .workspace-button-primary, .workspace-button-secondary {
     @apply inline-flex min-h-10 items-center justify-center rounded-full border border-ink px-4 py-2 text-sm font-semibold text-ink transition-colors;
   }
@@ -63,11 +61,7 @@ body {
   .workspace-button-secondary:hover { @apply bg-canvas; }
   :is(.workspace-button-primary, .workspace-button-secondary):disabled { @apply cursor-not-allowed opacity-50; }
   .workspace-field { @apply min-w-0 bg-paper; }
-  .workspace-tab { @apply inline-flex min-h-10 items-center justify-center rounded-full border px-3 py-2 text-sm font-semibold transition-colors; }
-  .workspace-tab-active { @apply border-ink bg-lavender text-ink; }
-  .workspace-tab-idle { @apply border-transparent bg-paper text-ink; }
-  .workspace-tab-idle:hover { @apply border-border bg-canvas; }
-  :is(.workspace-field, .workspace-tab, .workspace-button-primary, .workspace-button-secondary, .workspace-table-scroll):focus-visible {
+  :is(.workspace-field, .workspace-button-primary, .workspace-button-secondary, .workspace-table-scroll):focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;
   }
   .workspace-table-scroll { @apply min-w-0 overflow-x-auto rounded-2xl border border-border bg-paper; }
@@ -77,11 +71,8 @@ body {
   .workspace-table-scroll :where(tbody tr:last-child) { border-bottom-width: 0; }
   .workspace-table-scroll :where(tbody tr:hover) { background: var(--color-canvas); }
   .workspace-state { @apply rounded-2xl border border-dashed border-border bg-paper px-5 py-6 text-sm text-muted; }
-  .workspace-error { @apply border-solid border-status-overdue-fg/25 bg-status-overdue-bg/55 text-status-overdue-fg; }
   @media (min-width: 40rem) {
     .workspace-main { @apply px-8 py-12; }
-    .workspace-heading { @apply text-4xl; }
-    .workspace-tab { @apply px-4; }
   }
 }
 
@@ -141,45 +132,127 @@ body {
 .record-form-disclosure > summary:focus-visible { outline:2px solid var(--color-ink); outline-offset:2px; }
 .record-form-disclosure > summary span { margin-inline-start:.35rem; color:var(--color-muted); font-size:.75rem; font-weight:500; }
 
-/* Workspace tools follow the same paper, ink and pastel hierarchy as the core screens.
-   Opt in at the route, so established dashboard, Settings and invoice editor styles stay put. */
-.workspace-polish { --workspace-tint: var(--color-lavender); }
-.workspace-polish[data-section="operations"] { --workspace-tint: var(--color-mint); }
-.workspace-polish[data-section="reporting"] { --workspace-tint: var(--color-yellow); }
-.workspace-polish .workspace-heading {
-  display: block; overflow-wrap: anywhere;
-  font-size: clamp(2rem, 5vw, 3rem); font-weight: 800;
-  line-height: 1.1; letter-spacing: -.045em;
+/* ------------------------------------------------------------------------------------------------
+   Bevorly controls shared by every screen: native inputs, notices, dialogs, plain forms, record
+   cards and the document editor. Tokens only; see docs/BRANDINGGUIDELINES.md.
+   ------------------------------------------------------------------------------------------------ */
+@layer base {
+  :where(input[type="checkbox"], input[type="radio"]) { width: 1.1rem; height: 1.1rem; flex: none; accent-color: var(--color-ink); }
+  :where(input[type="file"]) { max-width: 100%; color: var(--color-muted); font-size: .875rem; }
+  :where(input[type="file"])::file-selector-button {
+    margin-inline-end: .65rem; padding: .5rem .8rem; border: 1px solid var(--color-ink); border-radius: 999px;
+    background: var(--color-paper); color: var(--color-ink); font: 600 .8125rem var(--font-sans); cursor: pointer;
+  }
+  :where(input[type="color"]) { cursor: pointer; padding: .2rem; border: 1px solid var(--color-ink); border-radius: .5rem; background: var(--color-paper); }
+  :where(a, button, summary, input, select, textarea):focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 }
-.workspace-polish .workspace-panel,
-.workspace-polish .workspace-table-scroll,
-.workspace-polish .workspace-paper {
-  border: 1px solid var(--color-ink); border-radius: .9rem;
-  background: var(--color-paper); box-shadow: 0 2px 0 var(--color-ink);
+
+@layer components {
+  .workspace-button-danger {
+    @apply inline-flex min-h-10 items-center justify-center rounded-full border px-4 py-2 text-sm font-semibold transition-colors;
+    border-color: var(--color-status-overdue-fg); background: var(--color-paper); color: var(--color-status-overdue-fg);
+  }
+  .workspace-button-danger:hover { background: var(--color-status-overdue-bg); }
+  .workspace-button-danger[data-solid="true"] { background: var(--color-status-overdue-fg); color: var(--color-paper); }
+  .workspace-button-danger[data-solid="true"]:hover { background: #7f1d1d; }
+  .workspace-button-danger:disabled { @apply cursor-not-allowed opacity-50; }
+  .workspace-link { @apply font-semibold text-ink underline underline-offset-4; }
 }
-.workspace-polish .workspace-paper { min-width: 0; padding: clamp(.85rem, 3vw, 1.5rem); }
-.workspace-polish .workspace-table-scroll thead { background: var(--workspace-tint); }
-.workspace-polish .workspace-table-scroll th { color: var(--color-ink); }
-.workspace-polish .workspace-tab-active { background: var(--workspace-tint); }
-.workspace-polish .workspace-field:not([type="checkbox"], [type="radio"], [type="file"]) {
-  min-height: 2.75rem; max-width: 100%;
-  border-color: color-mix(in srgb, var(--color-ink) 48%, var(--color-paper));
-  border-radius: .625rem;
+
+.workspace-notice {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem;
+  margin-top: 1rem; padding: .75rem .9rem; border: 1px solid var(--color-ink); border-radius: .75rem;
+  background: var(--color-paper); color: var(--color-ink); font-size: .875rem; overflow-wrap: anywhere;
 }
-.workspace-polish .workspace-field[aria-invalid="true"] { border-color: var(--color-status-overdue-fg); }
-.workspace-polish .workspace-state:not(.workspace-error) { border-color: var(--color-ink); }
-.workspace-polish .workspace-state[role="status"]:not(.workspace-error) { background: var(--color-paper); }
-.workspace-polish .workspace-panel > [data-panel-heading] {
-  border-bottom: 1px solid var(--color-ink); padding: .9rem clamp(.85rem, 3vw, 1.4rem);
-  border-radius: calc(.9rem - 1px) calc(.9rem - 1px) 0 0; background: var(--workspace-tint);
+.workspace-notice[data-kind="error"] { background: var(--color-status-overdue-bg); color: var(--color-status-overdue-fg); }
+.workspace-notice[data-kind="success"] { background: var(--color-status-paid-bg); color: var(--color-status-paid-fg); }
+.workspace-notice[data-kind="pending"] { background: var(--color-status-pending-bg); color: var(--color-status-pending-fg); }
+
+.brand-dialog-backdrop {
+  position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
+  padding: 1rem; background: color-mix(in srgb, var(--color-ink) 55%, transparent);
 }
-.workspace-polish .workspace-panel > [data-panel-heading] > h2 { font-family: var(--font-display); font-weight: 750; }
-.workspace-polish :is(.workspace-paper, .workspace-panel) :where(legend) { font-family: var(--font-display); color: var(--color-ink); }
-.workspace-polish .setup-progress {
-  display: flex; gap: .35rem; margin-top: 1rem; padding: 0;
+.brand-dialog {
+  position: relative; width: 100%; max-width: 32rem; max-height: calc(100vh - 2rem); overflow-y: auto;
+  border: 1.5px solid var(--color-ink); border-radius: 1.25rem; background: var(--color-paper);
+  box-shadow: 0 5px 0 var(--color-ink); padding: clamp(1rem, 4vw, 1.5rem); color: var(--color-ink);
 }
-.workspace-polish .setup-progress span {
-  flex: 1; height: .45rem; border: 1px solid var(--color-ink); border-radius: 99px; background: var(--color-paper);
+.brand-dialog:focus { outline: none; }
+.brand-dialog:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 3px; }
+.brand-dialog[data-size="sm"] { max-width: 26rem; }
+.brand-dialog[data-size="lg"] { max-width: 40rem; }
+.brand-dialog-title { font: 700 1.375rem/1.2 var(--font-display); letter-spacing: -.035em; }
+.brand-dialog-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .65rem; margin-top: 1.25rem; }
+
+/* Field stack used by plain (non-component) forms. */
+.brand-field { display: flex; min-width: 0; flex-direction: column; gap: .35rem; }
+.brand-field > label { font-size: .875rem; font-weight: 700; color: var(--color-ink); }
+.brand-field :is(input:not([type="checkbox"], [type="radio"], [type="file"]), select, textarea) {
+  width: 100%; min-width: 0; min-height: 2.75rem; padding: .55rem .75rem;
+  border: 1px solid color-mix(in srgb, var(--color-ink) 28%, var(--color-paper)); border-radius: .625rem;
+  background: var(--color-paper); color: var(--color-ink); font-size: .9375rem;
 }
-.workspace-polish .setup-progress span[data-complete="true"] { background: var(--color-mint); }
-.workspace-polish .setup-progress span[data-current="true"] { background: var(--color-accent); }
+.brand-field :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-status-overdue-fg); }
+.brand-field :is(input, select, textarea):disabled { background: var(--color-canvas); color: var(--color-muted); cursor: not-allowed; }
+.brand-help { font-size: .8125rem; color: var(--color-muted); }
+.brand-error { font-size: .8125rem; font-weight: 600; color: var(--color-status-overdue-fg); }
+.brand-grid { display: grid; gap: 1rem; }
+.brand-grid > * { min-width: 0; }
+.brand-span { grid-column: 1 / -1; }
+.brand-check { display: flex; align-items: center; gap: .65rem; padding: .7rem .8rem; border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-canvas); font-size: .875rem; }
+@media (min-width: 40rem) { .brand-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Section switcher: pill tabs with a lime selection. */
+.section-tabs { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+.section-tabs > button {
+  display: inline-flex; align-items: center; min-height: 2.5rem; padding: .4rem 1rem; border: 1px solid var(--color-ink);
+  border-radius: 999px; background: var(--color-paper); font-size: .875rem; font-weight: 700;
+}
+.section-tabs > button:hover { background: var(--color-canvas); }
+.section-tabs > button[aria-pressed="true"] { background: var(--color-accent); box-shadow: 0 2px 0 var(--color-ink); }
+
+/* Record cards: receipts, credit notes, schedules, reminder rules and businesses. */
+.record-list { display: grid; gap: 1rem; margin-top: 1.25rem; }
+.record-card { --card-tint: var(--color-lavender); min-width: 0; border: 1px solid var(--color-ink); border-radius: 1rem; background: var(--color-paper); box-shadow: 0 3px 0 var(--color-ink); }
+.record-card[data-tone="mint"] { --card-tint: var(--color-mint); }
+.record-card[data-tone="pink"] { --card-tint: var(--color-pink); }
+.record-card[data-tone="peach"] { --card-tint: var(--color-peach); }
+.record-card-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem 1rem; padding: .85rem 1.1rem; border-bottom: 1px solid var(--color-ink); border-radius: calc(1rem - 1px) calc(1rem - 1px) 0 0; background: var(--card-tint); }
+.record-card-head > div { min-width: 0; }
+.record-card-head h3 { font: 700 1.125rem/1.25 var(--font-display); letter-spacing: -.025em; overflow-wrap: anywhere; }
+.record-card-head p { margin-top: .15rem; font-size: .8125rem; overflow-wrap: anywhere; }
+.record-card-head .record-card-amount { text-align: end; }
+.record-card-head .record-card-amount > p:first-child { margin-top: 0; font: 700 1.25rem/1.25 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.record-card-body { min-width: 0; padding: 1rem 1.1rem; font-size: .875rem; overflow-wrap: anywhere; }
+.record-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .85rem 1rem; }
+.record-facts > div { min-width: 0; }
+.record-fact-label { font: 700 .6875rem/1.4 var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--color-muted); }
+.record-fact-value { margin-top: .2rem; font-weight: 600; overflow-wrap: anywhere; }
+.record-card-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; padding: .85rem 1.1rem; border-top: 1px solid var(--color-border); }
+.record-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; width: 100%; padding: .75rem .85rem; border: 1px solid var(--color-status-overdue-fg); border-radius: .75rem; background: var(--color-status-overdue-bg); color: var(--color-status-overdue-fg); font-size: .875rem; font-weight: 700; }
+.record-confirm > p { flex: 1 1 12rem; }
+
+/* Estimate, saved invoice and purchase order editors: shared document sections, branded in place. */
+.document-editor { --editor-tint: var(--color-lavender); }
+.document-editor[data-tone="peach"] { --editor-tint: var(--color-peach); }
+.document-editor fieldset { min-width: 0; }
+.document-editor legend {
+  display: inline-flex; align-items: center; gap: .5rem; padding-inline-end: .75rem;
+  font: 700 1.125rem/1.25 var(--font-display); letter-spacing: -.025em; color: var(--color-ink);
+}
+.document-editor legend::before { content: ""; width: .7rem; height: .7rem; border: 1px solid var(--color-ink); border-radius: 2px; background: var(--editor-tint); }
+.document-editor :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="color"]), select, textarea) {
+  min-height: 2.75rem; border-color: color-mix(in srgb, var(--color-ink) 28%, var(--color-paper)); border-radius: .625rem; background-color: var(--color-paper);
+}
+.document-editor :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--color-status-overdue-fg); }
+.document-editor label { font-weight: 700; }
+
+/* Label and figure rows (combined reports). */
+.ledger-list > li { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; padding: .6rem 0; font-size: .875rem; }
+.ledger-list > li + li { border-top: 1px solid var(--color-border); }
+.ledger-list > li > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.ledger-list > li > :last-child { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

@@ -58,7 +58,7 @@ export function AccountGateModal({ action, onClose }: AccountGateModalProps) {
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+    <div className="brand-dialog-backdrop">
       <button
         type="button"
         aria-label="Close"
@@ -72,30 +72,30 @@ export function AccountGateModal({ action, onClose }: AccountGateModalProps) {
         aria-modal="true"
         aria-labelledby="account-gate-heading"
         tabIndex={-1}
-        className="relative w-full max-w-sm rounded-lg bg-paper p-6 shadow-xl outline-none"
+        className="brand-dialog" data-size="sm"
       >
-        <h2 id="account-gate-heading" className="text-lg font-bold text-ink">
+        <h2 id="account-gate-heading" className="brand-dialog-title">
           Create a free account to download and securely save your invoice.
         </h2>
         <div className="mt-6 flex flex-col gap-3">
           <Link
             href="/signup"
             onClick={() => track({ name: "anonymous_gate_conversion", properties: { action, method: "signup" } })}
-            className="workspace-button-primary text-center"
+            className="workspace-button-primary min-h-12"
           >
             Sign up
           </Link>
           <Link
             href="/login"
             onClick={() => track({ name: "anonymous_gate_conversion", properties: { action, method: "login" } })}
-            className="rounded-full border border-border px-4 py-2 text-center text-sm font-semibold text-ink transition-colors hover:bg-canvas"
+            className="workspace-button-secondary min-h-12"
           >
             Log in
           </Link>
           <button
             type="button"
             onClick={onClose}
-            className="mt-1 text-sm font-medium text-muted hover:text-ink"
+            className="workspace-link mt-1 min-h-10 text-sm"
           >
             Not now
           </button>

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, type FormEvent } from "react";
 import { requestPasswordReset } from "../../lib/auth";
+import { AuthShell, authStyles } from "../../components/ui/AuthShell";
 
 /**
  * FSD section 9 (Forgot Password) / IG-195: always shows the same generic confirmation regardless
@@ -32,26 +33,24 @@ export function ForgotPasswordForm() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Forgot password</h1>
-
+    <AuthShell kicker="Account help" title="Forgot password" tone="yellow">
       {submitted ? (
-        <p role="status" className="mt-6 rounded-xl border border-ink bg-mint px-4 py-3 text-sm font-semibold text-[#166534]">
+        <p role="status" className="workspace-notice" data-kind="success">
           If an account exists for that email, we&apos;ve sent a link to reset your password.
         </p>
       ) : (
         <>
-          <p className="mt-2 text-sm text-muted">Enter your account email and we&apos;ll send you a link to reset your password.</p>
+          <p className="mt-3 text-sm text-muted">Enter your account email and we&apos;ll send you a link to reset your password.</p>
 
           {error ? (
-            <p role="alert" className="mt-4 rounded-xl border border-ink bg-pink px-4 py-3 text-sm font-semibold text-[#991b1b]">
+            <p role="alert" className="workspace-notice" data-kind="error">
               {error}
             </p>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="forgot-password-email" className="text-sm font-semibold text-ink">
+          <form onSubmit={handleSubmit} className={authStyles.form}>
+            <div className="brand-field">
+              <label htmlFor="forgot-password-email">
                 Email
               </label>
               <input
@@ -60,14 +59,13 @@ export function ForgotPasswordForm() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="rounded-lg border border-border bg-paper px-3 py-2 font-sans text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-[#c4ee1a] disabled:opacity-50"
+              className={`workspace-button-primary ${authStyles.submit}`}
             >
               {submitting ? "Sending…" : "Send reset link"}
             </button>
@@ -75,11 +73,11 @@ export function ForgotPasswordForm() {
         </>
       )}
 
-      <p className="mt-6 text-sm text-muted">
-        <Link href="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
+      <p className={authStyles.footnote}>
+        <Link href="/login" className="workspace-link">
           Back to log in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

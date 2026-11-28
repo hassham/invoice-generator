@@ -79,16 +79,16 @@ export function BusinessLogoUpload({ businessId, logoUrl, onChange }: BusinessLo
 
   return (
     <fieldset className="flex flex-col gap-3">
-      <legend className="text-base font-semibold text-slate-950">Logo</legend>
+      <legend className="text-base font-semibold text-ink">Logo</legend>
       <div className="flex items-center gap-4">
         {logoUrl ? (
           // next/image needs a static import or a configured loader - this is a server-served but
           // per-account URL, which next/image can't optimize meaningfully anyway.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={resolveLogoUrl(logoUrl)} alt="Business logo" className="h-12 w-auto rounded border border-slate-200 object-contain" />
+          <img src={resolveLogoUrl(logoUrl)} alt="Business logo" className="h-12 w-auto rounded border border-border object-contain" />
         ) : null}
         <div className="flex flex-col gap-1">
-          <label htmlFor={inputId} className="text-sm font-medium text-slate-700">
+          <label htmlFor={inputId} className="text-sm font-medium text-ink">
             {logoUrl ? "Replace logo" : "Upload logo"}
           </label>
           <input
@@ -97,7 +97,7 @@ export function BusinessLogoUpload({ businessId, logoUrl, onChange }: BusinessLo
             accept={ACCEPTED_LOGO_TYPES.join(",")}
             onChange={handleFileChange}
             disabled={busy}
-            className="text-sm text-slate-700"
+            className="text-sm text-ink"
           />
         </div>
         {logoUrl ? (
@@ -105,15 +105,15 @@ export function BusinessLogoUpload({ businessId, logoUrl, onChange }: BusinessLo
             type="button"
             onClick={handleRemove}
             disabled={busy}
-            className="rounded-full border border-slate-300 px-3 py-1 text-sm font-semibold text-slate-700 disabled:opacity-50"
+            className="workspace-button-danger"
           >
             Remove logo
           </button>
         ) : null}
       </div>
-      {busy ? <p className="text-sm text-slate-500">Uploading…</p> : null}
+      {busy ? <p className="text-sm text-muted">Uploading…</p> : null}
       {error ? (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-status-overdue-fg">
           {error}
         </p>
       ) : null}

@@ -59,7 +59,7 @@ export function ConfirmDialog({ title, body, confirmLabel, dismissLabel = "Cance
   }, [onDismiss]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+    <div className="brand-dialog-backdrop">
       <button type="button" aria-label="Close" onClick={onDismiss} className="fixed inset-0 cursor-default" tabIndex={-1} />
       <div
         ref={dialogRef}
@@ -67,25 +67,25 @@ export function ConfirmDialog({ title, body, confirmLabel, dismissLabel = "Cance
         aria-modal="true"
         aria-labelledby="confirm-dialog-heading"
         tabIndex={-1}
-        className="relative w-full max-w-sm rounded-lg bg-paper p-6 shadow-xl outline-none"
+        className="brand-dialog" data-size="sm"
       >
-        <h2 id="confirm-dialog-heading" className="text-lg font-bold text-ink">
+        <h2 id="confirm-dialog-heading" className="brand-dialog-title">
           {title}
         </h2>
         <p className="mt-2 text-sm text-muted">{body}</p>
 
         {error ? (
-          <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-3 py-2 text-sm text-status-overdue-fg">
+          <p role="alert" className="workspace-notice" data-kind="error">
             {error}
           </p>
         ) : null}
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="brand-dialog-actions">
           <button
             type="button"
             onClick={onDismiss}
             disabled={pending}
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-50"
+            className="workspace-button-secondary"
           >
             {dismissLabel}
           </button>
@@ -93,7 +93,7 @@ export function ConfirmDialog({ title, body, confirmLabel, dismissLabel = "Cance
             type="button"
             onClick={onConfirm}
             disabled={pending}
-            className="rounded-full bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+            className="workspace-button-danger" data-solid="true"
           >
             {pending ? "Working…" : confirmLabel}
           </button>

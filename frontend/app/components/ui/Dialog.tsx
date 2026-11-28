@@ -68,7 +68,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-ink/40 p-4 sm:items-center">
+    <div className="brand-dialog-backdrop">
       <div
         ref={panelRef}
         role="dialog"
@@ -76,10 +76,7 @@ export function Dialog({ open, onClose, title, description, children, footer, cl
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={cn(
-          "w-full max-w-lg rounded-2xl border border-ink bg-paper p-6 text-ink shadow-none",
-          className,
-        )}
+        className={cn("brand-dialog", className)}
       >
         <h2 id={titleId} className="font-display text-xl font-bold">
           {title}

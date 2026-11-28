@@ -32,16 +32,16 @@ export function TemplateSelector({ templates, selectedTemplateId, loading, error
   };
 
   if (loading) {
-    return <p className="text-sm text-slate-500">Loading templates…</p>;
+    return <p className="text-sm text-muted">Loading templates…</p>;
   }
 
   if (error) {
-    return <p className="text-sm text-red-600">{error}</p>;
+    return <p className="text-sm text-status-overdue-fg">{error}</p>;
   }
 
   return (
     <fieldset>
-      <legend className="text-base font-semibold text-slate-950">Template</legend>
+      <legend className="text-base font-semibold text-ink">Template</legend>
       <div className="mt-4 grid grid-cols-2 gap-4 sm:grid-cols-3">
         {templates.map((template) => {
           const selected = template.id === selectedTemplateId;
@@ -53,15 +53,15 @@ export function TemplateSelector({ templates, selectedTemplateId, loading, error
               onClick={() => handleCardClick(template)}
               className={
                 selected
-                  ? "rounded-xl border-2 border-ink bg-paper p-2 text-left"
+                  ? "rounded-xl border-2 border-ink bg-accent p-2 text-left shadow-[0_3px_0_var(--color-ink)]"
                   : "rounded-xl border border-border bg-paper p-2 text-left hover:border-ink"
               }
             >
               <DocumentThumbnail templateCode={template.templateCode} />
-              <p className="mt-2 flex items-center gap-1 text-sm font-medium text-slate-950">
+              <p className="mt-2 flex items-center gap-1 text-sm font-medium text-ink">
                 {template.name}
                 {template.isPremium ? (
-                  <span className="rounded-full bg-slate-900 px-1.5 py-0.5 text-xs font-semibold text-white">Pro</span>
+                  <span className="rounded-full bg-ink px-1.5 py-0.5 text-xs font-bold text-paper">Pro</span>
                 ) : null}
               </p>
             </button>
@@ -69,7 +69,7 @@ export function TemplateSelector({ templates, selectedTemplateId, loading, error
         })}
       </div>
       {upgradeMessageFor ? (
-        <p role="alert" className="mt-3 text-sm text-slate-700">
+        <p role="alert" className="mt-3 text-sm text-ink">
           Upgrade to Pro to use this template.
         </p>
       ) : null}

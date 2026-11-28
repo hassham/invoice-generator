@@ -7,6 +7,7 @@ import { ReceiptList } from "./ReceiptList";
 import { listByBusiness, Receipt } from "../../lib/receipts";
 import { listInvoices, InvoiceListItem } from "../../lib/invoiceList";
 import { getBusinessProfile } from "../../lib/business";
+import { WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 export function ReceiptContent() {
   const searchParams = useSearchParams();
@@ -72,94 +73,47 @@ export function ReceiptContent() {
   };
 
   if (!businessId) {
-    return (
-      <div>
-        <div className="min-w-0">
-          <div className="workspace-panel p-6">
-            {businessError ? (
-              <p role="alert" className="text-status-overdue-fg">
-                {businessError}
-              </p>
-            ) : (
-              <p role="status" className="workspace-state">Loading receipts...</p>
-            )}
-          </div>
-        </div>
-      </div>
+    return businessError ? (
+      <WorkspaceState area="receipt" kind="error">{businessError}</WorkspaceState>
+    ) : (
+      <WorkspaceState area="receipt" kind="loading">Loading receipts...</WorkspaceState>
     );
   }
 
   return (
     <div>
-      <div className="min-w-0">
-        <div className="workspace-panel">
-          <header data-panel-heading>
-            <h1 className="workspace-heading">Receipts</h1>
-            <p className="mt-2 text-muted">
-              Issue formal proof of payment for payments you have recorded.
-            </p>
-          </header>
-          <div className="p-4 sm:p-7">
+      <WorkspaceHeading
+        area="receipt"
+        eyebrow="Workspace / Payments"
+        title="Receipts"
+        description="Issue formal proof of payment for payments you have recorded."
+      />
 
-            <div className="mt-8">
-              <div className="flex flex-wrap gap-2 border-b border-border pb-3">
-                <button
-                  type="button"
-                  aria-pressed={activeTab === "list"}
-                  onClick={() => setActiveTab("list")}
-                  className={`workspace-tab ${
-                    activeTab === "list"
-                      ? "workspace-tab-active"
-                      : "workspace-tab-idle"
-                  }`}
-                >
-                  Receipts ({receipts.length})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={activeTab === "create"}
-                  onClick={() => setActiveTab("create")}
-                  className={`workspace-tab ${
-                    activeTab === "create"
-                      ? "workspace-tab-active"
-                      : "workspace-tab-idle"
-                  }`}
-                >
-                  Create New
-                </button>
-              </div>
-
-              {activeTab === "list" && (
-                <div className="mt-6">
-                  {loading ? (
-                    <p role="status" className="workspace-state">Loading receipts...</p>
-                  ) : receipts.length === 0 ? (
-                    <p className="workspace-state">No receipts yet.</p>
-                  ) : (
-                    <ReceiptList
-                      businessId={businessId}
-                      receipts={receipts}
-                      onReceiptDeleted={() =>
-                        listByBusiness(businessId).then(setReceipts).catch(console.error)
-                      }
-                    />
-                  )}
-                </div>
-              )}
-
-              {activeTab === "create" && (
-                <div className="mt-6">
-                  <CreateReceiptForm
-                    businessId={businessId}
-                    invoices={invoices}
-                    onSuccess={handleSuccess}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
+      <div className="section-tabs">
+        <button type="button" aria-pressed={activeTab === "list"} onClick={() => setActiveTab("list")}>
+          Receipts ({receipts.length})
+        </button>
+        <button type="button" aria-pressed={activeTab === "create"} onClick={() => setActiveTab("create")}>
+          Create New
+        </button>
       </div>
+
+      {activeTab === "list" &&
+        (loading ? (
+          <WorkspaceState area="receipt" kind="loading">Loading receipts...</WorkspaceState>
+        ) : receipts.length === 0 ? (
+          <WorkspaceState area="receipt" kind="empty">No receipts yet.</WorkspaceState>
+        ) : (
+          <ReceiptList
+            businessId={businessId}
+            receipts={receipts}
+            onReceiptDeleted={() => listByBusiness(businessId).then(setReceipts).catch(console.error)}
+          />
+        ))}
+
+      {activeTab === "create" && (
+        <CreateReceiptForm businessId={businessId} invoices={invoices} onSuccess={handleSuccess} />
+      )}
     </div>
   );
 }

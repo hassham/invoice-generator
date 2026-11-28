@@ -61,7 +61,7 @@ export function ItemPicker({ id, items, onSelect }: ItemPickerProps) {
         className="workspace-field mt-1 w-full rounded-md border border-border px-3 py-2 text-sm text-ink"
       />
       {showDropdown ? (
-        <div className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-md border border-border bg-paper shadow-lg">
+        <div className="absolute z-10 mt-1 max-h-60 w-full overflow-y-auto rounded-xl border border-ink bg-paper shadow-[0_4px_0_var(--color-ink)]">
           {matches.length === 0 ? (
             <p className="px-3 py-2 text-sm text-muted">No matching items.</p>
           ) : (

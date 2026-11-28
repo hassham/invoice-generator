@@ -9,6 +9,7 @@ import {
 } from "../../lib/dashboard";
 import { t, type MessageKey } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
+import { WorkspaceCollection, WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 const periodLabelKeys: Record<"month" | "quarter" | "year", MessageKey> = {
   month: "reports.revenue.byMonth",
@@ -97,15 +98,15 @@ export function RevenueReportView() {
   };
 
   if (loading) {
-    return <div role="status" className="workspace-state">{t("reports.revenue.loading")}</div>;
+    return <WorkspaceState area="report" kind="loading">{t("reports.revenue.loading")}</WorkspaceState>;
   }
 
   if (error) {
-    return <div role="alert" className="workspace-state workspace-error">{t("reports.error.display", { message: error })}</div>;
+    return <WorkspaceState area="report" kind="error">{t("reports.error.display", { message: error })}</WorkspaceState>;
   }
 
   if (!report) {
-    return <div className="text-center text-muted">{t("reports.revenue.noData")}</div>;
+    return <WorkspaceState area="report" kind="empty">{t("reports.revenue.noData")}</WorkspaceState>;
   }
 
   const formatCurrency = (amount: number) => {
@@ -116,73 +117,44 @@ export function RevenueReportView() {
   };
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="workspace-heading">{t("reports.revenue.title")}</h1>
-        <p className="text-sm text-muted mt-1">{t("reports.revenue.subtitle", { period: periodType })}</p>
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
-          {(["month", "quarter", "year"] as const).map((period) => (
-            <button
-              key={period}
-              type="button"
-              aria-pressed={periodType === period}
-              onClick={() => setPeriodType(period)}
-              className={`workspace-tab ${
-                periodType === period
-                  ? "workspace-tab-active"
-                  : "workspace-tab-idle"
-              }`}
-            >
-              {t(periodLabelKeys[period])}
+    <div>
+      <WorkspaceHeading
+        area="report"
+        eyebrow={t("reports.eyebrow")}
+        title={t("reports.revenue.title")}
+        description={t("reports.revenue.subtitle", { period: periodType })}
+        actions={<>
+            <button type="button" onClick={handleExport} disabled={exporting} className="workspace-button-secondary">
+              {exporting ? t("reports.export.busy") : t("reports.export.csv")}
             </button>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            onClick={handleExport}
-            disabled={exporting}
-            className="workspace-button-secondary"
-          >
-            {exporting ? t("reports.export.busy") : t("reports.export.csv")}
+            <button type="button" onClick={handleExportPdf} disabled={exportingPdf} className="workspace-button-secondary">
+              {exportingPdf ? t("reports.export.busy") : t("reports.export.pdf")}
+            </button>
+          </>}
+      />
+
+      <div className="section-tabs">
+        {(["month", "quarter", "year"] as const).map((period) => (
+          <button key={period} type="button" aria-pressed={periodType === period} onClick={() => setPeriodType(period)}>
+            {t(periodLabelKeys[period])}
           </button>
-          <button
-            onClick={handleExportPdf}
-            disabled={exportingPdf}
-            className="workspace-button-secondary"
-          >
-            {exportingPdf ? t("reports.export.busy") : t("reports.export.pdf")}
-          </button>
-        </div>
+        ))}
       </div>
 
-      <div role="region" aria-label="Revenue report" tabIndex={0} className="workspace-table-scroll">
-        <table className="w-full border-collapse">
-          <thead>
-            <tr className="border-b border-border">
-              <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.period")}</th>
-              <th className="text-right tabular-nums py-3 px-4 font-semibold text-ink">{t("reports.column.revenue")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {report.periods.map((period) => (
-              <tr key={period.period} className="border-b border-border hover:bg-canvas">
-                <td className="py-3 px-4 text-ink">{period.period}</td>
-                <td className="py-3 px-4 text-right tabular-nums font-medium text-ink">
-                  {formatCurrency(period.revenue)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <WorkspaceCollection
+        area="report"
+        title={t("reports.panel.revenue")}
+        caption="Revenue report"
+        rows={report.periods}
+        rowKey={(period) => period.period}
+        columns={[
+          { key: "period", label: t("reports.column.period"), render: (period) => period.period },
+          { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (period) => formatCurrency(period.revenue) },
+        ]}
+      />
 
       {report.periods.every((p) => p.revenue === 0) && (
-        <div className="text-center py-8 text-muted">
-          {t("reports.revenue.empty")}
-        </div>
+        <WorkspaceState area="report" kind="empty">{t("reports.revenue.empty")}</WorkspaceState>
       )}
     </div>
   );

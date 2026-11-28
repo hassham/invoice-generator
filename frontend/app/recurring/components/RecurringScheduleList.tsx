@@ -7,6 +7,7 @@ import {
   resumeRecurringSchedule,
   cancelRecurringSchedule,
 } from "../../lib/recurring";
+import { StatusBadge } from "../../components/ui/StatusBadge";
 
 interface RecurringScheduleListProps {
   businessId: string;
@@ -65,113 +66,85 @@ export function RecurringScheduleList({
 
   return (
     <>
-      {error && (
-        <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg mb-4">
-          {error}
-        </div>
-      )}
+      {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-      <div className="space-y-4">
+      <div className="record-list">
         {schedules.map((schedule) => (
-          <div
-            key={schedule.id}
-            className="border border-border rounded-lg p-4 hover:border-border"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex-1">
-                <h3 className="font-medium text-ink">
-                  Schedule #{schedule.id.slice(0, 8)}
-                </h3>
-                <p className="text-sm text-muted mt-1">
+          <article key={schedule.id} className="record-card" data-tone="mint">
+            <div className="record-card-head">
+              <div>
+                <h3>Schedule #{schedule.id.slice(0, 8)}</h3>
+                <p>
                   Customer: {schedule.customerId.slice(0, 8)} · Frequency: {schedule.frequency}
                 </p>
               </div>
-              <div className="flex items-center gap-2">
-                <span
-                  className={`px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                    schedule.isActive
-                      ? "bg-status-paid-bg text-status-paid-fg"
-                      : "bg-status-draft-bg text-ink"
-                  }`}
-                >
-                  {schedule.isActive ? "Active" : "Paused"}
-                </span>
+              <StatusBadge
+                tone={schedule.isActive ? "paid" : "draft"}
+                label={schedule.isActive ? "Active" : "Paused"}
+                className="border border-ink"
+              />
+            </div>
+
+            <div className="record-card-body record-facts">
+              <div>
+                <p className="record-fact-label">Start Date</p>
+                <p className="record-fact-value">{schedule.startDate}</p>
+              </div>
+              <div>
+                <p className="record-fact-label">End Date</p>
+                <p className="record-fact-value">{schedule.endDate || "None"}</p>
+              </div>
+              <div>
+                <p className="record-fact-label">Next Run</p>
+                <p className="record-fact-value">{schedule.nextRunDate}</p>
+              </div>
+              <div>
+                <p className="record-fact-label">Auto Send</p>
+                <p className="record-fact-value">{schedule.autoSend ? "Enabled" : "Disabled"}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
-              <div>
-                <p className="text-muted">Start Date</p>
-                <p className="text-ink">{schedule.startDate}</p>
-              </div>
-              <div>
-                <p className="text-muted">End Date</p>
-                <p className="text-ink">{schedule.endDate || "None"}</p>
-              </div>
-              <div>
-                <p className="text-muted">Next Run</p>
-                <p className="text-ink">{schedule.nextRunDate}</p>
-              </div>
-              <div>
-                <p className="text-muted">Auto Send</p>
-                <p className="text-ink">{schedule.autoSend ? "Enabled" : "Disabled"}</p>
-              </div>
-            </div>
-
-            <div className="flex gap-2 pt-4 border-t">
+            <div className="record-card-actions">
               {schedule.isActive ? (
                 <button
+                  type="button"
                   onClick={() => handlePause(schedule.id)}
                   disabled={actionLoading === schedule.id}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-status-pending-fg bg-status-pending-bg/60 border border-status-pending-fg/25 rounded-md hover:bg-status-pending-bg disabled:opacity-50"
+                  className="workspace-button-secondary"
                 >
                   {actionLoading === schedule.id ? "Pausing..." : "Pause"}
                 </button>
               ) : (
                 <button
+                  type="button"
                   onClick={() => handleResume(schedule.id)}
                   disabled={actionLoading === schedule.id}
-                  className="flex-1 px-3 py-2 text-sm font-medium text-status-paid-fg bg-status-paid-bg/65 border border-status-paid-fg/25 rounded-md hover:bg-status-paid-bg disabled:opacity-50"
+                  className="workspace-button-primary"
                 >
                   {actionLoading === schedule.id ? "Resuming..." : "Resume"}
                 </button>
               )}
-
-              <div className="relative">
-                <button
-                  onClick={() =>
-                    setConfirmDelete(confirmDelete === schedule.id ? null : schedule.id)
-                  }
-                  className="px-3 py-2 text-sm font-medium text-status-overdue-fg bg-status-overdue-bg/55 border border-status-overdue-fg/25 rounded-md hover:bg-status-overdue-bg"
-                >
-                  Cancel
-                </button>
-
-                {confirmDelete === schedule.id && (
-                  <div className="absolute right-0 top-full mt-1 bg-paper border border-border rounded-lg shadow-lg p-3 z-10 w-48">
-                    <p className="text-sm text-ink font-medium mb-2">
-                      Cancel this schedule permanently?
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => handleCancel(schedule.id)}
-                        disabled={actionLoading === schedule.id}
-                        className="flex-1 px-2 py-1 text-xs font-medium bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
-                      >
-                        {actionLoading === schedule.id ? "Cancelling..." : "Cancel"}
-                      </button>
-                      <button
-                        onClick={() => setConfirmDelete(null)}
-                        className="flex-1 px-2 py-1 text-xs font-medium text-ink bg-status-draft-bg rounded hover:bg-status-draft-bg"
-                      >
-                        Keep
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={confirmDelete === schedule.id}
+                onClick={() => setConfirmDelete(confirmDelete === schedule.id ? null : schedule.id)}
+                className="workspace-button-danger"
+              >
+                Cancel
+              </button>
+              {confirmDelete === schedule.id ? (
+                <div className="record-confirm">
+                  <p>Cancel this schedule permanently?</p>
+                  <button type="button" onClick={() => handleCancel(schedule.id)} disabled={actionLoading === schedule.id} className="workspace-button-danger" data-solid="true">
+                    {actionLoading === schedule.id ? "Cancelling..." : "Cancel"}
+                  </button>
+                  <button type="button" onClick={() => setConfirmDelete(null)} className="workspace-button-secondary">
+                    Keep
+                  </button>
+                </div>
+              ) : null}
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </>

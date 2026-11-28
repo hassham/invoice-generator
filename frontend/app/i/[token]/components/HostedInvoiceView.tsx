@@ -11,6 +11,7 @@ import {
   hostedInvoicePdfUrl,
   type HostedInvoice,
 } from "../../lib/hostedInvoice";
+import { Doodle } from "../../../components/ui/Doodle";
 
 function formatCurrency(amount: number, currency: string): string {
   return `${currency} ${amount.toFixed(2)}`;
@@ -115,14 +116,22 @@ export function HostedInvoiceView({ token }: HostedInvoiceViewProps) {
   }
 
   if (loading) {
-    return <p role="status" className={styles.notice}>Loading invoice…</p>;
+    return (
+      <div className={styles.state}>
+        <Doodle name="invoice" className={styles.doodle} />
+        <p role="status">Loading invoice…</p>
+      </div>
+    );
   }
 
   if (error || !invoice) {
     return (
-      <p role="alert" className={styles.notice} data-tone="error">
-        {error ?? "This invoice could not be found."}
-      </p>
+      <div className={styles.state} data-tone="error">
+        <Doodle name="lost" className={styles.doodle} />
+        <p role="alert" className={styles.stateMessage}>
+          {error ?? "This invoice could not be found."}
+        </p>
+      </div>
     );
   }
 
@@ -142,7 +151,7 @@ export function HostedInvoiceView({ token }: HostedInvoiceViewProps) {
           ) : null}
           <h1>{invoice.businessName}</h1>
         </div>
-        <span className={styles.status} data-status={invoice.status}>{invoice.status}</span>
+        <span className={styles.status} data-status={invoice.status}>{invoice.status === "PartiallyPaid" ? "Partially paid" : invoice.status}</span>
       </header>
       <div className={styles.body}>
         {justPaid ? (

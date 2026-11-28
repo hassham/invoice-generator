@@ -93,7 +93,7 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/50 p-4">
+    <div className="brand-dialog-backdrop">
       <button type="button" aria-label="Close" onClick={onClose} className="fixed inset-0 cursor-default" tabIndex={-1} />
       <div
         ref={dialogRef}
@@ -101,15 +101,15 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
         aria-modal="true"
         aria-labelledby="send-estimate-email-heading"
         tabIndex={-1}
-        className="relative flex max-h-[90vh] w-full max-w-lg flex-col overflow-y-auto rounded-lg bg-paper p-6 shadow-xl outline-none"
+        className="brand-dialog"
       >
-        <h2 id="send-estimate-email-heading" className="text-lg font-bold text-ink">
+        <h2 id="send-estimate-email-heading" className="brand-dialog-title">
           Send estimate by email
         </h2>
         <p className="mt-1 text-sm text-muted">The PDF and a link to view this estimate online are attached automatically.</p>
 
         <div className="mt-6 flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="send-estimate-to" className="text-sm font-medium text-ink">
               Recipient
             </label>
@@ -123,7 +123,7 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="send-estimate-cc" className="text-sm font-medium text-ink">
               CC
             </label>
@@ -137,7 +137,7 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="send-estimate-subject" className="text-sm font-medium text-ink">
               Subject
             </label>
@@ -150,7 +150,7 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="send-estimate-message" className="text-sm font-medium text-ink">
               Message
             </label>
@@ -165,17 +165,17 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
         </div>
 
         {error ? (
-          <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-3 py-2 text-sm text-status-overdue-fg">
+          <p role="alert" className="workspace-notice" data-kind="error">
             {error}
           </p>
         ) : null}
 
-        <div className="mt-6 flex justify-end gap-3">
+        <div className="brand-dialog-actions">
           <button
             type="button"
             onClick={onClose}
             disabled={sending}
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-50"
+            className="workspace-button-secondary"
           >
             Cancel
           </button>
@@ -183,7 +183,7 @@ export function SendEstimateEmailDialog({ estimateId, estimateNumber, customerId
             type="button"
             onClick={() => void handleSend()}
             disabled={sending}
-            className="workspace-button-primary disabled:opacity-50"
+            className="workspace-button-primary"
           >
             {sending ? "Sending…" : "Send"}
           </button>

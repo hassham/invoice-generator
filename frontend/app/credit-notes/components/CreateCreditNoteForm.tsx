@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { createCreditNote, CreateCreditNoteRequest } from "../../lib/creditNotes";
 import { InvoiceListItem } from "../../lib/invoiceList";
+import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 
 interface CreateCreditNoteFormProps {
   businessId: string;
@@ -101,141 +102,144 @@ export function CreateCreditNoteForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-      <div>
-        <label htmlFor="invoice" className="block text-sm font-medium text-ink">
-          Invoice *
-        </label>
-        <select
-          id="invoice"
-          value={invoiceId}
-          onChange={(e) => {
-            setInvoiceId(e.target.value);
-            // Changing the invoice changes both thresholds, so a pending confirmation is no
-            // longer about the figures the user agreed to.
-            resetConfirmation();
-          }}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          required
-        >
-          <option value="">Select an invoice</option>
-          {invoices.map((inv) => (
-            <option key={inv.id} value={inv.id}>
-              {inv.invoiceNumber} - Due: {inv.amountDue.toFixed(2)} {inv.currency}
-            </option>
-          ))}
-        </select>
-      </div>
+    <form onSubmit={handleSubmit} className="record-edit-sheet">
+      <RecordFormLayout kind="credit">
+        <RecordFormSection number="01" title="What you are crediting" description="Pick the invoice you are crediting and how much to take off it.">
+          <div className="flex flex-col gap-4">
+            <div className="brand-field">
+              <label htmlFor="invoice">
+                Invoice *
+              </label>
+              <select
+                id="invoice"
+                value={invoiceId}
+                onChange={(e) => {
+                  setInvoiceId(e.target.value);
+                  // Changing the invoice changes both thresholds, so a pending confirmation is no
+                  // longer about the figures the user agreed to.
+                  resetConfirmation();
+                }}
+                required
+              >
+                <option value="">Select an invoice</option>
+                {invoices.map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.invoiceNumber} - Due: {inv.amountDue.toFixed(2)} {inv.currency}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      <div>
-        <label htmlFor="amount" className="block text-sm font-medium text-ink">
-          Credit Amount *
-          {selectedInvoice && (
-            <span className="ml-2 text-sm font-normal text-muted">
-              (Outstanding: {amountDue.toFixed(2)} {currency} · Invoice total: {invoiceTotal.toFixed(2)} {currency})
-            </span>
-          )}
-        </label>
-        <input
-          id="amount"
-          type="number"
-          step="0.01"
-          min="0"
-          value={amount}
-          onChange={(e) => {
-            setAmount(e.target.value);
-            resetConfirmation();
-          }}
-          className={`mt-1 block w-full px-3 py-2 border rounded-md shadow-sm focus:outline-none focus:ring-blue-500 focus:border-blue-500 ${
-            exceedsInvoiceTotal ? "border-status-overdue-fg/40" : exceedsAmountDue ? "border-amber-300" : "border-border"
-          }`}
-          required
-        />
-        {exceedsInvoiceTotal ? (
-          <p className="mt-1 text-sm text-status-overdue-fg">
-            More than the invoice was worth. The most you can credit is {invoiceTotal.toFixed(2)} {currency}.
-          </p>
-        ) : exceedsAmountDue ? (
-          <p className="mt-1 text-sm text-status-pending-fg">
-            More than the {amountDue.toFixed(2)} {currency} still outstanding. You will be asked to confirm.
-          </p>
-        ) : null}
-      </div>
-
-      <div>
-        <label htmlFor="reason" className="block text-sm font-medium text-ink">
-          Reason *
-        </label>
-        <input
-          id="reason"
-          type="text"
-          value={reason}
-          onChange={(e) => setReason(e.target.value)}
-          placeholder="e.g., Duplicate invoice, Defective goods, Early payment discount"
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          required
-        />
-      </div>
-
-      <div>
-        <label htmlFor="notes" className="block text-sm font-medium text-ink">
-          Notes (Optional)
-        </label>
-        <textarea
-          id="notes"
-          value={notes}
-          onChange={(e) => setNotes(e.target.value)}
-          rows={4}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-        />
-      </div>
-
-      {error && <div role="alert" className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg">{error}</div>}
-
-      {success && (
-        <div className="rounded-md bg-status-paid-bg/65 p-4 text-sm text-status-paid-fg">
-          Credit note created successfully!
-        </div>
-      )}
-
-      {/* IG-309: states the actual figures rather than a generic "are you sure" - the user needs
-          to see what they are over-crediting by before they agree to it. */}
-      {pendingConfirmation && (
-        <div role="alert" className="rounded-md border border-status-pending-fg/25 bg-status-pending-bg/60 p-4 text-sm text-status-pending-fg">
-          <p className="font-semibold">Credit more than is outstanding?</p>
-          <p className="mt-1">
-            This invoice has {amountDue.toFixed(2)} {currency} outstanding, and you are crediting{" "}
-            {amountValue.toFixed(2)} {currency} — {(amountValue - amountDue).toFixed(2)} {currency} more
-            than is owed.
-          </p>
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => void submit(true)}
-              disabled={loading}
-              className="px-3 py-2 bg-amber-700 text-white rounded-md text-sm font-medium hover:bg-amber-800 disabled:bg-border"
-            >
-              {loading ? "Creating..." : "Yes, credit this amount"}
-            </button>
-            <button
-              type="button"
-              onClick={resetConfirmation}
-              disabled={loading}
-              className="px-3 py-2 bg-paper border border-border text-ink rounded-md text-sm font-medium hover:bg-canvas"
-            >
-              Cancel
-            </button>
+            <div className="brand-field">
+              <label htmlFor="amount">
+                Credit Amount *
+                {selectedInvoice && (
+                  <span className="ml-2 text-sm font-normal text-muted">
+                    (Outstanding: {amountDue.toFixed(2)} {currency} · Invoice total: {invoiceTotal.toFixed(2)} {currency})
+                  </span>
+                )}
+              </label>
+              <input
+                id="amount"
+                type="number"
+                step="0.01"
+                min="0"
+                value={amount}
+                onChange={(e) => {
+                  setAmount(e.target.value);
+                  resetConfirmation();
+                }}
+                aria-invalid={exceedsInvoiceTotal ? true : undefined}
+                required
+              />
+              {exceedsInvoiceTotal ? (
+                <p className="brand-error">
+                  More than the invoice was worth. The most you can credit is {invoiceTotal.toFixed(2)} {currency}.
+                </p>
+              ) : exceedsAmountDue ? (
+                <p className="text-sm font-semibold text-status-pending-fg">
+                  More than the {amountDue.toFixed(2)} {currency} still outstanding. You will be asked to confirm.
+                </p>
+              ) : null}
+            </div>
           </div>
-        </div>
-      )}
+        </RecordFormSection>
+        <RecordFormSection number="02" title="Why you are crediting" description="Say why, so the credit note explains itself later.">
+          <div className="flex flex-col gap-4">
+            <div className="brand-field">
+              <label htmlFor="reason">
+                Reason *
+              </label>
+              <input
+                id="reason"
+                type="text"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g., Duplicate invoice, Defective goods, Early payment discount"
+                required
+              />
+            </div>
 
-      <button
-        type="submit"
-        disabled={loading || exceedsInvoiceTotal || pendingConfirmation}
-        className="workspace-button-primary w-full"
-      >
-        {loading ? "Creating..." : "Create Credit Note"}
-      </button>
+            <div className="brand-field">
+              <label htmlFor="notes">
+                Notes (Optional)
+              </label>
+              <textarea
+                id="notes"
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={4}
+              />
+            </div>
+          </div>
+        </RecordFormSection>
+        <div className="border-t border-border p-4 [&>p:first-child]:mt-0 [&>button]:mt-3 [&>button:only-child]:mt-0">
+          {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
+
+          {success && (
+            <p role="status" className="workspace-notice" data-kind="success">Credit note created successfully!</p>
+          )}
+
+          {/* IG-309: states the actual figures rather than a generic "are you sure" - the user needs
+              to see what they are over-crediting by before they agree to it. */}
+          {pendingConfirmation && (
+            <div role="alert" className="mt-3 rounded-xl border border-ink bg-yellow p-4 text-sm text-status-pending-fg">
+              <p className="font-semibold">Credit more than is outstanding?</p>
+              <p className="mt-1">
+                This invoice has {amountDue.toFixed(2)} {currency} outstanding, and you are crediting{" "}
+                {amountValue.toFixed(2)} {currency} — {(amountValue - amountDue).toFixed(2)} {currency} more
+                than is owed.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => void submit(true)}
+                  disabled={loading}
+                  className="workspace-button-primary"
+                >
+                  {loading ? "Creating..." : "Yes, credit this amount"}
+                </button>
+                <button
+                  type="button"
+                  onClick={resetConfirmation}
+                  disabled={loading}
+                  className="workspace-button-secondary"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+
+          <button
+            type="submit"
+            disabled={loading || exceedsInvoiceTotal || pendingConfirmation}
+            className="workspace-button-primary min-h-11"
+          >
+            {loading ? "Creating..." : "Create Credit Note"}
+          </button>
+        </div>
+      </RecordFormLayout>
     </form>
   );
 }

@@ -3,6 +3,7 @@ import { useId, type ReactNode } from "react";
 import styles from "./WorkspaceRecordForm.module.css";
 
 type Kind = "customer" | "item";
+type Tint = Kind | "order" | "receipt" | "credit" | "recurring" | "reminder" | "business";
 
 export function RecordFormSection({ number, title, description, children }: {
   number: string; title: string; description: string; children: ReactNode;
@@ -17,7 +18,7 @@ export function RecordFormSection({ number, title, description, children }: {
   </section>;
 }
 
-export function RecordFormLayout({ kind, preview, children }: { kind: Kind; preview?: ReactNode; children: ReactNode }) {
+export function RecordFormLayout({ kind, preview, children }: { kind: Tint; preview?: ReactNode; children: ReactNode }) {
   return <div className={styles.layout} data-kind={kind} data-preview={Boolean(preview)}>
     <div className={styles.sheet}>{children}</div>
     {preview ? <aside className={styles.preview} aria-label={kind === "customer" ? "Customer preview" : "Item preview"}>

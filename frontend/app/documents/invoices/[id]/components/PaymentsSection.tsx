@@ -117,7 +117,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
       <legend className="text-base font-semibold text-ink">Payments</legend>
 
       {loadError ? (
-        <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {loadError}
         </p>
       ) : null}
@@ -146,7 +146,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
                       type="button"
                       onClick={() => void handleRemove(payment.id)}
                       disabled={removingId === payment.id}
-                      className="font-medium text-status-overdue-fg hover:underline disabled:opacity-50"
+                      className="workspace-button-danger"
                     >
                       {removingId === payment.id ? "Removing…" : "Remove"}
                     </button>
@@ -157,18 +157,18 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
           </table>
         </div>
       ) : (
-        <p className="mt-4 text-sm text-muted">No payments recorded yet.</p>
+        <p className="workspace-state mt-4">No payments recorded yet.</p>
       )}
 
       {removeError ? (
-        <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {removeError}
         </p>
       ) : null}
 
       {canRecordPayment ? (
-        <div className="mt-6 grid grid-cols-1 gap-4 rounded-md border border-border p-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col gap-1">
+        <div className="mt-4 grid grid-cols-1 gap-4 rounded-2xl border border-ink bg-mint/40 p-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="brand-field">
             <label htmlFor="payment-date" className="text-sm font-medium text-ink">
               Date
             </label>
@@ -180,7 +180,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
               className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="payment-amount" className="text-sm font-medium text-ink">
               Amount
             </label>
@@ -194,7 +194,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
               className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
             />
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="payment-method" className="text-sm font-medium text-ink">
               Method
             </label>
@@ -211,7 +211,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="brand-field">
             <label htmlFor="payment-reference" className="text-sm font-medium text-ink">
               Reference (optional)
             </label>
@@ -223,7 +223,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
               className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
             />
           </div>
-          <div className="flex flex-col gap-1 sm:col-span-2 lg:col-span-3">
+          <div className="brand-field sm:col-span-2 lg:col-span-3">
             <label htmlFor="payment-notes" className="text-sm font-medium text-ink">
               Notes (optional)
             </label>
@@ -237,7 +237,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
           </div>
 
           {recordError ? (
-            <p role="alert" className="sm:col-span-2 lg:col-span-3 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+            <p role="alert" className="workspace-notice brand-span" data-kind="error">
               {recordError}
             </p>
           ) : null}
@@ -247,7 +247,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
               type="button"
               onClick={() => void handleRecord()}
               disabled={recording}
-              className="workspace-button-primary disabled:opacity-50"
+              className="workspace-button-primary"
             >
               {recording ? "Recording…" : "Record Payment"}
             </button>

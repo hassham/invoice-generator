@@ -8,6 +8,9 @@ import {
   getPurchaseOrder,
   type PurchaseOrder,
 } from "../../../../lib/purchaseOrders";
+import {
+  WorkspaceCollection, WorkspaceHeading, WorkspaceMetrics, WorkspacePanel, WorkspaceState,
+} from "../../../../components/ui/WorkspaceCollection";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -54,19 +57,15 @@ export function PurchaseOrderDetail({ purchaseOrderId }: { purchaseOrderId: stri
   }, [purchaseOrderId]);
 
   if (state === "loading") {
-    return <p className="text-sm text-muted">Loading purchase order…</p>;
+    return <WorkspaceState area="order" kind="loading">Loading purchase order…</WorkspaceState>;
   }
 
   if (state === "error") {
     return (
-      <div>
-        <p role="alert" className="rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-          {error}
-        </p>
-        <Link href="/documents/purchase-orders" className="mt-4 inline-block text-sm text-ink hover:underline">
-          Back to purchase orders
-        </Link>
-      </div>
+      <WorkspaceState area="order" kind="error"
+        action={<Link href="/documents/purchase-orders" className="workspace-button-secondary">Back to purchase orders</Link>}>
+        {error}
+      </WorkspaceState>
     );
   }
 
@@ -90,128 +89,76 @@ export function PurchaseOrderDetail({ purchaseOrderId }: { purchaseOrderId: stri
     }
   };
 
+  const money = (amount: number) => formatCurrency(amount, purchaseOrder.currency);
+  const facts = [
+    ["Supplier", purchaseOrder.supplierName],
+    ["Ordered by", purchaseOrder.businessName],
+    ["Issue date", purchaseOrder.issueDate],
+    ["Required by", purchaseOrder.dueDate],
+    ...(purchaseOrder.reference ? [["Reference", purchaseOrder.reference]] : []),
+  ];
+  const written = [
+    ["Delivery instructions", purchaseOrder.deliveryInstructions],
+    ["Notes", purchaseOrder.notes],
+    ["Terms", purchaseOrder.terms],
+  ].filter((entry): entry is [string, string] => Boolean(entry[1]));
+
   return (
     <article>
-      <Link href="/documents/purchase-orders" className="text-sm text-ink hover:underline">
-        Back to purchase orders
-      </Link>
+      <WorkspaceHeading
+        area="order"
+        eyebrow="Workspace / Purchasing"
+        title={purchaseOrder.poNumber}
+        back={{ href: "/documents/purchase-orders", label: "Back to purchase orders" }}
+        description={<span className="inline-block rounded-full border border-ink bg-yellow px-2.5 py-0.5 text-xs font-bold text-ink">Purchase Order</span>}
+        actions={
+          <button type="button" onClick={handleDownload} disabled={downloading} className="workspace-button-primary min-h-11">
+            {downloading ? "Preparing…" : "Download PDF"}
+          </button>
+        }
+      />
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="rounded-full bg-status-pending-bg px-3 py-1 text-xs font-semibold text-status-pending-fg">
-            Purchase Order
-          </span>
-          <h1 className="workspace-heading">{purchaseOrder.poNumber}</h1>
-        </div>
-        <button
-          type="button"
-          onClick={handleDownload}
-          disabled={downloading}
-          className="workspace-button-primary disabled:opacity-60"
-        >
-          {downloading ? "Preparing…" : "Download PDF"}
-        </button>
-      </div>
+      {downloadError ? <p role="alert" className="workspace-notice" data-kind="error">{downloadError}</p> : null}
 
-      {downloadError ? (
-        <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-          {downloadError}
-        </p>
-      ) : null}
+      <WorkspaceMetrics
+        label="Purchase order totals"
+        metrics={[
+          { label: "Subtotal", value: money(purchaseOrder.subtotal), tone: "lavender" },
+          { label: "Tax", value: money(purchaseOrder.taxAmount), tone: "paper" },
+          { label: "Total", value: money(purchaseOrder.totalAmount), tone: "mint" },
+        ]}
+      />
 
-      <dl className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Supplier</dt>
-          <dd className="mt-1 text-ink">{purchaseOrder.supplierName}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Ordered by</dt>
-          <dd className="mt-1 text-ink">{purchaseOrder.businessName}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Issue date</dt>
-          <dd className="mt-1 text-ink">{purchaseOrder.issueDate}</dd>
-        </div>
-        <div>
-          <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Required by</dt>
-          <dd className="mt-1 text-ink">{purchaseOrder.dueDate}</dd>
-        </div>
-        {purchaseOrder.reference ? (
-          <div>
-            <dt className="text-xs font-semibold uppercase tracking-wide text-muted">Reference</dt>
-            <dd className="mt-1 text-ink">{purchaseOrder.reference}</dd>
-          </div>
-        ) : null}
-      </dl>
-
-      <section className="mt-8">
-        <h2 className="sr-only">Items ordered</h2>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b border-border text-muted">
-              <th className="py-2 pr-4 font-medium">Description</th>
-              <th className="py-2 pr-4 text-right tabular-nums font-medium">Qty</th>
-              <th className="py-2 pr-4 text-right tabular-nums font-medium">Unit price</th>
-              <th className="py-2 pr-4 text-right tabular-nums font-medium">Line total</th>
-            </tr>
-          </thead>
-          <tbody>
-            {purchaseOrder.items.map((item, index) => (
-              <tr key={index} className="border-b border-border">
-                <td className="py-2 pr-4 text-ink">{item.description}</td>
-                <td className="py-2 pr-4 text-right tabular-nums text-ink">
-                  {item.quantity}
-                  {item.unit ? ` ${item.unit}` : ""}
-                </td>
-                <td className="py-2 pr-4 text-right tabular-nums text-ink">
-                  {formatCurrency(item.unitPrice, purchaseOrder.currency)}
-                </td>
-                <td className="py-2 pr-4 text-right tabular-nums text-ink">
-                  {formatCurrency(item.lineTotal, purchaseOrder.currency)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
-
-      <div className="mt-8 border-t border-border pt-6">
-        <dl className="ml-auto max-w-xs space-y-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-muted">Subtotal</dt>
-            <dd className="text-ink">{formatCurrency(purchaseOrder.subtotal, purchaseOrder.currency)}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-muted">Tax</dt>
-            <dd className="text-ink">{formatCurrency(purchaseOrder.taxAmount, purchaseOrder.currency)}</dd>
-          </div>
-          <div className="flex justify-between border-t border-border pt-2 font-semibold">
-            <dt className="text-ink">Total</dt>
-            <dd className="text-ink">{formatCurrency(purchaseOrder.totalAmount, purchaseOrder.currency)}</dd>
-          </div>
+      <WorkspacePanel area="order" title="Order details">
+        <dl className="record-facts">
+          {facts.map(([label, value]) => (
+            <div key={label}>
+              <dt className="record-fact-label">{label}</dt>
+              <dd className="record-fact-value">{value}</dd>
+            </div>
+          ))}
         </dl>
-      </div>
+      </WorkspacePanel>
 
-      {purchaseOrder.deliveryInstructions ? (
-        <section className="mt-8">
-          <h2 className="text-sm font-semibold text-ink">Delivery instructions</h2>
-          <p className="mt-1 text-sm text-ink">{purchaseOrder.deliveryInstructions}</p>
-        </section>
-      ) : null}
+      <WorkspaceCollection
+        area="order"
+        title="Items ordered"
+        caption="Items ordered"
+        rows={purchaseOrder.items.map((item, index) => ({ ...item, key: String(index) }))}
+        rowKey={(item) => item.key}
+        columns={[
+          { key: "description", label: "Description", wide: true, render: (item) => item.description },
+          { key: "quantity", label: "Qty", align: "end", render: (item) => `${item.quantity}${item.unit ? ` ${item.unit}` : ""}` },
+          { key: "price", label: "Unit price", align: "end", render: (item) => money(item.unitPrice) },
+          { key: "total", label: "Line total", align: "end", render: (item) => money(item.lineTotal) },
+        ]}
+      />
 
-      {purchaseOrder.notes ? (
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold text-ink">Notes</h2>
-          <p className="mt-1 text-sm text-ink">{purchaseOrder.notes}</p>
-        </section>
-      ) : null}
-
-      {purchaseOrder.terms ? (
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold text-ink">Terms</h2>
-          <p className="mt-1 text-sm text-ink">{purchaseOrder.terms}</p>
-        </section>
-      ) : null}
+      {written.map(([title, body]) => (
+        <WorkspacePanel key={title} area="order" title={title}>
+          <p className="whitespace-pre-wrap text-sm text-ink">{body}</p>
+        </WorkspacePanel>
+      ))}
     </article>
   );
 }

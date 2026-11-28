@@ -22,7 +22,7 @@ export default function CreateInvoicePage() {
           (next/navigation) - the App Router requires a Suspense boundary around any such client
           component on a statically-rendered route, or `next build` fails with a "missing suspense
           boundary" error. Same convention as documents/invoices/page.tsx. */}
-      <Suspense fallback={<p className="p-6 text-sm text-slate-600">Loading…</p>}>
+      <Suspense fallback={<p role="status" className="workspace-state mx-auto mt-12 max-w-md">Loading…</p>}>
         <CreateInvoiceEditor />
       </Suspense>
     </main>

@@ -1168,17 +1168,17 @@ export function CreateInvoiceEditor() {
             )
           ) : null}
           {pdfError ? (
-            <p role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            <p role="alert" className="mb-6 rounded-xl border border-ink bg-status-overdue-bg px-4 py-3 text-sm font-semibold text-status-overdue-fg">
               {pdfError}
             </p>
           ) : null}
           {reviewed ? (
             invalidSectionLabels.length > 0 ? (
-              <p role="alert" className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+              <p role="alert" className="mb-6 rounded-xl border border-ink bg-status-overdue-bg px-4 py-3 text-sm font-semibold text-status-overdue-fg">
                 This invoice isn&apos;t ready yet. Fix the highlighted fields in: {invalidSectionLabels.join(", ")}.
               </p>
             ) : (
-              <p role="status" className="mb-6 rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+              <p role="status" className="mb-6 rounded-xl border border-ink bg-status-paid-bg px-4 py-3 text-sm font-semibold text-status-paid-fg">
                 This invoice looks ready.
               </p>
             )

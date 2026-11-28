@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { resetPassword } from "../../lib/auth";
+import { AuthShell, authStyles } from "../../components/ui/AuthShell";
 
 /**
  * FSD section 9 (Reset Password) / IG-195. A real emailed link would carry both `email` and
@@ -42,35 +43,33 @@ export function ResetPasswordForm() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-6 py-16">
-      <h1 className="font-display text-3xl font-bold tracking-tight text-ink">Reset password</h1>
-
+    <AuthShell kicker="Account help" title="Reset password" tone="yellow">
       {submitted ? (
         <>
-          <p role="status" className="mt-6 rounded-xl border border-ink bg-mint px-4 py-3 text-sm font-semibold text-[#166534]">
+          <p role="status" className="workspace-notice" data-kind="success">
             Your password has been reset.
           </p>
           <button
             type="button"
             onClick={() => router.push("/login")}
-            className="mt-6 rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-[#c4ee1a]"
+            className={`workspace-button-primary mt-5 ${authStyles.submit}`}
           >
             Log in
           </button>
         </>
       ) : (
         <>
-          <p className="mt-2 text-sm text-muted">Enter the reset link details along with your new password.</p>
+          <p className="mt-3 text-sm text-muted">Enter the reset link details along with your new password.</p>
 
           {error ? (
-            <p role="alert" className="mt-4 rounded-xl border border-ink bg-pink px-4 py-3 text-sm font-semibold text-[#991b1b]">
+            <p role="alert" className="workspace-notice" data-kind="error">
               {error}
             </p>
           ) : null}
 
-          <form onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="reset-password-email" className="text-sm font-semibold text-ink">
+          <form onSubmit={handleSubmit} className={authStyles.form}>
+            <div className="brand-field">
+              <label htmlFor="reset-password-email">
                 Email
               </label>
               <input
@@ -79,12 +78,11 @@ export function ResetPasswordForm() {
                 required
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
-                className="rounded-lg border border-border bg-paper px-3 py-2 font-sans text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="reset-password-token" className="text-sm font-semibold text-ink">
+            <div className="brand-field">
+              <label htmlFor="reset-password-token">
                 Reset token
               </label>
               <input
@@ -93,12 +91,11 @@ export function ResetPasswordForm() {
                 required
                 value={token}
                 onChange={(event) => setToken(event.target.value)}
-                className="rounded-lg border border-border bg-paper px-3 py-2 font-sans text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="reset-password-new" className="text-sm font-semibold text-ink">
+            <div className="brand-field">
+              <label htmlFor="reset-password-new">
                 New password
               </label>
               <input
@@ -108,13 +105,12 @@ export function ResetPasswordForm() {
                 minLength={8}
                 value={newPassword}
                 onChange={(event) => setNewPassword(event.target.value)}
-                className="rounded-lg border border-border bg-paper px-3 py-2 font-sans text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               />
-              <p className="text-xs text-muted">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
+              <p className="brand-help">At least 8 characters, with an uppercase letter, a lowercase letter and a number.</p>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label htmlFor="reset-password-confirm" className="text-sm font-semibold text-ink">
+            <div className="brand-field">
+              <label htmlFor="reset-password-confirm">
                 Confirm new password
               </label>
               <input
@@ -123,14 +119,13 @@ export function ResetPasswordForm() {
                 required
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="rounded-lg border border-border bg-paper px-3 py-2 font-sans text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-[#c4ee1a] disabled:opacity-50"
+              className={`workspace-button-primary ${authStyles.submit}`}
             >
               {submitting ? "Resetting…" : "Reset password"}
             </button>
@@ -138,11 +133,11 @@ export function ResetPasswordForm() {
         </>
       )}
 
-      <p className="mt-6 text-sm text-muted">
-        <Link href="/login" className="font-semibold text-ink underline-offset-4 hover:underline">
+      <p className={authStyles.footnote}>
+        <Link href="/login" className="workspace-link">
           Back to log in
         </Link>
       </p>
-    </div>
+    </AuthShell>
   );
 }

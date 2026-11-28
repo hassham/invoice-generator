@@ -18,7 +18,7 @@ export default function OverduePage() {
   return (
     <>
       <SiteHeader />
-      <main data-section="reporting" className="workspace-main workspace-polish max-w-5xl">
+      <main className="workspace-main max-w-4xl">
         <OutstandingAndOverdueView type="overdue" />
       </main>
       <SiteFooter workspace />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { SiteFooter } from "../components/landing/SiteFooter";
 import { SiteHeader } from "../components/landing/SiteHeader";
 import { TemplatesGallery } from "./components/TemplatesGallery";
+import { WorkspaceHeading } from "../components/ui/WorkspaceCollection";
 
 const title = "Templates";
 const description = "Browse invoice templates, preview them, and start a new invoice from one.";
@@ -19,8 +20,12 @@ export default function TemplatesPage() {
     <>
       <SiteHeader />
       <main className="workspace-main max-w-6xl">
-        <h1 className="workspace-heading">Templates</h1>
-        <p className="mt-2 text-sm text-muted">Preview a template, then use it to start a new invoice.</p>
+        <WorkspaceHeading
+          area="template"
+          eyebrow="Workspace / Design"
+          title="Templates"
+          description="Preview a template, then use it to start a new invoice."
+        />
         <TemplatesGallery />
       </main>
       <SiteFooter workspace />

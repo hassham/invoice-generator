@@ -26,8 +26,8 @@ export function PartyDetailsSection({
   onFieldBlur,
 }: PartyDetailsSectionProps) {
   return (
-    <fieldset className="mt-6 border-t border-slate-200 pt-6">
-      <legend className="text-base font-semibold text-slate-950">{title}</legend>
+    <fieldset className="mt-6 border-t border-border pt-6">
+      <legend className="text-base font-semibold text-ink">{title}</legend>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         {fields.map((field) => (
           <FormField

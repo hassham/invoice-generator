@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useWorkspaceBusiness } from "../../lib/useWorkspaceBusiness";
 import { ReminderRuleList } from "./ReminderRuleList";
 import { listReminderRules, initializeDefaultReminderRules, ReminderRule } from "../../lib/reminders";
+import { WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 export function ReminderContent() {
   const { businessId, error: businessError } = useWorkspaceBusiness();
@@ -57,63 +58,41 @@ export function ReminderContent() {
   };
 
   if (!businessId) {
-    return (
-      <div>
-        <div className="min-w-0">
-          <div className="workspace-panel p-6">
-            {businessError ? (
-              <p role="alert" className="workspace-state workspace-error">{businessError} <Link href="/businesses" className="font-semibold underline">Manage businesses</Link></p>
-            ) : (
-              <p role="status" className="text-sm text-muted">Loading your business…</p>
-            )}
-          </div>
-        </div>
-      </div>
+    return businessError ? (
+      <WorkspaceState area="reminder" kind="error">{businessError} <Link href="/businesses" className="font-semibold underline">Manage businesses</Link></WorkspaceState>
+    ) : (
+      <WorkspaceState area="reminder" kind="loading">Loading your business…</WorkspaceState>
     );
   }
 
   return (
     <div>
-      <div className="min-w-0">
-        <div className="workspace-panel">
-          <header data-panel-heading>
-            <h1 className="workspace-heading">Payment Reminders</h1>
-            <p className="mt-2 text-muted">
-              Configure automatic payment reminder rules for your invoices.
-            </p>
-          </header>
-          <div className="p-4 sm:p-7">
+      <WorkspaceHeading
+        area="reminder"
+        eyebrow="Workspace / Automation"
+        title="Payment Reminders"
+        description="Configure automatic payment reminder rules for your invoices."
+      />
 
-            {error && (
-              <div className="mt-6 rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg">
-                {error}
-              </div>
-            )}
+      {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-            <div className="mt-8">
-              {loading ? (
-                <p role="status" className="workspace-state">Loading reminder rules...</p>
-              ) : rules.length === 0 ? (
-                <div className="text-center py-12 border-2 border-dashed border-border rounded-lg">
-                  <p className="workspace-state mb-4">No reminder rules configured yet.</p>
-                  <button
-                    onClick={handleInitializeDefaults}
-                    className="workspace-button-primary"
-                  >
-                    Initialize Default Rules
-                  </button>
-                </div>
-              ) : (
-                <ReminderRuleList
-                  businessId={businessId}
-                  rules={rules}
-                  onRulesUpdated={handleRulesUpdated}
-                />
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
+      {loading ? (
+        <WorkspaceState area="reminder" kind="loading">Loading reminder rules...</WorkspaceState>
+      ) : rules.length === 0 ? (
+        <WorkspaceState
+          area="reminder"
+          kind="empty"
+          action={
+            <button type="button" onClick={handleInitializeDefaults} className="workspace-button-primary">
+              Initialize Default Rules
+            </button>
+          }
+        >
+          No reminder rules configured yet.
+        </WorkspaceState>
+      ) : (
+        <ReminderRuleList businessId={businessId} rules={rules} onRulesUpdated={handleRulesUpdated} />
+      )}
     </div>
   );
 }

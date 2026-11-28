@@ -30,8 +30,8 @@ export function SupportingContentSection({
   onPaymentInstructionBlur,
 }: SupportingContentSectionProps) {
   return (
-    <fieldset className="mt-6 border-t border-slate-200 pt-6">
-      <legend className="text-base font-semibold text-slate-950">Notes, payment instructions &amp; custom instructions</legend>
+    <fieldset className="mt-6 border-t border-border pt-6">
+      <legend className="text-base font-semibold text-ink">Notes, payment instructions &amp; custom instructions</legend>
 
       <div className="mt-4 flex flex-col gap-4">
         <TextAreaField field={NOTES_FIELD} value={values.notes} error={errors.notes} onChange={onFieldChange} onBlur={onFieldBlur} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { createReceipt } from "../../lib/receipts";
 import { listPayments, Payment } from "../../lib/payments";
 import { InvoiceListItem } from "../../lib/invoiceList";
+import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 
 interface CreateReceiptFormProps {
   businessId: string;
@@ -89,75 +90,78 @@ export function CreateReceiptForm({ businessId, invoices, onSuccess }: CreateRec
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 max-w-2xl">
-      <div>
-        <label htmlFor="invoice" className="block text-sm font-medium text-ink">
-          Invoice *
-        </label>
-        <select
-          id="invoice"
-          value={invoiceId}
-          onChange={(e) => handleInvoiceChange(e.target.value)}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink"
-          required
-        >
-          <option value="">Select an invoice</option>
-          {invoices.map((inv) => (
-            <option key={inv.id} value={inv.id}>
-              {inv.invoiceNumber}
-            </option>
-          ))}
-        </select>
-      </div>
+    <form onSubmit={handleSubmit} className="record-edit-sheet">
+      <RecordFormLayout kind="receipt">
+        <RecordFormSection number="01" title="Choose the payment" description="A receipt is issued against a payment you have already recorded.">
+          <div className="flex flex-col gap-4">
+            <div className="brand-field">
+              <label htmlFor="invoice">
+                Invoice *
+              </label>
+              <select
+                id="invoice"
+                value={invoiceId}
+                onChange={(e) => handleInvoiceChange(e.target.value)}
+                required
+              >
+                <option value="">Select an invoice</option>
+                {invoices.map((inv) => (
+                  <option key={inv.id} value={inv.id}>
+                    {inv.invoiceNumber}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      <div>
-        <label htmlFor="payment" className="block text-sm font-medium text-ink">
-          Payment *
-        </label>
-        <select
-          id="payment"
-          value={paymentId}
-          onChange={(e) => setPaymentId(e.target.value)}
-          disabled={!invoiceId || paymentsLoading || payments.length === 0}
-          className="workspace-field mt-1 block w-full px-3 py-2 border border-border rounded-md shadow-sm focus:outline-none focus:ring-ink focus:border-ink disabled:bg-status-draft-bg"
-          required
-        >
-          <option value="">
-            {!invoiceId
-              ? "Select an invoice first"
-              : paymentsLoading
-                ? "Loading payments..."
-                : payments.length === 0
-                  ? "No payments recorded on this invoice"
-                  : "Select a payment"}
-          </option>
-          {payments.map((p) => (
-            <option key={p.id} value={p.id}>
-              {p.paymentDate} - {p.amount.toFixed(2)} {selectedInvoice?.currency} ({p.paymentMethod})
-            </option>
-          ))}
-        </select>
-        <p className="mt-1 text-sm text-muted">
-          The receipt records the payment exactly as it was banked - amount, date and method come
-          from the payment itself.
-        </p>
-      </div>
+            <div className="brand-field">
+              <label htmlFor="payment">
+                Payment *
+              </label>
+              <select
+                id="payment"
+                value={paymentId}
+                onChange={(e) => setPaymentId(e.target.value)}
+                disabled={!invoiceId || paymentsLoading || payments.length === 0}
+                required
+              >
+                <option value="">
+                  {!invoiceId
+                    ? "Select an invoice first"
+                    : paymentsLoading
+                      ? "Loading payments..."
+                      : payments.length === 0
+                        ? "No payments recorded on this invoice"
+                        : "Select a payment"}
+                </option>
+                {payments.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.paymentDate} - {p.amount.toFixed(2)} {selectedInvoice?.currency} ({p.paymentMethod})
+                  </option>
+                ))}
+              </select>
+              <p className="brand-help">
+                The receipt records the payment exactly as it was banked - amount, date and method come
+                from the payment itself.
+              </p>
+            </div>
+          </div>
+        </RecordFormSection>
+        <div className="border-t border-border p-4 [&>p:first-child]:mt-0 [&>button]:mt-3 [&>button:only-child]:mt-0">
+          {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-      {error && <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg">{error}</div>}
+          {success && (
+            <p role="status" className="workspace-notice" data-kind="success">Receipt created successfully!</p>
+          )}
 
-      {success && (
-        <div className="rounded-md bg-status-paid-bg/65 p-4 text-sm text-status-paid-fg">
-          Receipt created successfully!
+          <button
+            type="submit"
+            disabled={loading || !paymentId}
+            className="workspace-button-primary min-h-11"
+          >
+            {loading ? "Creating..." : "Create Receipt"}
+          </button>
         </div>
-      )}
-
-      <button
-        type="submit"
-        disabled={loading || !paymentId}
-        className="workspace-button-primary w-full"
-      >
-        {loading ? "Creating..." : "Create Receipt"}
-      </button>
+      </RecordFormLayout>
     </form>
   );
 }

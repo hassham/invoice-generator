@@ -9,6 +9,7 @@ import {
 } from "../../lib/dashboard";
 import { t } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
+import { WorkspaceCollection, WorkspaceHeading, WorkspaceMetrics, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 export function TaxSummaryView() {
   const [summary, setSummary] = useState<TaxSummary | null>(null);
@@ -66,96 +67,65 @@ export function TaxSummaryView() {
   };
 
   if (loading) {
-    return <div role="status" className="workspace-state">{t("reports.tax.loading")}</div>;
+    return <WorkspaceState area="report" kind="loading">{t("reports.tax.loading")}</WorkspaceState>;
   }
 
   if (error) {
-    return <div role="alert" className="workspace-state workspace-error">{t("reports.error.display", { message: error })}</div>;
+    return <WorkspaceState area="report" kind="error">{t("reports.error.display", { message: error })}</WorkspaceState>;
   }
 
   if (!summary) {
-    return <div className="text-center text-muted">{t("reports.tax.noData")}</div>;
+    return <WorkspaceState area="report" kind="empty">{t("reports.tax.noData")}</WorkspaceState>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="workspace-heading">{t("reports.tax.title")}</h1>
-          <p className="text-sm text-muted mt-1">{t("reports.tax.description")}</p>
-        </div>
-        {summary.totalTaxCollected > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={handleExport}
-              disabled={exporting}
-              className="workspace-button-secondary"
-            >
+    <div>
+      <WorkspaceHeading
+        area="report"
+        eyebrow={t("reports.eyebrow")}
+        title={t("reports.tax.title")}
+        description={t("reports.tax.description")}
+        actions={summary.totalTaxCollected > 0 ? (
+          <>
+            <button type="button" onClick={handleExport} disabled={exporting} className="workspace-button-secondary">
               {exporting ? t("reports.export.busy") : t("reports.export.csv")}
             </button>
-            <button
-              onClick={handleExportPdf}
-              disabled={exportingPdf}
-              className="workspace-button-secondary"
-            >
+            <button type="button" onClick={handleExportPdf} disabled={exportingPdf} className="workspace-button-secondary">
               {exportingPdf ? t("reports.export.busy") : t("reports.export.pdf")}
             </button>
-          </div>
-        )}
-      </div>
+          </>
+        ) : null}
+      />
 
       {summary.totalTaxCollected === 0 ? (
-        <div className="text-center py-8 text-muted">{t("reports.tax.noneCollected")}</div>
+        <WorkspaceState area="report" kind="empty">{t("reports.tax.noneCollected")}</WorkspaceState>
       ) : (
-        <div className="space-y-6">
-          {/* Summary Cards */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="bg-canvas rounded-lg p-4">
-              <p className="text-sm font-medium text-muted">{t("reports.column.taxableAmount")}</p>
-              <p className="text-2xl font-bold text-ink mt-2">
-                {formatCurrency(summary.totalTaxableAmount, summary.currency)}
-              </p>
-            </div>
-            <div className="bg-status-sent-bg/55 rounded-lg p-4">
-              <p className="text-sm font-medium text-muted">{t("reports.column.taxCollected")}</p>
-              <p className="text-2xl font-bold text-ink mt-2">
-                {formatCurrency(summary.totalTaxCollected, summary.currency)}
-              </p>
-            </div>
-          </div>
+        <>
+          <WorkspaceMetrics
+            label={t("reports.tax.title")}
+            metrics={[
+              { label: t("reports.column.taxableAmount"), value: formatCurrency(summary.totalTaxableAmount, summary.currency), tone: "lavender" },
+              { label: t("reports.column.taxCollected"), value: formatCurrency(summary.totalTaxCollected, summary.currency), tone: "yellow" },
+            ]}
+          />
 
-          {/* Taxes by Rate Table */}
           {summary.taxesByRate.length > 0 && (
-            <div role="region" aria-label="Tax summary" tabIndex={0} className="workspace-table-scroll">
-              <table className="w-full border-collapse">
-                <thead>
-                  <tr className="border-b border-border">
-                    <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.taxRate")}</th>
-                    <th className="text-right tabular-nums py-3 px-4 font-semibold text-ink">{t("reports.column.taxableAmount")}</th>
-                    <th className="text-right tabular-nums py-3 px-4 font-semibold text-ink">{t("reports.column.taxCollected")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {summary.taxesByRate.map((tax, idx) => (
-                    <tr key={idx} className="border-b border-border hover:bg-canvas">
-                      <td className="py-3 px-4 text-ink">{tax.taxRate.toFixed(2)}%</td>
-                      <td className="py-3 px-4 text-right tabular-nums font-medium text-ink">
-                        {formatCurrency(tax.taxableAmount, summary.currency)}
-                      </td>
-                      <td className="py-3 px-4 text-right tabular-nums font-medium text-ink">
-                        {formatCurrency(tax.taxCollected, summary.currency)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <WorkspaceCollection
+              area="report"
+              title={t("reports.panel.tax")}
+              caption="Tax summary"
+              rows={summary.taxesByRate.map((tax, index) => ({ ...tax, key: String(index) }))}
+              rowKey={(tax) => tax.key}
+              columns={[
+                { key: "rate", label: t("reports.column.taxRate"), wide: true, render: (tax) => `${tax.taxRate.toFixed(2)}%` },
+                { key: "taxable", label: t("reports.column.taxableAmount"), align: "end", render: (tax) => formatCurrency(tax.taxableAmount, summary.currency) },
+                { key: "collected", label: t("reports.column.taxCollected"), align: "end", render: (tax) => formatCurrency(tax.taxCollected, summary.currency) },
+              ]}
+            />
           )}
 
-          <div className="pt-4 border-t border-border">
-            <p className="text-sm text-muted">{t("reports.tax.footnote")}</p>
-          </div>
-        </div>
+          <p className="mt-4 text-sm text-muted">{t("reports.tax.footnote")}</p>
+        </>
       )}
     </div>
   );

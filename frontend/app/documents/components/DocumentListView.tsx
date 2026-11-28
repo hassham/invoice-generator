@@ -15,6 +15,10 @@ import {
   type DocumentSortOption,
   type DocumentType,
 } from "../../lib/documents";
+import { StatusBadge, toneForInvoiceStatus } from "../../components/ui/StatusBadge";
+import {
+  WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRecordName, WorkspaceState,
+} from "../../components/ui/WorkspaceCollection";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -24,14 +28,14 @@ const DATE_PRESETS = ["All", "ThisMonth", "LastMonth", "ThisQuarter", "ThisYear"
 type DatePreset = (typeof DATE_PRESETS)[number];
 const DEFAULT_SORT: DocumentSortOption = "Newest";
 
-/** Each type gets its own tint so a row's kind registers before the number is read. Purchase
- * orders keep the amber they already use on their own list and detail pages (IG-292). */
+/** Each type gets its own brand tint so a row's kind registers before the number is read. Purchase
+ * orders keep the same tint on their own list and detail pages (IG-292). */
 const TYPE_BADGE_CLASSES: Record<DocumentType, string> = {
-  Invoice: "bg-sky-100 text-sky-900",
-  Estimate: "bg-violet-100 text-violet-900",
-  CreditNote: "bg-rose-100 text-rose-900",
-  Receipt: "bg-status-paid-bg text-emerald-900",
-  PurchaseOrder: "bg-status-pending-bg text-status-pending-fg",
+  Invoice: "bg-lavender",
+  Estimate: "bg-peach",
+  CreditNote: "bg-pink",
+  Receipt: "bg-mint",
+  PurchaseOrder: "bg-yellow",
 };
 
 function formatCurrency(amount: number, currency: string): string {
@@ -143,22 +147,17 @@ export function DocumentListView() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="workspace-heading">Documents</h1>
-        {hasActiveFilters ? (
-          <button type="button" onClick={handleClearFilters} className="text-sm font-medium text-muted hover:underline">
-            Clear filters
-          </button>
-        ) : null}
-      </div>
-      <p className="mt-2 text-sm text-muted">
-        Everything you have issued or received — invoices, estimates, credit notes, receipts and
-        purchase orders — in one place.
-      </p>
+      <WorkspaceHeading
+        area="document"
+        eyebrow="Workspace / Billing"
+        title="Documents"
+        description="Everything you have issued or received — invoices, estimates, credit notes, receipts and purchase orders — in one place."
+        actions={<WorkspaceCreateLink href="/invoice/create">New invoice</WorkspaceCreateLink>}
+      />
 
-      <form onSubmit={handleSearchSubmit} className="mt-4 flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1">
-          <label htmlFor="document-search" className="text-sm font-medium text-ink">
+      <form onSubmit={handleSearchSubmit} className="collection-filters">
+        <div className="collection-filter-field">
+          <label htmlFor="document-search" className="font-bold text-ink">
             Search
           </label>
           <input
@@ -167,22 +166,22 @@ export function DocumentListView() {
             value={searchInput}
             onChange={(event) => setSearchInput(event.target.value)}
             placeholder="Document number or name…"
-            className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
+            className="workspace-field rounded-lg border border-border px-3 text-sm text-ink"
           />
         </div>
-        <button type="submit" className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink">
+        <button type="submit" className="workspace-button-secondary collection-search">
           Search
         </button>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="document-type-filter" className="text-sm font-medium text-ink">
+        <div className="collection-filter-field">
+          <label htmlFor="document-type-filter" className="font-bold text-ink">
             Document type
           </label>
           <select
             id="document-type-filter"
             value={documentType}
             onChange={(event) => navigate({ documentType: event.target.value || undefined, page: "1" })}
-            className="workspace-field rounded-md border border-border px-2 py-2 text-sm"
+            className="workspace-field rounded-lg border border-border px-2 text-sm"
           >
             <option value="">All types</option>
             {DOCUMENT_TYPES.map((type) => (
@@ -193,15 +192,15 @@ export function DocumentListView() {
           </select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="document-date-filter" className="text-sm font-medium text-ink">
+        <div className="collection-filter-field">
+          <label htmlFor="document-date-filter" className="font-bold text-ink">
             Date
           </label>
           <select
             id="document-date-filter"
             value={datePreset}
             onChange={(event) => navigate({ datePreset: event.target.value === "All" ? undefined : event.target.value, page: "1" })}
-            className="workspace-field rounded-md border border-border px-2 py-2 text-sm"
+            className="workspace-field rounded-lg border border-border px-2 text-sm"
           >
             <option value="All">All time</option>
             {DATE_PRESETS.filter((preset) => preset !== "All").map((preset) => (
@@ -212,141 +211,139 @@ export function DocumentListView() {
           </select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label htmlFor="document-sort" className="text-sm font-medium text-ink">
-            Sort
-          </label>
-          <select
-            id="document-sort"
-            value={sort}
-            onChange={(event) => navigate({ sort: event.target.value === DEFAULT_SORT ? undefined : event.target.value })}
-            className="workspace-field rounded-md border border-border px-2 py-2 text-sm"
-          >
-            {DOCUMENT_SORT_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {DOCUMENT_SORT_OPTION_LABELS[option]}
-              </option>
-            ))}
-          </select>
+        <div className="collection-filter-controls">
+          <div className="collection-filter-field flex-1">
+            <label htmlFor="document-sort" className="font-bold text-ink">
+              Sort
+            </label>
+            <select
+              id="document-sort"
+              value={sort}
+              onChange={(event) => navigate({ sort: event.target.value === DEFAULT_SORT ? undefined : event.target.value })}
+              className="workspace-field rounded-lg border border-border px-2 text-sm"
+            >
+              {DOCUMENT_SORT_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {DOCUMENT_SORT_OPTION_LABELS[option]}
+                </option>
+              ))}
+            </select>
+          </div>
+          {hasActiveFilters ? (
+            <button type="button" onClick={handleClearFilters} className="collection-clear self-end">
+              Clear filters
+            </button>
+          ) : null}
         </div>
       </form>
 
-      {state === "error" ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-          {error}
-        </p>
-      ) : null}
+      {state === "error" ? <WorkspaceState area="document" kind="error">{error}</WorkspaceState> : null}
 
-      {state === "loading" ? <p role="status" className="workspace-state mt-6">Loading documents…</p> : null}
+      {state === "loading" ? <WorkspaceState area="document" kind="loading">Loading documents…</WorkspaceState> : null}
 
       {state === "loaded" && result && result.items.length === 0 && !hasActiveFilters ? (
-        <p className="workspace-state mt-6">
+        <WorkspaceState area="document" kind="empty">
           No documents yet.{" "}
-          <Link href="/invoice/create" className="font-medium text-ink hover:underline">
+          <Link href="/invoice/create" className="workspace-link">
             Create your first invoice
           </Link>
           .
-        </p>
+        </WorkspaceState>
       ) : null}
 
       {state === "loaded" && result && result.items.length === 0 && hasActiveFilters ? (
-        <p className="workspace-state mt-6">
+        <WorkspaceState area="document" kind="empty">
           No documents match these criteria.{" "}
-          <button type="button" onClick={handleClearFilters} className="font-medium text-ink hover:underline">
+          <button type="button" onClick={handleClearFilters} className="workspace-link">
             Clear filters
           </button>
           .
-        </p>
+        </WorkspaceState>
       ) : null}
 
       {state === "loaded" && result && result.items.length > 0 ? (
-        <>
-          <div role="region" aria-label="All documents" tabIndex={0} className="mt-6 workspace-table-scroll">
-            <table className="w-full text-left text-sm">
-              <caption className="sr-only">All documents</caption>
-              <thead>
-                <tr className="border-b border-border text-muted">
-                  <th className="py-2 pr-4 font-medium">Type</th>
-                  <th className="py-2 pr-4 font-medium">Number</th>
-                  {/* Neutral on purpose: a purchase order's counterparty is a supplier, every
-                      other type's is a customer. */}
-                  <th className="py-2 pr-4 font-medium">Customer / Supplier</th>
-                  <th className="py-2 pr-4 font-medium">Issue date</th>
-                  <th className="py-2 pr-4 text-right font-medium">Amount</th>
-                  <th className="py-2 pr-4 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.items.map((item) => (
-                  <tr key={`${item.documentType}-${item.id}`} className="border-b border-border">
-                    <td className="py-2 pr-4">
-                      <span className={`rounded-full px-3 py-1 text-xs font-semibold ${TYPE_BADGE_CLASSES[item.documentType]}`}>
-                        {DOCUMENT_TYPE_LABELS[item.documentType]}
-                      </span>
-                    </td>
-                    <td className="py-2 pr-4">
-                      <Link href={documentHref(item)} className="font-medium text-ink hover:underline">
-                        {item.documentNumber}
-                      </Link>
-                    </td>
-                    <td className="py-2 pr-4 text-ink">{item.partyName || "—"}</td>
-                    <td className="py-2 pr-4 text-ink">{item.issueDate}</td>
-                    <td className="py-2 pr-4 text-right font-mono tabular-nums text-ink">{formatCurrency(item.totalAmount, item.currency)}</td>
-                    <td className="py-2 pr-4 text-ink">
-                      {item.status ? (
-                        <span className="rounded-full bg-status-draft-bg px-3 py-1 text-xs font-semibold text-ink">{item.status}</span>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+        <WorkspaceCollection
+          area="document"
+          title="Document register"
+          caption="All documents"
+          note={`${result.totalCount} matching ${result.totalCount === 1 ? "document" : "documents"}`}
+          rows={result.items}
+          rowKey={(item) => `${item.documentType}-${item.id}`}
+          columns={[
+            {
+              key: "type", label: "Type", render: (item) => (
+                <span className={`inline-block whitespace-nowrap rounded-full border border-ink px-2.5 py-0.5 text-xs font-bold text-ink ${TYPE_BADGE_CLASSES[item.documentType]}`}>
+                  {DOCUMENT_TYPE_LABELS[item.documentType]}
+                </span>
+              ),
+            },
+            {
+              key: "number", label: "Number", render: (item) => (
+                <WorkspaceRecordName area="document">
+                  <Link href={documentHref(item)} className="font-mono text-[.8125rem] underline-offset-4 hover:underline">
+                    {item.documentNumber}
+                  </Link>
+                </WorkspaceRecordName>
+              ),
+            },
+            // Neutral on purpose: a purchase order's counterparty is a supplier, every other
+            // type's is a customer.
+            { key: "party", label: "Customer / Supplier", wide: true, render: (item) => item.partyName || "—" },
+            { key: "issued", label: "Issue date", render: (item) => item.issueDate },
+            { key: "amount", label: "Amount", align: "end", render: (item) => formatCurrency(item.totalAmount, item.currency) },
+            {
+              key: "status", label: "Status", render: (item) =>
+                item.status ? (
+                  <StatusBadge tone={toneForInvoiceStatus(item.status)} label={item.status === "PartiallyPaid" ? "Partially paid" : item.status} />
+                ) : (
+                  "—"
+                ),
+            },
+          ]}
+          footer={
+            <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
+              <div className="flex items-center gap-2">
+                <label htmlFor="document-page-size" className="font-bold">
+                  Per page
+                </label>
+                <select
+                  id="document-page-size"
+                  value={pageSize}
+                  onChange={(event) => navigate({ pageSize: event.target.value, page: "1" })}
+                  className="workspace-field min-h-10 rounded-lg border border-border px-2"
+                >
+                  {PAGE_SIZE_OPTIONS.map((option) => (
+                    <option key={option} value={option}>
+                      {option}
+                    </option>
+                  ))}
+                </select>
+              </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
-            <div className="flex items-center gap-2">
-              <label htmlFor="document-page-size" className="font-medium">
-                Per page
-              </label>
-              <select
-                id="document-page-size"
-                value={pageSize}
-                onChange={(event) => navigate({ pageSize: event.target.value, page: "1" })}
-                className="workspace-field rounded-md border border-border px-2 py-1"
-              >
-                {PAGE_SIZE_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate({ page: String(page - 1) })}
+                  disabled={page <= 1}
+                  className="workspace-button-secondary"
+                >
+                  Previous
+                </button>
+                <span>
+                  Page {page} of {totalPages}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => navigate({ page: String(page + 1) })}
+                  disabled={page >= totalPages}
+                  className="workspace-button-secondary"
+                >
+                  Next
+                </button>
+              </div>
             </div>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={() => navigate({ page: String(page - 1) })}
-                disabled={page <= 1}
-                className="rounded-full border border-border px-4 py-2 font-semibold text-ink disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <span>
-                Page {page} of {totalPages}
-              </span>
-              <button
-                type="button"
-                onClick={() => navigate({ page: String(page + 1) })}
-                disabled={page >= totalPages}
-                className="rounded-full border border-border px-4 py-2 font-semibold text-ink disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-        </>
+          }
+        />
       ) : null}
     </div>
   );

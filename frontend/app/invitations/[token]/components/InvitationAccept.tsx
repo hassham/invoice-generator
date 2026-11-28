@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { setSelectedBusinessId } from "../../../lib/business";
 import { t } from "../../../lib/messages";
 import { acceptInvitation, getInvitation, TeamApiError, type InvitationPreview } from "../../../lib/teamInvitations";
+import { AuthShell, authStyles } from "../../../components/ui/AuthShell";
 
 interface InvitationAcceptProps {
   token: string;
@@ -56,61 +57,69 @@ export function InvitationAccept({ token }: InvitationAcceptProps) {
     }
   };
 
+  const kicker = t("invitation.kicker");
+
   if (needsSignIn) {
     return (
-      <section className="workspace-paper space-y-4">
-        <h1 className="workspace-heading">{t("invitation.signIn.title")}</h1>
-        <p className="text-sm text-ink">{t("invitation.signIn.body")}</p>
-        <div className="flex gap-3">
-          <Link href="/login" className="rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink hover:bg-[#c4ee1a]">
+      <AuthShell kicker={kicker} title={t("invitation.signIn.title")} intro={<p>{t("invitation.signIn.body")}</p>}>
+        <div className={authStyles.actions}>
+          <Link href="/login" className="workspace-button-primary">
             {t("invitation.signIn.button")}
           </Link>
-          <Link href="/signup" className="rounded-full border-[1.5px] border-ink bg-paper px-4 py-2 text-sm font-semibold text-ink">
+          <Link href="/signup" className="workspace-button-secondary">
             {t("invitation.signIn.createAccount")}
           </Link>
         </div>
-      </section>
+      </AuthShell>
     );
   }
 
   if (joined && preview) {
     return (
-      <section className="workspace-paper space-y-4">
-        <h1 className="workspace-heading">{t("invitation.joined.title", { businessName: preview.businessName })}</h1>
-        <p className="text-sm text-ink">{t("invitation.joined.body", { businessName: preview.businessName })}</p>
-        <Link href="/dashboard" className="inline-block rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink hover:bg-[#c4ee1a]">
-          {t("invitation.joined.dashboard")}
-        </Link>
-      </section>
+      <AuthShell
+        kicker={kicker}
+        tone="mint"
+        art="invoice"
+        title={t("invitation.joined.title", { businessName: preview.businessName })}
+        intro={<p>{t("invitation.joined.body", { businessName: preview.businessName })}</p>}
+      >
+        <div className={authStyles.actions}>
+          <Link href="/dashboard" className="workspace-button-primary">
+            {t("invitation.joined.dashboard")}
+          </Link>
+        </div>
+      </AuthShell>
     );
   }
 
   if (error && !preview) {
     return (
-      <section className="workspace-paper space-y-4">
-        <h1 className="workspace-heading">{t("invitation.unavailable.title")}</h1>
-        <p role="alert" className="workspace-state workspace-error">{error}</p>
-      </section>
+      <AuthShell kicker={kicker} tone="yellow" art="lost" title={t("invitation.unavailable.title")}>
+        <p role="alert" className="workspace-notice" data-kind="error">{error}</p>
+      </AuthShell>
     );
   }
 
   if (!preview) {
-    return <p role="status" className="workspace-state">{t("invitation.loading")}</p>;
+    return (
+      <div className="mx-auto max-w-xl px-4 py-12">
+        <p role="status" className="workspace-state">{t("invitation.loading")}</p>
+      </div>
+    );
   }
 
   return (
-    <section className="workspace-paper space-y-4">
-      <h1 className="workspace-heading">{t("invitation.join.title", { businessName: preview.businessName })}</h1>
-      <p className="text-sm text-ink">{t("invitation.join.body", { businessName: preview.businessName })}</p>
-      {error ? <p role="alert" className="workspace-state workspace-error">{error}</p> : null}
-      <button
-        type="button"
-        onClick={() => void handleAccept()}
-        disabled={accepting}
-        className="rounded-full border-[1.5px] border-ink bg-accent px-4 py-2 text-sm font-semibold text-ink hover:bg-[#c4ee1a] disabled:opacity-50"
-      >
-        {accepting ? t("invitation.join.accepting") : t("invitation.join.accept")}
-      </button>
-    </section>
+    <AuthShell
+      kicker={kicker}
+      title={t("invitation.join.title", { businessName: preview.businessName })}
+      intro={<p>{t("invitation.join.body", { businessName: preview.businessName })}</p>}
+    >
+      {error ? <p role="alert" className="workspace-notice" data-kind="error">{error}</p> : null}
+      <div className={authStyles.actions}>
+        <button type="button" onClick={() => void handleAccept()} disabled={accepting} className="workspace-button-primary">
+          {accepting ? t("invitation.join.accepting") : t("invitation.join.accept")}
+        </button>
+      </div>
+    </AuthShell>
   );
 }

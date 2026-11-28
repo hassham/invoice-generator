@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { WorkspaceHeading, WorkspaceState } from "../../../../components/ui/WorkspaceCollection";
 import { StatusBadge, toneForInvoiceStatus } from "../../../../components/ui/StatusBadge";
@@ -170,9 +171,10 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
 
   if (state === "error" || !detail || !editable) {
     return (
-      <p role="alert" className="rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+      <WorkspaceState area="invoice" kind="error"
+        action={<Link href="/documents/invoices" className="workspace-button-secondary">Back to invoices</Link>}>
         {loadError}
-      </p>
+      </WorkspaceState>
     );
   }
 
@@ -420,7 +422,7 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
           <button
             type="button"
             onClick={() => setActiveDialog("delete")}
-            className="rounded-full border border-status-overdue-fg/25 px-4 py-2 text-sm font-semibold text-status-overdue-fg hover:bg-status-overdue-bg/55"
+            className="workspace-button-danger"
           >
             Delete
           </button>
@@ -471,36 +473,36 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
       </p>
 
       {detail.status === "Paid" ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-pending-fg/25 bg-status-pending-bg/60 px-4 py-3 text-sm text-status-pending-fg">
+        <p role="alert" className="workspace-notice" data-kind="pending">
           This invoice is marked Paid. You can still edit it, but changes may affect records that depend on it.
         </p>
       ) : null}
 
       {duplicateError ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {duplicateError}
         </p>
       ) : null}
 
       {pdfError ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {pdfError}
         </p>
       ) : null}
 
       {emailSent ? (
-        <p role="status" className="mt-6 rounded-md border border-status-paid-fg/25 bg-status-paid-bg/65 px-4 py-3 text-sm text-status-paid-fg">
+        <p role="status" className="workspace-notice" data-kind="success">
           Invoice sent.
         </p>
       ) : null}
 
       {saveStatus === "saved" ? (
-        <p role="status" className="mt-6 rounded-md border border-status-paid-fg/25 bg-status-paid-bg/65 px-4 py-3 text-sm text-status-paid-fg">
+        <p role="status" className="workspace-notice" data-kind="success">
           Saved.
         </p>
       ) : null}
       {saveStatus === "error" ? (
-        <p role="alert" className="mt-6 flex items-center justify-between gap-3 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           <span>{saveError}</span>
           <button type="button" onClick={() => void handleSave()} className="font-semibold underline">
             Retry
@@ -519,7 +521,7 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
         </div>)}
       </dl>
 
-      <div className="invoice-edit-panel">
+      <div className="invoice-edit-panel document-editor">
         <p className="invoice-edit-kicker">Edit invoice</p>
         <TemplateSelector
           templates={templates}

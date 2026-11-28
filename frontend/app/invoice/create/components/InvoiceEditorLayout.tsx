@@ -69,7 +69,7 @@ export function InvoiceEditorLayout({
       {!workspaceHeading && backHref ? (
         <Link
           href={backHref}
-          className="mb-4 inline-block text-sm font-medium text-slate-600 hover:underline print:hidden"
+          className="mb-4 inline-block text-sm font-medium text-muted hover:underline print:hidden"
         >
           ← {backLabel}
         </Link>

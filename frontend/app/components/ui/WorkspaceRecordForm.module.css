@@ -1,5 +1,7 @@
 .layout { --form-tint:var(--color-mint); min-width:0; }
 .layout[data-kind="item"] { --form-tint:var(--color-yellow); }
+.layout:is([data-kind="order"],[data-kind="reminder"]) { --form-tint:var(--color-peach); }
+.layout[data-kind="credit"] { --form-tint:var(--color-pink); }
 .layout[data-preview="true"] { display:grid; gap:1rem; margin-top:1.5rem; align-items:start; }
 .layout[data-preview="true"] .sheet { border:1px solid var(--color-ink); border-radius:1rem; background:var(--color-paper); }
 .sheet { min-width:0; }
@@ -10,10 +12,11 @@
 .sectionHeader p { margin-top:.25rem; font-size:.8125rem; line-height:1.4; }
 .number { display:inline-grid; place-items:center; flex:none; width:2rem; height:2rem; background:var(--color-paper); border:1px solid var(--color-ink); border-radius:.5rem; font:700 .75rem/1 var(--font-mono); }
 .fields { padding:1.15rem; }
-.fields :is(input,textarea) { width:100%; border-color:var(--color-border); background:var(--color-paper); }
+.fields :is(input:not([type="checkbox"],[type="radio"],[type="file"]),textarea) { width:100%; border-color:var(--color-border); background:var(--color-paper); }
 .fields :is(input,textarea):hover { border-color:var(--color-muted); }
 .fields :is(input,textarea):focus-visible { outline:2px solid var(--color-ink); outline-offset:2px; }
 .fields label { font-weight:700; }
+.fields [aria-invalid="true"] { border-color:var(--color-status-overdue-fg); }
 .fields input[type="number"] { font-variant-numeric:tabular-nums; }
 .actions { border-top:1px solid var(--color-border); display:flex; flex-wrap:wrap; justify-content:flex-end; gap:.65rem; padding:.9rem 1.15rem; }
 .actions > * { min-height:2.75rem; }

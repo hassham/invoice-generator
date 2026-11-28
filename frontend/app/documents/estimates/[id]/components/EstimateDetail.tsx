@@ -1,5 +1,8 @@
 "use client";
 
+import Link from "next/link";
+import { WorkspaceHeading, WorkspaceMetrics, WorkspaceState } from "../../../../components/ui/WorkspaceCollection";
+import { StatusBadge, toneForInvoiceStatus } from "../../../../components/ui/StatusBadge";
 import { useEffect, useMemo, useState } from "react";
 import { BILL_TO_FIELD, ESTIMATE_HEADER_FIELDS, FROM_FIELD, SHIP_TO_FIELD, validateField } from "../../../../invoice/create/lib/fields";
 import { hasAnyError, validateHeaderFields, type FieldErrors } from "../../../../invoice/create/lib/invoiceDraft";
@@ -137,14 +140,15 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
   );
 
   if (state === "loading") {
-    return <p className="text-sm text-muted">Loading estimate…</p>;
+    return <WorkspaceState area="estimate" kind="loading">Loading estimate…</WorkspaceState>;
   }
 
   if (state === "error" || !detail || !editable) {
     return (
-      <p role="alert" className="rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+      <WorkspaceState area="estimate" kind="error"
+        action={<Link href="/documents/estimates" className="workspace-button-secondary">Back to estimates</Link>}>
         {loadError}
-      </p>
+      </WorkspaceState>
     );
   }
 
@@ -269,20 +273,32 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <p className="text-sm font-medium text-muted">Estimate</p>
-          <h1 className="workspace-heading">{detail.estimateNumber}</h1>
-          <p className="mt-1 text-sm text-muted">
-            <span className="rounded-full bg-status-draft-bg px-3 py-1 text-xs font-semibold text-ink">{detail.status}</span>
-          </p>
-        </div>
+      <WorkspaceHeading
+        area="estimate"
+        eyebrow="Workspace / Saved estimate"
+        title={detail.estimateNumber}
+        back={{ href: "/documents/estimates", label: "Back to estimates" }}
+        description={<StatusBadge tone={toneForInvoiceStatus(detail.status)} label={detail.status} />}
+        actions={
+          <button
+            type="button"
+            onClick={() => void handleSave()}
+            disabled={saveStatus === "saving"}
+            className="workspace-button-primary min-h-11"
+          >
+            {saveStatus === "saving" ? "Saving…" : "Save"}
+          </button>
+        }
+      />
+
+      <section aria-label="Estimate actions" className="invoice-action-bar">
+        <p>Estimate actions</p>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => void handleDownloadPdf()}
             disabled={pdfDownloading}
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-50"
+            className="workspace-button-secondary"
           >
             {pdfDownloading ? "Generating…" : "Download PDF"}
           </button>
@@ -292,7 +308,7 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
               setEmailSent(false);
               setEmailDialogOpen(true);
             }}
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas"
+            className="workspace-button-secondary"
           >
             Send by Email
           </button>
@@ -305,16 +321,8 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
               Convert to Invoice
             </button>
           ) : null}
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saveStatus === "saving"}
-            className="workspace-button-primary disabled:opacity-50"
-          >
-            {saveStatus === "saving" ? "Saving…" : "Save"}
-          </button>
         </div>
-      </div>
+      </section>
 
       {emailDialogOpen ? (
         <SendEstimateEmailDialog
@@ -345,24 +353,24 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
       </p>
 
       {pdfError ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {pdfError}
         </p>
       ) : null}
 
       {emailSent ? (
-        <p role="status" className="mt-6 rounded-md border border-status-paid-fg/25 bg-status-paid-bg/65 px-4 py-3 text-sm text-status-paid-fg">
+        <p role="status" className="workspace-notice" data-kind="success">
           Estimate sent.
         </p>
       ) : null}
 
       {saveStatus === "saved" ? (
-        <p role="status" className="mt-6 rounded-md border border-status-paid-fg/25 bg-status-paid-bg/65 px-4 py-3 text-sm text-status-paid-fg">
+        <p role="status" className="workspace-notice" data-kind="success">
           Saved.
         </p>
       ) : null}
       {saveStatus === "error" ? (
-        <p role="alert" className="mt-6 flex items-center justify-between gap-3 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           <span>{saveError}</span>
           <button type="button" onClick={() => void handleSave()} className="font-semibold underline">
             Retry
@@ -370,22 +378,17 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
         </p>
       ) : null}
 
-      <div className="mt-6 grid grid-cols-2 gap-4 rounded-lg border border-border p-4 text-sm sm:grid-cols-3">
-        <div>
-          <p className="text-muted">Subtotal</p>
-          <p className="font-semibold text-ink">{formatCurrency(detail.subtotal, detail.currency)}</p>
-        </div>
-        <div>
-          <p className="text-muted">Tax</p>
-          <p className="font-semibold text-ink">{formatCurrency(detail.taxAmount, detail.currency)}</p>
-        </div>
-        <div>
-          <p className="text-muted">Total</p>
-          <p className="font-semibold text-ink">{formatCurrency(detail.totalAmount, detail.currency)}</p>
-        </div>
-      </div>
+      <WorkspaceMetrics
+        label="Estimate totals"
+        metrics={[
+          { label: "Subtotal", value: formatCurrency(detail.subtotal, detail.currency), tone: "lavender" },
+          { label: "Tax", value: formatCurrency(detail.taxAmount, detail.currency), tone: "paper" },
+          { label: "Total", value: formatCurrency(detail.totalAmount, detail.currency), tone: "peach" },
+        ]}
+      />
 
-      <div className="mt-6 rounded-lg border border-border p-6">
+      <div className="invoice-edit-panel document-editor" data-tone="peach">
+        <p className="invoice-edit-kicker">Edit estimate</p>
         <TemplateSelector
           templates={templates}
           selectedTemplateId={editable.templateId}

@@ -14,7 +14,7 @@ export default async function InvitationPage({ params }: { params: Promise<{ tok
   return (
     <>
       <SiteHeader />
-      <main data-section="operations" className="workspace-main workspace-polish max-w-xl">
+      <main>
         <InvitationAccept token={token} />
       </main>
       <SiteFooter />

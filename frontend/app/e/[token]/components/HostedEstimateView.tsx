@@ -4,6 +4,7 @@ import styles from "../../../components/ui/PublicDocument.module.css";
 
 import { useEffect, useState } from "react";
 import { acceptEstimate, declineEstimate, getHostedEstimate, hostedEstimatePdfUrl, type HostedEstimate } from "../../lib/hostedEstimate";
+import { Doodle } from "../../../components/ui/Doodle";
 
 function formatCurrency(amount: number, currency: string): string {
   return `${currency} ${amount.toFixed(2)}`;
@@ -51,14 +52,22 @@ export function HostedEstimateView({ token }: HostedEstimateViewProps) {
   }, [token]);
 
   if (loading) {
-    return <p role="status" className={styles.notice}>Loading estimate…</p>;
+    return (
+      <div className={styles.state}>
+        <Doodle name="invoice" className={styles.doodle} />
+        <p role="status">Loading estimate…</p>
+      </div>
+    );
   }
 
   if (error || !estimate) {
     return (
-      <p role="alert" className={styles.notice} data-tone="error">
-        {error ?? "This estimate could not be found."}
-      </p>
+      <div className={styles.state} data-tone="error">
+        <Doodle name="lost" className={styles.doodle} />
+        <p role="alert" className={styles.stateMessage}>
+          {error ?? "This estimate could not be found."}
+        </p>
+      </div>
     );
   }
 

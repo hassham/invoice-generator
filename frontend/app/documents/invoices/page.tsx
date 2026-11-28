@@ -24,7 +24,7 @@ export default function InvoicesPage() {
             - the App Router requires a Suspense boundary around any such client component on a
             statically-rendered route, or `next build` fails with a "missing suspense boundary"
             error. */}
-        <Suspense fallback={<p className="text-sm text-muted">Loading invoices…</p>}>
+        <Suspense fallback={<p role="status" className="workspace-state">Loading invoices…</p>}>
           <InvoiceListView />
         </Suspense>
       </main>

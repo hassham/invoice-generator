@@ -6,6 +6,8 @@ import { BusinessLogoUpload } from "../../components/business/BusinessLogoUpload
 import { CURRENCY_OPTIONS } from "../../invoice/create/lib/fields";
 import { getBusinessProfile, updateBusinessProfile, type BusinessProfile } from "../../lib/business";
 import { ONBOARDING_STEPS, profileToOnboardingValues, toBusinessProfileRequest, type OnboardingStepId, type OnboardingValues } from "../lib/onboarding";
+import { AuthShell, authStyles } from "../../components/ui/AuthShell";
+import { WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -108,14 +110,18 @@ export function OnboardingWizard() {
   };
 
   if (state === "loading") {
-    return <p role="status" className="workspace-main workspace-state max-w-xl">Loading…</p>;
+    return (
+      <div className="workspace-main max-w-xl">
+        <WorkspaceState area="business" kind="loading">Loading…</WorkspaceState>
+      </div>
+    );
   }
 
   if (state === "error" || !profile || !values) {
     return (
-      <p role="alert" className="rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-        {loadError}
-      </p>
+      <div className="workspace-main max-w-xl">
+        <WorkspaceState area="business" kind="error">{loadError}</WorkspaceState>
+      </div>
     );
   }
 
@@ -126,100 +132,90 @@ export function OnboardingWizard() {
   };
 
   return (
-    <div className="workspace-main max-w-xl">
-      <div className="workspace-paper">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="workspace-heading">Set up your business</h1>
-          <button type="button" onClick={finish} className="text-sm font-medium text-muted hover:underline">
-            Skip onboarding
-          </button>
-        </div>
-        <p className="mt-1 text-sm text-muted">
-          Step {stepIndex + 1} of {ONBOARDING_STEPS.length}: {STEP_LABELS[step]}
-        </p>
-        <div className="setup-progress" aria-hidden="true">
-          {ONBOARDING_STEPS.map((item, index) => (
-            <span key={item} data-complete={index < stepIndex} data-current={index === stepIndex} />
-          ))}
-        </div>
+    <AuthShell
+      kicker="Workspace / Setup"
+      title="Set up your business"
+      art="business"
+      tone="mint"
+      intro={`Step ${stepIndex + 1} of ${ONBOARDING_STEPS.length}: ${STEP_LABELS[step]}`}
+    >
+      <div className={authStyles.progress} aria-hidden="true">
+        {ONBOARDING_STEPS.map((item, index) => (
+          <span key={item} data-complete={index < stepIndex} data-current={index === stepIndex} />
+        ))}
+      </div>
 
-        {saveError ? (
-          <p role="alert" className="mt-4 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
-            {saveError}
-          </p>
+      {saveError ? (
+        <p role="alert" className="workspace-notice" data-kind="error">
+          {saveError}
+        </p>
+      ) : null}
+
+      <div className="mt-6 flex flex-col gap-4">
+        {step === "business-name" ? (
+          <TextField
+            id="onboarding-business-name"
+            label="Business Name"
+            value={values.businessName}
+            onChange={setField("businessName")}
+          />
         ) : null}
 
-        <div className="mt-6">
-          {step === "business-name" ? (
-            <TextField
-              id="onboarding-business-name"
-              label="Business Name"
-              value={values.businessName}
-              onChange={setField("businessName")}
-            />
-          ) : null}
+        {step === "country" ? (
+          <TextField id="onboarding-country" label="Country" value={values.country} onChange={setField("country")} maxLength={2} />
+        ) : null}
 
-          {step === "country" ? (
-            <TextField id="onboarding-country" label="Country" value={values.country} onChange={setField("country")} maxLength={2} />
-          ) : null}
-
-          {step === "currency" ? (
-            <div className="flex flex-col gap-1">
-              <label htmlFor="onboarding-currency" className="text-sm font-medium text-ink">
-                Currency
-              </label>
-              <select
-                id="onboarding-currency"
-                value={values.defaultCurrency}
-                onChange={(event) => setField("defaultCurrency")(event.target.value)}
-                className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
-              >
-                {CURRENCY_OPTIONS.map((option) => (
-                  <option key={option} value={option}>
-                    {option}
-                  </option>
-                ))}
-              </select>
-            </div>
-          ) : null}
-
-          {step === "tax" ? (
-            <div className="flex flex-col gap-4">
-              <TextField
-                id="onboarding-registration-number"
-                label="Registration Number"
-                value={values.registrationNumber}
-                onChange={setField("registrationNumber")}
-              />
-              <TextField id="onboarding-tax-number" label="Tax Number" value={values.taxNumber} onChange={setField("taxNumber")} />
-            </div>
-          ) : null}
-
-          {step === "logo" ? <BusinessLogoUpload businessId={profile.id} logoUrl={profile.logoUrl} onChange={setProfile} /> : null}
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => advance()}
-            disabled={saving}
-            className="workspace-button-primary disabled:opacity-50"
-          >
-            {saving ? "Saving…" : isLastStep ? "Start Creating Invoices" : "Save & Continue"}
-          </button>
-          {!isLastStep ? (
-            <button
-              type="button"
-              onClick={() => advance({ skip: true })}
-              disabled={saving}
-              className="text-sm font-medium text-muted hover:underline disabled:opacity-50"
+        {step === "currency" ? (
+          <div className="brand-field">
+            <label htmlFor="onboarding-currency">
+              Currency
+            </label>
+            <select
+              id="onboarding-currency"
+              value={values.defaultCurrency}
+              onChange={(event) => setField("defaultCurrency")(event.target.value)}
             >
-              Skip this step
-            </button>
-          ) : null}
-        </div>
+              {CURRENCY_OPTIONS.map((option) => (
+                <option key={option} value={option}>
+                  {option}
+                </option>
+              ))}
+            </select>
+          </div>
+        ) : null}
+
+        {step === "tax" ? (
+          <div className="flex flex-col gap-4">
+            <TextField
+              id="onboarding-registration-number"
+              label="Registration Number"
+              value={values.registrationNumber}
+              onChange={setField("registrationNumber")}
+            />
+            <TextField id="onboarding-tax-number" label="Tax Number" value={values.taxNumber} onChange={setField("taxNumber")} />
+          </div>
+        ) : null}
+
+        {step === "logo" ? <BusinessLogoUpload businessId={profile.id} logoUrl={profile.logoUrl} onChange={setProfile} /> : null}
       </div>
-    </div>
+
+      <div className={authStyles.actions}>
+        <button type="button" onClick={() => advance()} disabled={saving} className="workspace-button-primary">
+          {saving ? "Saving…" : isLastStep ? "Start Creating Invoices" : "Save & Continue"}
+        </button>
+        {!isLastStep ? (
+          <button type="button" onClick={() => advance({ skip: true })} disabled={saving} className="workspace-button-secondary">
+            Skip this step
+          </button>
+        ) : null}
+      </div>
+
+      <div className={authStyles.footnote}>
+        <button type="button" onClick={finish} className="workspace-link">
+          Skip onboarding
+        </button>
+      </div>
+    </AuthShell>
   );
 }
 
@@ -233,8 +229,8 @@ interface TextFieldProps {
 
 function TextField({ id, label, value, maxLength, onChange }: TextFieldProps) {
   return (
-    <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-sm font-medium text-ink">
+    <div className="brand-field">
+      <label htmlFor={id}>
         {label}
       </label>
       <input
@@ -243,7 +239,6 @@ function TextField({ id, label, value, maxLength, onChange }: TextFieldProps) {
         value={value}
         maxLength={maxLength}
         onChange={(event) => onChange(event.target.value)}
-        className="workspace-field rounded-md border border-border px-3 py-2 text-sm text-ink"
       />
     </div>
   );

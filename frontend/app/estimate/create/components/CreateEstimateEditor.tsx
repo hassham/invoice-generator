@@ -18,6 +18,7 @@ import { NOTES_FIELD, TERMS_FIELD } from "../../../invoice/create/lib/supporting
 import { getDefaultCustomization, sanitizeTemplateCustomization } from "../../../invoice/create/lib/templateCustomization";
 import { fetchTemplates, type Template } from "../../../invoice/create/lib/templates";
 import { downloadInvoicePdf } from "../../../invoice/create/lib/invoicePdf";
+import { WorkspaceHeading, WorkspaceState } from "../../../components/ui/WorkspaceCollection";
 import { InvoiceHeaderSection } from "../../../invoice/create/components/InvoiceHeaderSection";
 import { LineItemsSection } from "../../../invoice/create/components/LineItemsSection";
 import { InvoiceTotalsSection } from "../../../invoice/create/components/InvoiceTotalsSection";
@@ -168,7 +169,7 @@ export function CreateEstimateEditor() {
   }
 
   if (!editable) {
-    return <p className="text-sm text-muted">Loading…</p>;
+    return <WorkspaceState area="estimate" kind="loading">Loading…</WorkspaceState>;
   }
 
   const handleHeaderChange = (name: string, value: string) => {
@@ -301,40 +302,43 @@ export function CreateEstimateEditor() {
 
   return (
     <div>
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          {/* IG-220 AC: visually distinguishable from an invoice, on screen. */}
-          <p className="text-sm font-medium text-muted">Estimate</p>
-          <h1 className="workspace-heading">New Estimate</h1>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => void handleDownloadPdf()}
-            disabled={pdfDownloading}
-            className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-50"
-          >
-            {pdfDownloading ? "Generating…" : "Download PDF"}
-          </button>
-          <button
-            type="button"
-            onClick={() => void handleSave()}
-            disabled={saveStatus === "saving"}
-            className="workspace-button-primary disabled:opacity-50"
-          >
-            {saveStatus === "saving" ? "Saving…" : "Save"}
-          </button>
-        </div>
-      </div>
+      {/* IG-220 AC: visually distinguishable from an invoice, on screen. */}
+      <WorkspaceHeading
+        area="estimate"
+        eyebrow="Workspace / New estimate"
+        title="New Estimate"
+        back={{ href: "/documents/estimates", label: "Back to estimates" }}
+        description="Price the work, then save it or download the PDF."
+        actions={
+          <>
+            <button
+              type="button"
+              onClick={() => void handleDownloadPdf()}
+              disabled={pdfDownloading}
+              className="workspace-button-secondary min-h-11"
+            >
+              {pdfDownloading ? "Generating…" : "Download PDF"}
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSave()}
+              disabled={saveStatus === "saving"}
+              className="workspace-button-primary min-h-11"
+            >
+              {saveStatus === "saving" ? "Saving…" : "Save"}
+            </button>
+          </>
+        }
+      />
 
       {pdfError ? (
-        <p role="alert" className="mt-6 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           {pdfError}
         </p>
       ) : null}
 
       {saveStatus === "saved" ? (
-        <p role="status" className="mt-6 rounded-md border border-status-paid-fg/25 bg-status-paid-bg/65 px-4 py-3 text-sm text-status-paid-fg">
+        <p role="status" className="workspace-notice" data-kind="success">
           Saved.{" "}
           <button type="button" onClick={() => router.push(`/documents/estimates/${savedEstimateId}`)} className="font-semibold underline">
             View saved estimate
@@ -342,7 +346,7 @@ export function CreateEstimateEditor() {
         </p>
       ) : null}
       {saveStatus === "error" ? (
-        <p role="alert" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-md border border-status-overdue-fg/25 bg-status-overdue-bg/55 px-4 py-3 text-sm text-status-overdue-fg">
+        <p role="alert" className="workspace-notice" data-kind="error">
           <span>{saveError}</span>
           <button type="button" onClick={() => void handleSave()} className="font-semibold underline">
             Retry
@@ -350,7 +354,8 @@ export function CreateEstimateEditor() {
         </p>
       ) : null}
 
-      <div className="workspace-paper mt-6">
+      <div className="invoice-edit-panel document-editor" data-tone="peach">
+        <p className="invoice-edit-kicker">Estimate editor</p>
         <TemplateSelector
           templates={templates}
           selectedTemplateId={editable.templateId}

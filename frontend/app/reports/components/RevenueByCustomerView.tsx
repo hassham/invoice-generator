@@ -9,6 +9,7 @@ import {
 } from "../../lib/dashboard";
 import { t } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
+import { WorkspaceCollection, WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 export function RevenueByCustomerView() {
   const [customers, setCustomers] = useState<RevenueByCustomer[]>([]);
@@ -68,72 +69,52 @@ export function RevenueByCustomerView() {
   };
 
   if (loading) {
-    return <div role="status" className="workspace-state">{t("reports.byCustomer.loading")}</div>;
+    return <WorkspaceState area="report" kind="loading">{t("reports.byCustomer.loading")}</WorkspaceState>;
   }
 
   if (error) {
-    return <div role="alert" className="workspace-state workspace-error">{t("reports.error.display", { message: error })}</div>;
+    return <WorkspaceState area="report" kind="error">{t("reports.error.display", { message: error })}</WorkspaceState>;
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-start">
-        <div>
-          <h1 className="workspace-heading">{t("reports.byCustomer.title")}</h1>
-          <p className="text-sm text-muted mt-1">{t("reports.byCustomer.description")}</p>
-        </div>
-        {customers.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            <button
-              onClick={handleExport}
-              disabled={exporting}
-              className="workspace-button-secondary"
-            >
+    <div>
+      <WorkspaceHeading
+        area="report"
+        eyebrow={t("reports.eyebrow")}
+        title={t("reports.byCustomer.title")}
+        description={t("reports.byCustomer.description")}
+        actions={customers.length > 0 ? (
+          <>
+            <button type="button" onClick={handleExport} disabled={exporting} className="workspace-button-secondary">
               {exporting ? t("reports.export.busy") : t("reports.export.csv")}
             </button>
-            <button
-              onClick={handleExportPdf}
-              disabled={exportingPdf}
-              className="workspace-button-secondary"
-            >
+            <button type="button" onClick={handleExportPdf} disabled={exportingPdf} className="workspace-button-secondary">
               {exportingPdf ? t("reports.export.busy") : t("reports.export.pdf")}
             </button>
-          </div>
-        )}
-      </div>
+          </>
+        ) : null}
+      />
 
       {customers.length === 0 ? (
-        <div className="text-center py-8 text-muted">{t("reports.byCustomer.empty")}</div>
+        <WorkspaceState area="report" kind="empty">{t("reports.byCustomer.empty")}</WorkspaceState>
       ) : (
-        <>
-          <div role="region" aria-label="Revenue by customer" tabIndex={0} className="workspace-table-scroll">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="border-b border-border">
-                  <th className="text-left py-3 px-4 font-semibold text-ink">{t("reports.column.customer")}</th>
-                  <th className="text-right tabular-nums py-3 px-4 font-semibold text-ink">{t("reports.column.revenue")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {customers.map((customer) => (
-                  <tr key={customer.customerId} className="border-b border-border hover:bg-canvas">
-                    <td className="py-3 px-4 text-ink">{customer.customerName}</td>
-                    <td className="py-3 px-4 text-right tabular-nums font-medium text-ink">
-                      {formatCurrency(customer.revenue, customer.currency)}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="pt-4 border-t border-border">
-            <div className="flex justify-between font-semibold text-ink">
+        <WorkspaceCollection
+          area="report"
+          title={t("reports.panel.customers")}
+          caption="Revenue by customer"
+          rows={customers}
+          rowKey={(customer) => customer.customerId}
+          columns={[
+            { key: "customer", label: t("reports.column.customer"), render: (customer) => customer.customerName },
+            { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (customer) => formatCurrency(customer.revenue, customer.currency) },
+          ]}
+          footer={
+            <div className="flex flex-wrap justify-between gap-3 font-bold text-ink">
               <span>{t("reports.byCustomer.total")}</span>
-              <span>{formatCurrency(totalRevenue, customers[0]?.currency || "USD")}</span>
+              <span className="font-mono text-lg tabular-nums">{formatCurrency(totalRevenue, customers[0]?.currency || "USD")}</span>
             </div>
-          </div>
-        </>
+          }
+        />
       )}
     </div>
   );

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { CreditNote, deleteCreditNote, downloadCreditNotePdf } from "../../lib/creditNotes";
+import { WorkspaceState } from "../../components/ui/WorkspaceCollection";
 
 interface CreditNoteListProps {
   businessId: string;
@@ -55,91 +56,66 @@ export function CreditNoteList({
   };
 
   if (creditNotes.length === 0) {
-    return (
-      <div className="text-center py-8 text-muted">
-        <p>No credit notes yet</p>
-      </div>
-    );
+    return <WorkspaceState area="credit" kind="empty">No credit notes yet</WorkspaceState>;
   }
 
   return (
     <>
-      {error && (
-        <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg mb-4">
-          {error}
-        </div>
-      )}
+      {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-      <div className="space-y-4">
+      <div className="record-list">
         {creditNotes.map((note) => (
-          <div
-            key={note.id}
-            className="border border-border rounded-lg p-4 hover:border-border"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex-1">
-                <h3 className="font-medium text-ink">{note.creditNoteNumber}</h3>
-                <p className="text-sm text-muted mt-1">{note.reason}</p>
+          <article key={note.id} className="record-card" data-tone="pink">
+            <div className="record-card-head">
+              <div>
+                <h3>{note.creditNoteNumber}</h3>
+                <p>{note.reason}</p>
               </div>
-              <div className="text-right">
-                <p className="font-medium text-ink">
+              <div className="record-card-amount">
+                <p>
                   {note.amount.toFixed(2)} {note.currency}
                 </p>
-                <p className="text-sm text-muted">{formatDate(note.issueDate)}</p>
+                <p>{formatDate(note.issueDate)}</p>
               </div>
             </div>
 
             {note.notes && (
-              <div className="mb-4 p-3 bg-canvas rounded text-sm text-muted">
-                <p className="font-medium text-ink mb-1">Notes</p>
-                <p>{note.notes}</p>
+              <div className="record-card-body">
+                <p className="record-fact-label">Notes</p>
+                <p className="record-fact-value">{note.notes}</p>
               </div>
             )}
 
-            <div className="flex gap-2 pt-4 border-t">
+            <div className="record-card-actions">
               <button
+                type="button"
                 onClick={() => handleDownload(note)}
                 disabled={downloading === note.id}
-                className="flex-1 px-3 py-2 text-sm font-medium text-ink bg-canvas border border-border rounded-md hover:bg-status-draft-bg disabled:opacity-50"
+                className="workspace-button-secondary"
               >
                 {downloading === note.id ? "Preparing…" : "Download PDF"}
               </button>
-
-              <div className="relative flex-1">
-                <button
-                  onClick={() =>
-                    setConfirmDelete(confirmDelete === note.id ? null : note.id)
-                  }
-                  className="w-full px-3 py-2 text-sm font-medium text-status-overdue-fg bg-status-overdue-bg/55 border border-status-overdue-fg/25 rounded-md hover:bg-status-overdue-bg"
-                >
-                  Delete
-                </button>
-
-                {confirmDelete === note.id && (
-                  <div className="absolute right-0 top-full mt-1 bg-paper border border-border rounded-lg shadow-lg p-3 z-10 w-48">
-                    <p className="text-sm text-ink font-medium mb-2">
-                      Delete this credit note permanently?
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => handleDelete(note.id)}
-                        disabled={actionLoading === note.id}
-                        className="flex-1 px-2 py-1 text-xs font-medium bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
-                      >
-                        {actionLoading === note.id ? "Deleting..." : "Delete"}
-                      </button>
-                      <button
-                        onClick={() => setConfirmDelete(null)}
-                        className="flex-1 px-2 py-1 text-xs font-medium text-ink bg-status-draft-bg rounded hover:bg-status-draft-bg"
-                      >
-                        Keep
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={confirmDelete === note.id}
+                onClick={() => setConfirmDelete(confirmDelete === note.id ? null : note.id)}
+                className="workspace-button-danger"
+              >
+                Delete
+              </button>
+              {confirmDelete === note.id ? (
+                <div className="record-confirm">
+                  <p>Delete this credit note permanently?</p>
+                  <button type="button" onClick={() => handleDelete(note.id)} disabled={actionLoading === note.id} className="workspace-button-danger" data-solid="true">
+                    {actionLoading === note.id ? "Deleting..." : "Delete"}
+                  </button>
+                  <button type="button" onClick={() => setConfirmDelete(null)} className="workspace-button-secondary">
+                    Keep
+                  </button>
+                </div>
+              ) : null}
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </>

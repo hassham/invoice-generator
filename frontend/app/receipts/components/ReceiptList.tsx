@@ -43,80 +43,65 @@ export function ReceiptList({ businessId, receipts, onReceiptDeleted }: ReceiptL
 
   return (
     <>
-      {error && <div className="rounded-md bg-status-overdue-bg/55 p-4 text-sm text-status-overdue-fg mb-4">{error}</div>}
+      {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
-      <div className="space-y-4">
+      <div className="record-list">
         {receipts.map((receipt) => (
-          <div
-            key={receipt.id}
-            className="border border-border rounded-lg p-4 hover:border-border"
-          >
-            <div className="flex justify-between items-start mb-3">
-              <div className="flex-1">
-                <h3 className="font-medium text-ink">{receipt.receiptNumber}</h3>
-                <p className="text-sm text-muted mt-1">Invoice {receipt.invoiceNumber}</p>
+          <article key={receipt.id} className="record-card" data-tone="mint">
+            <div className="record-card-head">
+              <div>
+                <h3>{receipt.receiptNumber}</h3>
+                <p>Invoice {receipt.invoiceNumber}</p>
               </div>
-              <div className="text-right">
-                <p className="font-medium text-ink">
+              <div className="record-card-amount">
+                <p>
                   {receipt.amount.toFixed(2)} {receipt.currency}
                 </p>
-                <p className="text-sm text-muted">{receipt.paymentMethod}</p>
+                <p>{receipt.paymentMethod}</p>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-4 text-sm">
+            <div className="record-card-body record-facts">
               <div>
-                <p className="text-muted">Payment Date</p>
-                <p className="text-ink">{receipt.paymentDate}</p>
+                <p className="record-fact-label">Payment Date</p>
+                <p className="record-fact-value">{receipt.paymentDate}</p>
               </div>
               <div>
-                <p className="text-muted">Receipt Date</p>
-                <p className="text-ink">{receipt.issueDate}</p>
+                <p className="record-fact-label">Receipt Date</p>
+                <p className="record-fact-value">{receipt.issueDate}</p>
               </div>
             </div>
 
-            <div className="flex gap-2 pt-4 border-t">
+            <div className="record-card-actions">
               <button
+                type="button"
                 onClick={() => handleDownload(receipt)}
                 disabled={downloadLoading === receipt.id}
-                className="flex-1 px-3 py-2 text-sm font-medium text-status-sent-fg bg-status-sent-bg/55 border border-status-sent-fg/25 rounded-md hover:bg-status-sent-bg disabled:opacity-50"
+                className="workspace-button-secondary"
               >
                 {downloadLoading === receipt.id ? "Downloading..." : "Download PDF"}
               </button>
-
-              <div className="relative">
-                <button
-                  onClick={() => setConfirmDelete(confirmDelete === receipt.id ? null : receipt.id)}
-                  className="px-3 py-2 text-sm font-medium text-status-overdue-fg bg-status-overdue-bg/55 border border-status-overdue-fg/25 rounded-md hover:bg-status-overdue-bg"
-                >
-                  Delete
-                </button>
-
-                {confirmDelete === receipt.id && (
-                  <div className="absolute right-0 top-full mt-1 bg-paper border border-border rounded-lg shadow-lg p-3 z-10 w-48">
-                    <p className="text-sm text-ink font-medium mb-2">
-                      Delete this receipt permanently?
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      <button
-                        onClick={() => handleDelete(receipt.id)}
-                        disabled={actionLoading === receipt.id}
-                        className="flex-1 px-2 py-1 text-xs font-medium bg-red-600 text-white rounded hover:bg-red-700 disabled:opacity-50"
-                      >
-                        {actionLoading === receipt.id ? "Deleting..." : "Delete"}
-                      </button>
-                      <button
-                        onClick={() => setConfirmDelete(null)}
-                        className="flex-1 px-2 py-1 text-xs font-medium text-ink bg-status-draft-bg rounded hover:bg-status-draft-bg"
-                      >
-                        Keep
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
+              <button
+                type="button"
+                aria-expanded={confirmDelete === receipt.id}
+                onClick={() => setConfirmDelete(confirmDelete === receipt.id ? null : receipt.id)}
+                className="workspace-button-danger"
+              >
+                Delete
+              </button>
+              {confirmDelete === receipt.id ? (
+                <div className="record-confirm">
+                  <p>Delete this receipt permanently?</p>
+                  <button type="button" onClick={() => handleDelete(receipt.id)} disabled={actionLoading === receipt.id} className="workspace-button-danger" data-solid="true">
+                    {actionLoading === receipt.id ? "Deleting..." : "Delete"}
+                  </button>
+                  <button type="button" onClick={() => setConfirmDelete(null)} className="workspace-button-secondary">
+                    Keep
+                  </button>
+                </div>
+              ) : null}
             </div>
-          </div>
+          </article>
         ))}
       </div>
     </>

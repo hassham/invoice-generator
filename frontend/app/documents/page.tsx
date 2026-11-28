@@ -19,11 +19,11 @@ export default function DocumentsPage() {
   return (
     <>
       <SiteHeader />
-      <main data-section="documents" className="workspace-main workspace-polish max-w-6xl">
+      <main className="workspace-main max-w-6xl">
         {/* DocumentListView reads/writes the URL query string via useSearchParams, which the App
             Router requires a Suspense boundary around on a statically-rendered route - same
             reasoning as the invoice list page. */}
-        <Suspense fallback={<p className="text-sm text-muted">Loading documents…</p>}>
+        <Suspense fallback={<p role="status" className="workspace-state">Loading documents…</p>}>
           <DocumentListView />
         </Suspense>
       </main>

@@ -18,7 +18,7 @@ export default function TaxSummaryPage() {
   return (
     <>
       <SiteHeader />
-      <main data-section="reporting" className="workspace-main workspace-polish max-w-5xl">
+      <main className="workspace-main max-w-4xl">
         <TaxSummaryView />
       </main>
       <SiteFooter workspace />

@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { loadPendingGateAction } from "../../../lib/pendingGateAction";
+import { AuthShell } from "../../../components/ui/AuthShell";
 
 /**
  * IG-196 / FSD section 8: the backend's Google OAuth callback (AuthEndpoints.GoogleCallbackAsync)
@@ -15,5 +16,9 @@ export default function GoogleAuthCallbackPage() {
     window.location.href = loadPendingGateAction() ? "/invoice/create" : "/";
   }, []);
 
-  return <p className="mx-auto max-w-md px-6 py-16 text-sm text-muted">Signing you in…</p>;
+  return (
+    <main>
+      <AuthShell kicker="Welcome" title="Almost there" intro={<p role="status">Signing you in…</p>} />
+    </main>
+  );
 }

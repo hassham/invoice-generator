@@ -6,6 +6,9 @@ import { fetchTemplates, type Template } from "../../invoice/create/lib/template
 import { DocumentThumbnail } from "../../invoice/create/components/DocumentThumbnail";
 import { describeDocumentLayout } from "../../invoice/create/lib/documentLayouts";
 import { TemplatePreviewModal } from "./TemplatePreviewModal";
+import { WorkspaceState } from "../../components/ui/WorkspaceCollection";
+
+const CARD_TINTS = ["bg-lavender", "bg-mint", "bg-yellow", "bg-pink", "bg-peach"];
 
 /**
  * FSD section 73 (Templates Page): a standalone route for browsing templates - "Display card
@@ -45,32 +48,30 @@ export function TemplatesGallery() {
   }, []);
 
   if (loading) {
-    return <p className="mt-8 text-sm text-muted">Loading templates…</p>;
+    return <WorkspaceState area="template" kind="loading">Loading templates…</WorkspaceState>;
   }
 
   if (error) {
-    return (
-      <p role="alert" className="mt-8 text-sm text-status-overdue-fg">
-        {error}
-      </p>
-    );
+    return <WorkspaceState area="template" kind="error">{error}</WorkspaceState>;
   }
 
   const sorted = [...templates].sort((a, b) => a.sortOrder - b.sortOrder);
 
   return (
     <>
-      <ul className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-        {sorted.map((template) => (
-          <li key={template.id}>
-            <DocumentThumbnail templateCode={template.templateCode} />
-            <div className="mt-4 flex items-center gap-2">
-              <h2 className="text-base font-semibold text-ink">{template.name}</h2>
+      <ul className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {sorted.map((template, index) => (
+          <li key={template.id} className="record-card flex flex-col">
+            <div className={`rounded-t-[calc(1rem-1px)] border-b border-ink p-4 ${CARD_TINTS[index % CARD_TINTS.length]}`}>
+              <DocumentThumbnail templateCode={template.templateCode} />
+            </div>
+            <div className="flex flex-wrap items-center gap-2 px-4 pt-4">
+              <h2 className="font-display text-xl font-bold tracking-tight text-ink">{template.name}</h2>
               <span
                 className={
                   template.isPremium
-                    ? "rounded-full bg-slate-900 px-2 py-0.5 text-xs font-semibold text-white"
-                    : "rounded-full bg-status-draft-bg px-2 py-0.5 text-xs font-semibold text-muted"
+                    ? "rounded-full border border-ink bg-ink px-2 py-0.5 text-xs font-bold text-paper"
+                    : "rounded-full border border-ink bg-paper px-2 py-0.5 text-xs font-bold text-ink"
                 }
               >
                 {template.isPremium ? "Pro" : "Free"}
@@ -78,13 +79,13 @@ export function TemplatesGallery() {
             </div>
 
             {describeDocumentLayout(template.templateCode) && (
-              <p className="mt-1 text-sm text-muted">{describeDocumentLayout(template.templateCode)}</p>
+              <p className="mt-1 px-4 text-sm text-muted">{describeDocumentLayout(template.templateCode)}</p>
             )}
-            <div className="mt-3 flex flex-wrap gap-3">
+            <div className="mt-auto flex flex-wrap gap-3 p-4">
               <button
                 type="button"
                 onClick={() => setPreviewTemplate(template)}
-                className="rounded-full border border-border px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-canvas"
+                className="workspace-button-secondary"
               >
                 Preview
               </button>
@@ -107,7 +108,7 @@ export function TemplatesGallery() {
             </div>
 
             {blockedTemplateId === template.id ? (
-              <p role="alert" className="mt-2 text-sm text-ink">
+              <p role="alert" className="mx-4 mb-4 rounded-xl border border-ink bg-yellow px-3 py-2 text-sm font-semibold text-ink">
                 Upgrade to Pro to use this template.
               </p>
             ) : null}
