@@ -32,6 +32,12 @@ public sealed class RecurringScheduleService(ApplicationDbContext dbContext) : I
         if (template == null)
             throw new InvalidOperationException("Invoice template not found.");
 
+        // IG-345: generation links the new invoice to the schedule's customer but copies the
+        // customer details printed on this one, so a mismatch would bill one customer with
+        // another's details.
+        if (template.CustomerId != customer.Id)
+            throw new InvalidOperationException("The invoice belongs to a different customer.");
+
         // IG-278: the frequency arrives as a string and must match one of the defined names.
         // Enum.TryParse alone is not enough - it also accepts the underlying numbers, so "3"
         // silently became Monthly, and "99" or "-1" succeeded outright and stored a value that is

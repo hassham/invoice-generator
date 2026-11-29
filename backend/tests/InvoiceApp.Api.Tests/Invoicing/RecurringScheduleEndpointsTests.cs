@@ -307,6 +307,25 @@ public class RecurringScheduleEndpointsTests
         Assert.Contains("Invoice template not found", await response.Content.ReadAsStringAsync());
     }
 
+    /// <summary>
+    /// IG-345: a generated invoice is linked to the schedule's customer but copies the details
+    /// printed on the source invoice, so the two must be the same customer.
+    /// </summary>
+    [Fact]
+    public async Task Rejects_an_invoice_belonging_to_a_different_customer()
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        var (client, businessId, _, templateId) = await ReadyAsync(factory, "sched-mismatch@example.com");
+        using var _c = client;
+        var otherCustomerId = await CustomerIdAsync(client, "Other Pty Ltd");
+
+        var response = await client.PostAsJsonAsync(Endpoint(businessId), Command(otherCustomerId, templateId));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("belongs to a different customer", await response.Content.ReadAsStringAsync());
+        Assert.Empty((await client.GetFromJsonAsync<List<RecurringScheduleDto>>(Endpoint(businessId), JsonOptions))!);
+    }
+
     [Fact]
     public async Task Rejects_a_deleted_template_invoice()
     {
