@@ -82,6 +82,24 @@ public sealed class RecurringTestHarness : IDisposable
         await db.SaveChangesAsync();
     }
 
+    /// <summary>Moves the template to another customer, as re-saving it under a different name would.</summary>
+    public async Task MoveTemplateToAnotherCustomerAsync()
+    {
+        await using var db = NewDbContext();
+        var other = new Customer
+        {
+            Id = Guid.NewGuid(),
+            BusinessId = BusinessId,
+            BusinessName = "Other Pty Ltd",
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        };
+        db.Customers.Add(other);
+        var template = await db.Invoices.SingleAsync(i => i.Id == TemplateInvoiceId);
+        template.CustomerId = other.Id;
+        await db.SaveChangesAsync();
+    }
+
     public async Task ClearCustomerEmailAsync()
     {
         await using var db = NewDbContext();

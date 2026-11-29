@@ -125,6 +125,29 @@ public class RecurringAutoSendAndFailureTests
     }
 
     /// <summary>
+    /// IG-345: the generated invoice would be linked to the schedule's customer while carrying the
+    /// other customer's printed details, and Automatic Send would email it to the wrong person.
+    /// </summary>
+    [Fact]
+    public async Task Generates_and_sends_nothing_once_the_template_belongs_to_another_customer()
+    {
+        using var harness = new RecurringTestHarness();
+        await harness.SeedAsync();
+        var scheduleId = await harness.SeedDueScheduleAsync(autoSend: true);
+        var dueBefore = await harness.NextRunDateAsync(scheduleId);
+        await harness.MoveTemplateToAnotherCustomerAsync();
+
+        await harness.RunOnceAsync();
+
+        Assert.Empty(await harness.GeneratedInvoicesAsync());
+        Assert.Empty(harness.Dispatcher.Sent);
+        Assert.Equal(dueBefore, await harness.NextRunDateAsync(scheduleId));
+        var failure = Assert.Single(await harness.FailuresAsync());
+        Assert.Equal(scheduleId, failure.RecurringScheduleId);
+        Assert.Contains("different customer", failure.FailureReason);
+    }
+
+    /// <summary>
     /// The decision recorded on IG-311: a failed run does **not** advance NextRunDate. Advancing it
     /// would silently skip a billing period on a transient failure.
     /// </summary>

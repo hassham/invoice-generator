@@ -251,6 +251,15 @@ public sealed class RecurringInvoiceGenerationService(
                 "The invoice this schedule generates from no longer exists. Point the schedule at another invoice.");
         }
 
+        // IG-345: checked here as well as at creation, because the source invoice can move to
+        // another customer later. Generating would link the invoice to the schedule's customer
+        // while printing the other one's details, and Automatic Send would email it.
+        if (template.CustomerId != schedule.CustomerId)
+        {
+            throw new InvalidOperationException(
+                "The invoice this schedule generates from belongs to a different customer.");
+        }
+
         var business = await dbContext.Businesses
             .FirstOrDefaultAsync(b => b.Id == schedule.BusinessId, cancellationToken);
 
