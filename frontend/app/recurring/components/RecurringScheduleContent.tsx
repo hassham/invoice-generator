@@ -7,21 +7,18 @@ import { CreateRecurringScheduleForm } from "./CreateRecurringScheduleForm";
 import { RecurringScheduleList } from "./RecurringScheduleList";
 import { listRecurringSchedules, RecurringSchedule } from "../../lib/recurring";
 import { WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { listCustomers, type Customer } from "../../lib/customers";
 
-interface Customer {
-  id: string;
-  name: string;
-}
-
-interface Invoice {
-  id: string;
-  invoiceNumber: string;
+interface CustomerLoad {
+  businessId: string;
+  items: Customer[] | null;
+  error: string | null;
 }
 
 export function RecurringScheduleContent() {
   const { businessId, error: businessError } = useWorkspaceBusiness();
-  const [customers, setCustomers] = useState<Customer[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [customerLoad, setCustomerLoad] = useState<CustomerLoad | null>(null);
+  const [customerAttempt, setCustomerAttempt] = useState(0);
   const [schedules, setSchedules] = useState<RecurringSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"list" | "create">("list");
@@ -43,6 +40,29 @@ export function RecurringScheduleContent() {
 
     loadSchedules();
   }, [businessId]);
+
+  // Archived customers are included so older schedules can still be named.
+  useEffect(() => {
+    if (!businessId) return;
+    let cancelled = false;
+    listCustomers(true, businessId).then(
+      (items) => { if (!cancelled) setCustomerLoad({ businessId, items, error: null }); },
+      (error) => {
+        if (!cancelled) {
+          setCustomerLoad({ businessId, items: null, error: error instanceof Error ? error.message : "Failed to load customers." });
+        }
+      },
+    );
+    return () => { cancelled = true; };
+  }, [businessId, customerAttempt]);
+
+  // A list loaded for a previously selected business is never shown for the current one.
+  const currentCustomers = customerLoad?.businessId === businessId ? customerLoad : null;
+
+  const retryCustomers = () => {
+    setCustomerLoad(null);
+    setCustomerAttempt((attempt) => attempt + 1);
+  };
 
   const handleSuccess = () => {
     if (!businessId) return;
@@ -85,15 +105,19 @@ export function RecurringScheduleContent() {
           <RecurringScheduleList
             businessId={businessId}
             schedules={schedules}
+            customers={currentCustomers?.items ?? null}
+            customersLoading={!currentCustomers}
             onScheduleUpdated={() => listRecurringSchedules(businessId).then(setSchedules).catch(console.error)}
           />
         ))}
 
       {activeTab === "create" && (
         <CreateRecurringScheduleForm
+          key={businessId}
           businessId={businessId}
-          customers={customers}
-          invoices={invoices}
+          customers={currentCustomers?.items ?? null}
+          customersError={currentCustomers?.error ?? null}
+          onRetryCustomers={retryCustomers}
           onSuccess={handleSuccess}
         />
       )}

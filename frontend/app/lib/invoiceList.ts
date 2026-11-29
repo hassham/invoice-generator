@@ -44,6 +44,8 @@ export interface InvoiceListParams {
   endDate?: string;
   customerId?: string;
   sort?: InvoiceSortOption;
+  /** The business to list, when it is not necessarily the selected one. */
+  businessId?: string;
 }
 
 function baseUrl(): string {
@@ -85,7 +87,7 @@ export async function listInvoices(params: InvoiceListParams): Promise<InvoiceLi
     query.set("sort", params.sort);
   }
 
-  const response = await fetch(await businessRoute(`/invoices?${query.toString()}`), {
+  const response = await fetch(await businessRoute(`/invoices?${query.toString()}`, params.businessId), {
     credentials: "include",
   });
 

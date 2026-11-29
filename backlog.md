@@ -8,6 +8,14 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## IG-345: recurring schedules can be created from the screen (2026-11-29, Claude)
+
+- [IG-345](https://appitometechnologies.atlassian.net/browse/IG-345), Story, High, no parent, unassigned. Jira writes authorized by the user, both made 2026-11-29: created, then moved To Do → In Progress. No comment added; not moved further.
+- The create form now loads customers (archived ones hidden) and, once a customer is picked, only that customer's invoices, all pages. Schedule cards show the customer's name. Loading, empty and retry states added. `listCustomers`, `listInvoices` and `businessRoute` take an optional business id so `?businessId=` links list the right business.
+- Why filtered by customer: a generated invoice takes `CustomerId` from the schedule but copies the source invoice's `CustomerSnapshot`. **The API still accepts a mismatched pair** (`RecurringScheduleService.CreateAsync`); a server check is proposed to the user, not built.
+- Verification: TypeScript, ESLint, 869/869 frontend tests (5 new, failed before the fix) and the production build passed. Created and cancelled a far-future schedule in the running app at 1360px and 390px with no errors or overflow. No backend change. Committed locally; not deployed, not pushed.
+- Found, not fixed (pre-existing): a failed schedule-list load shows "No recurring schedules yet."
+
 ## Saving a part-paid invoice kept resetting its balance (2026-11-29, Claude)
 
 - User asked to fix the saved invoice's in-form "Amount Due" ignoring payments. Tracing it found the larger defect: `InvoiceService.SaveAsync` stored `AmountDue = Total` on every save, so editing any invoice with payments erased them from the balance (dashboard, reports, hosted page and online-payment amount all read it). No Jira issue yet; no Jira changes.
@@ -34,8 +42,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - `ConvertToInvoiceDialog` now uses the shared `Dialog`, which adds the missing dialog role, focus trap and Escape. No API, PDF, calculation or business-rule changes.
 - Verification: TypeScript, ESLint, 861/861 frontend tests and the production build (41/41 pages) passed on Node 24.18.0 (Engineering Note 48 did not reproduce). Backend untouched and not retested. Playwright captures of 98 route views at 1360px and 390px against a synthetic local account showed no page errors or horizontal overflow; dialogs, create tabs, empty, error and loading states were captured separately.
 - Not covered: backend email bodies and PDF documents. Not deployed, not pushed.
-- Next: user review on desktop and a physical phone; then fix the Recurring create form (needs a Jira issue).
-- Found, not fixed: the Recurring create form never loads its customer or invoice options (`RecurringScheduleContent.tsx` never calls `setCustomers`/`setInvoices`), so a schedule cannot be created from the UI; schedule cards show a truncated customer id instead of a name. (The send-email HTTP 500s seen while seeding are explained above.)
+- Next: user review on desktop and a physical phone. The Recurring create form defect found here is fixed under IG-345 (above), and the send-email HTTP 500s seen while seeding are explained below it.
 
 ## Cross-screen branding pass (2026-11-28, Sydney)
 
@@ -189,7 +196,7 @@ Moved to **Low** on 2026-11-22: `IG-211` (Epic), `IG-241` (Story), `IG-301` and 
 
 ## Jira Sync State
 
-Last updated 2026-11-24. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
+Last updated 2026-11-29. Writes on 2026-11-29: `IG-345` created and moved to In Progress. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
 
 ## Handoff Rules
 

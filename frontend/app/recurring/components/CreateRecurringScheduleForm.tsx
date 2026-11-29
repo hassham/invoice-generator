@@ -1,24 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { Customer } from "../../lib/customers";
+import { listInvoices, type InvoiceListItem } from "../../lib/invoiceList";
+import { customerDisplayName } from "../../invoice/create/lib/customerPicker";
 import { createRecurringSchedule, CreateRecurringScheduleRequest } from "../../lib/recurring";
 import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 
-interface Customer {
-  id: string;
-  name: string;
-}
-
-interface Invoice {
-  id: string;
-  invoiceNumber: string;
-}
-
 interface CreateRecurringScheduleFormProps {
   businessId: string;
-  customers: Customer[];
-  invoices: Invoice[];
+  /** Null while loading, or if the list could not be loaded. */
+  customers: Customer[] | null;
+  customersError: string | null;
+  onRetryCustomers: () => void;
   onSuccess?: () => void;
+}
+
+interface InvoiceLoad {
+  customerId: string;
+  items: InvoiceListItem[] | null;
+  error: string | null;
+}
+
+/** Every invoice the customer has: the list is paged and any of them can be the one repeated. */
+async function listCustomerInvoices(businessId: string, customerId: string): Promise<InvoiceListItem[]> {
+  const items: InvoiceListItem[] = [];
+  for (let page = 1; ; page++) {
+    const result = await listInvoices({ page, pageSize: 100, customerId, businessId });
+    items.push(...result.items);
+    if (result.items.length === 0 || items.length >= result.totalCount) return items;
+  }
 }
 
 // IG-325: "Custom" is not offered. The backend has no interval field and calculates Custom
@@ -29,7 +41,8 @@ const FREQUENCIES = ["Weekly", "Fortnightly", "Monthly", "Quarterly", "Annually"
 export function CreateRecurringScheduleForm({
   businessId,
   customers,
-  invoices,
+  customersError,
+  onRetryCustomers,
   onSuccess,
 }: CreateRecurringScheduleFormProps) {
   const [customerId, setCustomerId] = useState<string>("");
@@ -41,6 +54,36 @@ export function CreateRecurringScheduleForm({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
+  const [invoiceLoad, setInvoiceLoad] = useState<InvoiceLoad | null>(null);
+  const [invoiceAttempt, setInvoiceAttempt] = useState(0);
+
+  // Only the chosen customer's invoices are offered: a generated invoice copies the customer
+  // details printed on the one it repeats, so another customer's would carry the wrong details.
+  useEffect(() => {
+    if (!customerId) return;
+    let cancelled = false;
+    listCustomerInvoices(businessId, customerId).then(
+      (items) => { if (!cancelled) setInvoiceLoad({ customerId, items, error: null }); },
+      (err) => {
+        if (!cancelled) {
+          setInvoiceLoad({ customerId, items: null, error: err instanceof Error ? err.message : "Failed to load invoices." });
+        }
+      },
+    );
+    return () => { cancelled = true; };
+  }, [businessId, customerId, invoiceAttempt]);
+
+  const currentInvoices = invoiceLoad?.customerId === customerId ? invoiceLoad : null;
+  const invoices = currentInvoices?.items ?? [];
+  const billableCustomers = (customers ?? []).filter((customer) => !customer.isArchived);
+  const invoicePrompt = !customerId
+    ? "Select a customer first"
+    : currentInvoices ? "Select an invoice template" : "Loading invoices…";
+
+  const retryInvoices = () => {
+    setInvoiceLoad(null);
+    setInvoiceAttempt((attempt) => attempt + 1);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,17 +142,31 @@ export function CreateRecurringScheduleForm({
               <select
                 id="customer"
                 value={customerId}
-                onChange={(e) => setCustomerId(e.target.value)}
+                onChange={(e) => {
+                  setCustomerId(e.target.value);
+                  setInvoiceTemplateId("");
+                }}
                 required
               >
-                <option value="">Select a customer</option>
-                {customers.map((c) => (
+                <option value="">{customers || customersError ? "Select a customer" : "Loading customers…"}</option>
+                {billableCustomers.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.name}
+                    {customerDisplayName(c)}
                   </option>
                 ))}
               </select>
+              {customers && billableCustomers.length === 0 ? (
+                <p className="text-sm text-muted">
+                  No customers yet. <Link href="/customers/new" className="font-semibold underline">Add a customer</Link>
+                </p>
+              ) : null}
             </div>
+            {customersError ? (
+              <p role="alert" className="workspace-notice" data-kind="error">
+                <span>{customersError}</span>
+                <button type="button" onClick={onRetryCustomers} className="font-semibold underline">Retry</button>
+              </p>
+            ) : null}
 
             <div className="brand-field">
               <label htmlFor="template">
@@ -119,16 +176,28 @@ export function CreateRecurringScheduleForm({
                 id="template"
                 value={invoiceTemplateId}
                 onChange={(e) => setInvoiceTemplateId(e.target.value)}
+                disabled={invoices.length === 0}
                 required
               >
-                <option value="">Select an invoice template</option>
+                <option value="">{invoicePrompt}</option>
                 {invoices.map((inv) => (
                   <option key={inv.id} value={inv.id}>
-                    {inv.invoiceNumber}
+                    {`${inv.invoiceNumber} · ${inv.currency} ${inv.totalAmount.toFixed(2)}`}
                   </option>
                 ))}
               </select>
+              {currentInvoices?.items?.length === 0 ? (
+                <p className="text-sm text-muted">
+                  This customer has no saved invoices yet. <Link href="/invoice/create" className="font-semibold underline">Create an invoice</Link>
+                </p>
+              ) : null}
             </div>
+            {currentInvoices?.error ? (
+              <p role="alert" className="workspace-notice" data-kind="error">
+                <span>{currentInvoices.error}</span>
+                <button type="button" onClick={retryInvoices} className="font-semibold underline">Retry</button>
+              </p>
+            ) : null}
           </div>
         </RecordFormSection>
         <RecordFormSection number="02" title="When to bill" description="Set how often it runs and whether to send it automatically.">

@@ -44,8 +44,8 @@ async function parseErrorDetail(response: Response, fallback: string): Promise<s
 
 /** IG-55: every call needs credentials: "include", same reasoning as lib/auth.ts - these routes
  * are all account-owned and require the session cookie. */
-export async function listCustomers(includeArchived = false): Promise<Customer[]> {
-  const response = await fetch(await businessRoute(`/customers?includeArchived=${includeArchived}`), {
+export async function listCustomers(includeArchived = false, businessId?: string): Promise<Customer[]> {
+  const response = await fetch(await businessRoute(`/customers?includeArchived=${includeArchived}`, businessId), {
     credentials: "include",
   });
 

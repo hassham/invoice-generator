@@ -8,18 +8,31 @@ import {
   cancelRecurringSchedule,
 } from "../../lib/recurring";
 import { StatusBadge } from "../../components/ui/StatusBadge";
+import type { Customer } from "../../lib/customers";
+import { customerDisplayName } from "../../invoice/create/lib/customerPicker";
 
 interface RecurringScheduleListProps {
   businessId: string;
   schedules: RecurringSchedule[];
+  /** Null while loading, or if the list could not be loaded. */
+  customers: Customer[] | null;
+  customersLoading: boolean;
   onScheduleUpdated: () => void;
 }
 
 export function RecurringScheduleList({
   businessId,
   schedules,
+  customers,
+  customersLoading,
   onScheduleUpdated,
 }: RecurringScheduleListProps) {
+  const customerName = (customerId: string) => {
+    const customer = customers?.find((candidate) => candidate.id === customerId);
+    if (customer) return customerDisplayName(customer);
+    return customersLoading ? "Loading…" : "Name unavailable";
+  };
+
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
@@ -75,7 +88,7 @@ export function RecurringScheduleList({
               <div>
                 <h3>Schedule #{schedule.id.slice(0, 8)}</h3>
                 <p>
-                  Customer: {schedule.customerId.slice(0, 8)} · Frequency: {schedule.frequency}
+                  Customer: {customerName(schedule.customerId)} · Frequency: {schedule.frequency}
                 </p>
               </div>
               <StatusBadge

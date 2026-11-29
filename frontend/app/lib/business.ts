@@ -357,8 +357,8 @@ export async function getActiveBusinessId(): Promise<string> {
 
 /** IG-296: a business-scoped API URL, e.g. businessRoute("/invoices") resolves to
  * /api/v1/businesses/{activeBusinessId}/invoices. */
-export async function businessRoute(path: string): Promise<string> {
-  return `${baseUrl()}/api/v1/businesses/${await getActiveBusinessId()}${path}`;
+export async function businessRoute(path: string, businessId?: string): Promise<string> {
+  return `${baseUrl()}/api/v1/businesses/${businessId ?? (await getActiveBusinessId())}${path}`;
 }
 
 /** IG-296: the API base for the active business, e.g. ${base}/api/v1/businesses/{id}, for URLs
