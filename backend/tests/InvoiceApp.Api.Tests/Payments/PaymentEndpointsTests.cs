@@ -141,6 +141,78 @@ public class PaymentEndpointsTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    private static async Task<HttpResponseMessage> SaveWithUnitPriceAsync(HttpClient client, Guid invoiceId, string invoiceNumber, decimal unitPrice) =>
+        await client.PutAsJsonAsync(
+            $"{await DefaultBusinessRoutes.InvoicesRouteAsync(client)}/{invoiceId}",
+            ValidRequest(invoiceNumber) with { Items = [new InvoiceSaveLineItem("Consulting", 1, null, unitPrice, 0, 0)] },
+            JsonOptions);
+
+    private static async Task<InvoiceDetailDto> GetInvoiceAsync(HttpClient client, Guid invoiceId)
+    {
+        var response = await client.GetAsync($"{await DefaultBusinessRoutes.InvoicesRouteAsync(client)}/{invoiceId}");
+        response.EnsureSuccessStatusCode();
+        return (await response.Content.ReadFromJsonAsync<InvoiceDetailDto>(JsonOptions))!;
+    }
+
+    [Theory]
+    // Paid 40 of 100, then saved with the total unchanged, raised, and lowered to what was paid.
+    [InlineData(40, 100, 60, InvoiceStatus.PartiallyPaid)]
+    [InlineData(40, 150, 110, InvoiceStatus.PartiallyPaid)]
+    [InlineData(40, 40, 0, InvoiceStatus.Paid)]
+    // Paid in full, then raised: money is owed again.
+    [InlineData(100, 150, 50, InvoiceStatus.PartiallyPaid)]
+    public async Task Saving_an_invoice_with_payments_keeps_them_in_the_balance(
+        decimal paid, decimal newTotal, decimal expectedDue, InvoiceStatus expectedStatus)
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        using var client = await RegisteredClientAsync(factory, "pay-resave@example.com");
+        var id = await CreateInvoiceAsync(client, "INV-PAY-SAVE");
+        (await client.PostAsJsonAsync(await PaymentsEndpoint(client, id), ValidPaymentRequest(paid))).EnsureSuccessStatusCode();
+
+        var response = await SaveWithUnitPriceAsync(client, id, "INV-PAY-SAVE", newTotal);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var detail = await GetInvoiceAsync(client, id);
+        Assert.Equal(newTotal, detail.TotalAmount);
+        Assert.Equal(paid, detail.AmountPaid);
+        Assert.Equal(expectedDue, detail.AmountDue);
+        Assert.Equal(expectedStatus, detail.Status);
+    }
+
+    [Fact]
+    public async Task Rejects_saving_a_total_below_what_has_already_been_paid()
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        using var client = await RegisteredClientAsync(factory, "pay-resave-below@example.com");
+        var id = await CreateInvoiceAsync(client, "INV-PAY-BELOW");
+        (await client.PostAsJsonAsync(await PaymentsEndpoint(client, id), ValidPaymentRequest(40m))).EnsureSuccessStatusCode();
+
+        var response = await SaveWithUnitPriceAsync(client, id, "INV-PAY-BELOW", 30m);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Contains("already paid", await response.Content.ReadAsStringAsync());
+        var detail = await GetInvoiceAsync(client, id);
+        Assert.Equal(100m, detail.TotalAmount);
+        Assert.Equal(60m, detail.AmountDue);
+    }
+
+    [Fact]
+    public async Task Saving_a_cancelled_invoice_with_payments_leaves_it_cancelled()
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        using var client = await RegisteredClientAsync(factory, "pay-resave-cancelled@example.com");
+        var id = await CreateInvoiceAsync(client, "INV-PAY-CXL");
+        (await client.PostAsJsonAsync(await PaymentsEndpoint(client, id), ValidPaymentRequest(40m))).EnsureSuccessStatusCode();
+        await SetInvoiceStatusAsync(factory, id, InvoiceStatus.Cancelled);
+
+        var response = await SaveWithUnitPriceAsync(client, id, "INV-PAY-CXL", 150m);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var detail = await GetInvoiceAsync(client, id);
+        Assert.Equal(110m, detail.AmountDue);
+        Assert.Equal(InvoiceStatus.Cancelled, detail.Status);
+    }
+
     [Theory]
     [InlineData(0)]
     [InlineData(-10)]

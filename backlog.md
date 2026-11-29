@@ -8,13 +8,22 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Saving a part-paid invoice kept resetting its balance (2026-11-29, Claude)
+
+- User asked to fix the saved invoice's in-form "Amount Due" ignoring payments. Tracing it found the larger defect: `InvoiceService.SaveAsync` stored `AmountDue = Total` on every save, so editing any invoice with payments erased them from the balance (dashboard, reports, hosted page and online-payment amount all read it). No Jira issue yet; no Jira changes.
+- Fixed: a save now stores Total minus Amount Paid (FSD section 28) and moves status between PartiallyPaid and Paid; Cancelled stays Cancelled. The form figure subtracts payments too.
+- New rule, for the user to confirm: a save that takes the total below the amount paid is rejected ("Remove a payment first"), following FSD section 70's overpayment rejection.
+- Verification: 750/750 backend tests (6 new cases failed before the fix), 864/864 frontend tests, TypeScript and ESLint passed. Checked against local Postgres through a temporary API on port 5095 (since stopped). Production build not rerun.
+- **The local API on 5094 still runs the old build** (a published copy under `%TEMP%\bevorly-layouts-final-*`); restart it from the repo before saving invoices with payments.
+- **Data repair not done:** invoices saved after a payment under the old code still hold a wrong `AmountDue` until re-saved or corrected (`AmountDue = TotalAmount - AmountPaid`). Check each deployed database. The synthetic local sample INV-2002 was re-saved and is correct. Not deployed, not pushed.
+
 ## Saved invoice, estimate editors match New invoice (2026-11-29, Claude)
 
 - User feedback on the rollout below: View invoice and New estimate still did not follow the guidelines (they kept the old stacked editor). Falls under IG-329. No Jira changes.
 - New estimate, saved invoice and saved estimate now use the New invoice layout: compact editor card, live preview (Edit/Preview tabs on phones) and folded-away template settings, via new `invoice/create/components/DocumentEditorParts.tsx`. Use it for further document editors. Payments and email history sit below. Save moved from the page heading to the foot of the form.
 - Behaviour change: New estimate has the Basic/Advanced switch and starts in Basic (Expiry Date, Reference, Ship To, discounts and notes/terms are under Advanced); a failed save on a hidden field opens Advanced. Saved documents show every field.
 - Verification: TypeScript, ESLint, 863/863 frontend tests and the production build passed. 98 route captures at 1360px and 390px showed no page errors or horizontal overflow; save, validation, template and preview states checked in the browser. Not deployed, not pushed.
-- Found, not fixed (pre-existing): the saved invoice's in-form "Amount Due" ignores recorded payments (the summary tile is correct); a failed "Mark as Issued" shows no error.
+- Found, not fixed (pre-existing): a failed "Mark as Issued" shows no error. (The in-form "Amount Due" found here is fixed above.)
 
 ## Full Bevorly component rollout (2026-11-28, Sydney, Claude)
 

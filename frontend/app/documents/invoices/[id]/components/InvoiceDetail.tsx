@@ -615,7 +615,9 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
                   }
                 }}
                 onDiscountBlur={() => setInvoiceDiscountError(validateInvoiceDiscountValue(editable.invoiceDiscountType, editable.invoiceDiscountValue))}
-                totals={totals}
+                // The calculator knows nothing of payments; the server rejects a total below what
+                // has been paid, so the figure never shows as negative while that is being typed.
+                totals={{ ...totals, amountDue: Math.max(totals.totalAmount - detail.amountPaid, 0) }}
               />
             ) : null}
 

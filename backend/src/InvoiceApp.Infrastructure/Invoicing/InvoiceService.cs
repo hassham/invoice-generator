@@ -74,6 +74,14 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
             request.InvoiceDiscountValue,
             request.TaxCalculationMethod));
 
+        // FSD section 70 rejects overpayment, so an edit cannot take the total below what has
+        // already been paid either.
+        if (calculation.TotalAmount < invoice.AmountPaid)
+        {
+            throw new ValidationException(
+                $"The total cannot be less than the {invoice.AmountPaid:0.00} already paid. Remove a payment first.");
+        }
+
         invoice.InvoiceNumber = trimmedInvoiceNumber;
         invoice.IssueDate = request.IssueDate;
         invoice.DueDate = request.DueDate;
@@ -91,9 +99,15 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
         invoice.DiscountAmount = calculation.DiscountAmount;
         invoice.TaxAmount = calculation.TaxAmount;
         invoice.TotalAmount = calculation.TotalAmount;
-        // No payment recording exists yet (Epic IG-11) - AmountPaid stays 0, so AmountDue always
-        // equals TotalAmount, same reasoning InvoiceCalculator itself documents.
-        invoice.AmountDue = calculation.AmountDue;
+        // FSD section 28: Amount Due = Total - Payments Received. The calculator knows nothing of
+        // payments, so its own AmountDue must not be stored here.
+        invoice.AmountDue = calculation.TotalAmount - invoice.AmountPaid;
+        // FSD section 71, as in PaymentService: a new total can move a paid-against invoice between
+        // PartiallyPaid and Paid. Cancelled is never overwritten (section 72).
+        if (invoice.AmountPaid > 0 && invoice.Status != InvoiceStatus.Cancelled)
+        {
+            invoice.Status = invoice.AmountDue <= 0 ? InvoiceStatus.Paid : InvoiceStatus.PartiallyPaid;
+        }
         invoice.Notes = NullIfEmpty(request.Notes);
         invoice.Terms = NullIfEmpty(request.Terms);
         invoice.PaymentInstructions = FormatPaymentInstructions(request.PaymentInstructions, request.CustomInstructions);

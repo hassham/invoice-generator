@@ -149,6 +149,30 @@ describe("InvoiceDetail", () => {
     expect(screen.getByLabelText("From", { exact: false })).not.toBeDisabled();
   });
 
+  it("takes recorded payments off the form's Amount Due as the invoice is edited", async () => {
+    mockedGetInvoice.mockResolvedValue({ ...sampleDetail, status: "PartiallyPaid", amountPaid: 50, amountDue: 170 });
+    mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);
+    const user = userEvent.setup();
+
+    render(<InvoiceDetail invoiceId="invoice-1" />);
+    await screen.findByLabelText("From", { exact: false });
+    const formTotals = within(screen.getByRole("group", { name: "Totals" }));
+    const amountDue = () => formTotals.getByText("Amount Due").nextElementSibling;
+
+    expect(amountDue()).toHaveTextContent("AUD 170.00");
+
+    const quantity = screen.getByLabelText(/^Quantity/);
+    await user.clear(quantity);
+    await user.type(quantity, "3");
+
+    expect(amountDue()).toHaveTextContent("AUD 280.00");
+
+    // Below what has been paid: nothing is due, and the server rejects the save.
+    await user.clear(quantity);
+
+    expect(amountDue()).toHaveTextContent("AUD 0.00");
+  });
+
   it("saves changes and shows a Saved status", async () => {
     mockedGetInvoice.mockResolvedValue(sampleDetail);
     mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);
