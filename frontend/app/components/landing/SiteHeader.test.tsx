@@ -1,7 +1,10 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { replaceLocation } from "../../lib/navigation";
 import { SiteHeader } from "./SiteHeader";
+
+vi.mock("../../lib/navigation", () => ({ replaceLocation: vi.fn() }));
 
 function stubSession(account: { userId: string; email: string; name: string | null } | null) {
   vi.stubGlobal(
@@ -18,6 +21,7 @@ describe("SiteHeader", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
+    vi.mocked(replaceLocation).mockClear();
   });
 
   it("exposes every approved destination in the desktop navigation", async () => {
@@ -276,7 +280,7 @@ describe("SiteHeader", () => {
     expect(await screen.findByText("jane@example.com")).toBeInTheDocument();
   });
 
-  it("calls the logout endpoint and reverts to Login/Sign Up when Log out is clicked", async () => {
+  it("replaces the page with the logged-out screen once logout succeeds", async () => {
     stubSession({ userId: "u1", email: "jane@example.com", name: "Jane" });
     const user = userEvent.setup();
     render(<SiteHeader />);
@@ -285,7 +289,23 @@ describe("SiteHeader", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve(null) }));
     await user.click(screen.getByRole("button", { name: "Log out" }));
 
-    await waitFor(() => expect(screen.getByRole("link", { name: "Login" })).toBeInTheDocument());
-    expect(screen.getByRole("link", { name: "Sign Up" })).toBeInTheDocument();
+    await waitFor(() => expect(replaceLocation).toHaveBeenCalledWith("/logged-out"));
+  });
+
+  it.each([
+    ["the server refuses", () => Promise.resolve({ ok: false, status: 500 })],
+    ["the network is down", () => Promise.reject(new TypeError("Failed to fetch"))],
+  ])("stays signed in and says so when %s", async (_case, respond) => {
+    stubSession({ userId: "u1", email: "jane@example.com", name: "Jane" });
+    const user = userEvent.setup();
+    render(<SiteHeader />);
+    await screen.findByRole("button", { name: "Log out" });
+
+    vi.stubGlobal("fetch", vi.fn(respond));
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("still signed in");
+    expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
+    expect(replaceLocation).not.toHaveBeenCalled();
   });
 });

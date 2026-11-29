@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { getCurrentSession, logout, type LoggedInAccount } from "../../lib/auth";
+import { replaceLocation } from "../../lib/navigation";
 import { BusinessSwitcher } from "../business/BusinessSwitcher";
 
 // IG-327 / IG-329: Bevorly styling (docs/BRANDINGGUIDELINES.md sections 5, 10 and 11). Behaviour,
@@ -39,6 +40,7 @@ export function SiteHeader() {
   // IG-26: defaults to "logged out" and swaps in once /api/v1/auth/me resolves - there's no
   // synchronous way to know the session state before that first round trip completes.
   const [account, setAccount] = useState<LoggedInAccount | null>(null);
+  const [logoutFailed, setLogoutFailed] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,7 +72,11 @@ export function SiteHeader() {
 
   const handleLogout = () => {
     setIsMenuOpen(false);
-    logout().then(() => setAccount(null));
+    setLogoutFailed(false);
+    logout().then(
+      () => replaceLocation("/logged-out"),
+      () => setLogoutFailed(true),
+    );
   };
 
   return (
@@ -167,6 +173,12 @@ export function SiteHeader() {
           {isMenuOpen ? "Close menu" : "Open menu"}
         </button>
       </div>
+
+      {logoutFailed ? (
+        <p role="alert" className="mx-auto max-w-6xl border-t border-border px-6 py-3 text-sm font-semibold text-[#991b1b]">
+          Log out failed, so you&rsquo;re still signed in. Please try again.
+        </p>
+      ) : null}
 
       {isMenuOpen ? (
         <div id="mobile-nav" className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-paper xl:hidden">

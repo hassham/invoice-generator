@@ -8,6 +8,13 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Logged-out screen (2026-11-29, Claude)
+
+- User request: logging out left the dashboard on screen. No Jira issue and no Jira changes.
+- Logout now replaces the page with the new `/logged-out` screen (confirmation, Sign in again, Go to home page, note that the tab can be closed; noindex). No close-tab button because browsers block scripts from closing a tab the user opened.
+- A failed logout (network error or server error) now stays put and says the user is still signed in; before, the response was ignored. A 401 counts as already logged out.
+- Verification: TypeScript, ESLint, 874/874 frontend tests and the production build passed. In the running app at 1360px and 390px: failed and successful logout, session ended (401), both links, no overflow or page errors. Frontend only. Committed locally; not deployed, not pushed.
+
 ## IG-345: recurring schedules can be created from the screen (2026-11-29, Claude)
 
 - [IG-345](https://appitometechnologies.atlassian.net/browse/IG-345), Story, High, no parent, unassigned. Jira writes authorized by the user, both made 2026-11-29: created, then moved To Do → In Progress. No comment added; not moved further.

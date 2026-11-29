@@ -106,4 +106,16 @@ describe("logout", () => {
     expect(init.method).toBe("POST");
     expect(init.credentials).toBe("include");
   });
+
+  it("treats an already-ended session as logged out", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 401 }));
+
+    await expect(logout()).resolves.toBeUndefined();
+  });
+
+  it("fails when the server does not end the session", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500 }));
+
+    await expect(logout()).rejects.toThrow("Failed to log out.");
+  });
 });

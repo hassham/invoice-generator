@@ -87,7 +87,12 @@ export async function login(request: LoginRequest): Promise<LoggedInAccount> {
 }
 
 export async function logout(): Promise<void> {
-  await fetch(`${baseUrl()}/api/v1/auth/logout`, { method: "POST", credentials: "include" });
+  const response = await fetch(`${baseUrl()}/api/v1/auth/logout`, { method: "POST", credentials: "include" });
+  // 401 means the session had already ended, which is the outcome asked for. Anything else that
+  // fails leaves the user signed in, so the caller must not report success.
+  if (!response.ok && response.status !== 401) {
+    throw new Error("Failed to log out.");
+  }
   // IG-296: the stored business selection belongs to the account that just signed out; the next
   // account to sign in on this browser must not inherit it.
   clearSelectedBusinessId();
