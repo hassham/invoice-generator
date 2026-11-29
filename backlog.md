@@ -14,7 +14,9 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Fixed: a save now stores Total minus Amount Paid (FSD section 28) and moves status between PartiallyPaid and Paid; Cancelled stays Cancelled. The form figure subtracts payments too.
 - New rule, for the user to confirm: a save that takes the total below the amount paid is rejected ("Remove a payment first"), following FSD section 70's overpayment rejection.
 - Verification: 750/750 backend tests (6 new cases failed before the fix), 864/864 frontend tests, TypeScript and ESLint passed. Checked against local Postgres through a temporary API on port 5095 (since stopped). Production build not rerun.
-- **The local API on 5094 still runs the old build** (a published copy under `%TEMP%\bevorly-layouts-final-*`); restart it from the repo before saving invoices with payments.
+- The local API on 5094 was restarted on the user's request with a Release build of `85bf492`, published to the Claude session scratchpad (temporary; republish after a reboot), content root `backend/src/InvoiceApp.Api`, `ASPNETCORE_ENVIRONMENT=Development` and `Frontend__BaseUrl=http://localhost:3001`. Without that last variable, local email and payment links point to port 3000, which belongs to another project.
+- Email investigation: the earlier HTTP 500s came from a test script that omitted `cc`; the app always sends it. Invoice and estimate sends from the UI returned 204. Remaining defect, not fixed: `InvoiceEmailRequestValidator` throws on a missing `cc` (and by the same code, `to`) instead of treating it as empty or returning 400.
+- With `Email:Host` blank (as locally), `LoggingEmailSender` only logs, yet the app reports "sent". Production configuration (`IG-321`) must set it.
 - **Data repair not done:** invoices saved after a payment under the old code still hold a wrong `AmountDue` until re-saved or corrected (`AmountDue = TotalAmount - AmountPaid`). Check each deployed database. The synthetic local sample INV-2002 was re-saved and is correct. Not deployed, not pushed.
 
 ## Saved invoice, estimate editors match New invoice (2026-11-29, Claude)
@@ -33,7 +35,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Verification: TypeScript, ESLint, 861/861 frontend tests and the production build (41/41 pages) passed on Node 24.18.0 (Engineering Note 48 did not reproduce). Backend untouched and not retested. Playwright captures of 98 route views at 1360px and 390px against a synthetic local account showed no page errors or horizontal overflow; dialogs, create tabs, empty, error and loading states were captured separately.
 - Not covered: backend email bodies and PDF documents. Not deployed, not pushed.
 - Next: user review on desktop and a physical phone; then fix the Recurring create form (needs a Jira issue).
-- Found, not fixed: the Recurring create form never loads its customer or invoice options (`RecurringScheduleContent.tsx` never calls `setCustomers`/`setInvoices`), so a schedule cannot be created from the UI; schedule cards show a truncated customer id instead of a name. While seeding, the local API's invoice and estimate send-email endpoints returned HTTP 500 (cause not investigated).
+- Found, not fixed: the Recurring create form never loads its customer or invoice options (`RecurringScheduleContent.tsx` never calls `setCustomers`/`setInvoices`), so a schedule cannot be created from the UI; schedule cards show a truncated customer id instead of a name. (The send-email HTTP 500s seen while seeding are explained above.)
 
 ## Cross-screen branding pass (2026-11-28, Sydney)
 
