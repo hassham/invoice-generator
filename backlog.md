@@ -10,7 +10,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 ## IG-344: old product name replaced (2026-11-30, Claude)
 
-- [IG-344](https://appitometechnologies.atlassian.net/browse/IG-344), Subtask of IG-329. Still To Do in Jira: no Jira writes made for it; the user decides whether it moves to Done.
+- [IG-344](https://appitometechnologies.atlassian.net/browse/IG-344), Subtask of IG-329. Done in Jira on the user's approval (comment 10406). Commit `4057b35` was not pushed at that time.
 - Replaced the old name in the password reset email (subject, text, HTML), the business invitation email ("on Invoice Generator"), the default sender name, `.env.example`, README headings and `howtorun.md`. The local untracked `.env` sender-name line was changed too.
 - Kept on purpose: code and infrastructure identifiers (`InvoiceApp.*` namespaces and solution, database and container names, the npm package name, the `invoiceGenerator.*` browser-storage keys, which would lose saved drafts), the "Invoice Generator" menu link (the FSD name of the tool, not the product), and requirement documents.
 - Verification: 772/772 backend tests (3 wording checks failed first); 44 served page routes contain no old name. Deployed environments that set `Email__FromName` must change it themselves. Not deployed.
@@ -224,7 +224,7 @@ Moved to **Low** on 2026-11-22: `IG-211` (Epic), `IG-241` (Story), `IG-301` and 
 
 ## Jira Sync State
 
-Last updated 2026-11-30. Writes on 2026-11-30, on the user's request: `IG-325` In Progress to Done; `IG-345` comment 10405 added and In Progress to Done. Writes on 2026-11-29: `IG-345` created and moved to In Progress. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
+Last updated 2026-11-30. Writes on 2026-11-30, on the user's request: `IG-325` In Progress to Done; `IG-345` comment 10405 added and In Progress to Done; `IG-344` comment 10406 added and To Do to Done. Writes on 2026-11-29: `IG-345` created and moved to In Progress. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
 
 ## Handoff Rules
 
