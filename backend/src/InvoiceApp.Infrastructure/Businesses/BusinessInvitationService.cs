@@ -279,10 +279,10 @@ public sealed class BusinessInvitationService(ApplicationDbContext dbContext, IE
         var expires = expiresAt.ToString("d MMM yyyy");
         var subject = $"You've been invited to join {businessName}";
 
-        var plain = $"You have been invited to help manage {businessName} on Invoice Generator.\n\n"
+        var plain = $"You have been invited to help manage {businessName} on Bevorly.\n\n"
             + $"Accept the invitation: {link}\n\n"
             + $"Sign in or create an account with this email address to accept. The link expires on {expires}.";
-        var html = $"<p>You have been invited to help manage <strong>{WebUtility.HtmlEncode(businessName)}</strong> on Invoice Generator.</p>"
+        var html = $"<p>You have been invited to help manage <strong>{WebUtility.HtmlEncode(businessName)}</strong> on Bevorly.</p>"
             + $"<p><a href=\"{WebUtility.HtmlEncode(link)}\">Accept the invitation</a></p>"
             + $"<p>Sign in or create an account with this email address to accept. The link expires on {WebUtility.HtmlEncode(expires)}.</p>";
 

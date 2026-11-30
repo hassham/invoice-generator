@@ -72,7 +72,10 @@ public class BusinessTeamInvitationTests
         var team = await TeamAsync(owner, businessId);
         var invite = Assert.Single(team.PendingInvitations);
         Assert.Equal("invitee@example.com", invite.Email);
-        Assert.Contains("/invitations/", factory.InvoiceEmailSender.SentMessages.Last().HtmlBody);
+        var sent = factory.InvoiceEmailSender.SentMessages.Last();
+        Assert.Contains("/invitations/", sent.HtmlBody);
+        Assert.Contains(" on Bevorly.", sent.PlainTextBody);
+        Assert.Contains(" on Bevorly.", sent.HtmlBody);
         Assert.DoesNotContain("token", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
     }
 

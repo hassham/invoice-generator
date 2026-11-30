@@ -1,4 +1,4 @@
-# Invoice App
+# Bevorly
 
 [![CI](https://github.com/hassham/invoice-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/hassham/invoice-generator/actions/workflows/ci.yml)
 

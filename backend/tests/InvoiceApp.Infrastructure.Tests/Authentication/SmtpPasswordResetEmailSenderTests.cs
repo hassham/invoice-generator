@@ -43,6 +43,23 @@ public class SmtpPasswordResetEmailSenderTests
     }
 
     [Fact]
+    public void Message_names_the_product_as_Bevorly()
+    {
+        var content = SmtpPasswordResetEmailSender.BuildMessageContent(
+            "user@example.com", "abc123", "http://localhost:3000");
+
+        Assert.Equal("Reset your Bevorly password", content.Subject);
+        Assert.Contains("reset your Bevorly password", content.PlainTextBody, StringComparison.Ordinal);
+        Assert.Contains("reset your Bevorly password", content.HtmlBody, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Email_is_sent_from_Bevorly_unless_configured_otherwise()
+    {
+        Assert.Equal("Bevorly", new InvoiceApp.Infrastructure.Configuration.SmtpOptions().FromName);
+    }
+
+    [Fact]
     public void Subject_does_not_leak_the_token()
     {
         var content = SmtpPasswordResetEmailSender.BuildMessageContent(

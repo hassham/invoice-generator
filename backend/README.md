@@ -60,7 +60,7 @@ Password-reset email delivery (`SmtpPasswordResetEmailSender`) reads its SMTP cr
 `.env` file in `backend/src/InvoiceApp.Api` instead of user-secrets - copy `.env.example` to `.env`
 in that folder and fill in real values (`Email__Host`, `Email__Port` default `587`,
 `Email__Username`, `Email__Password`, `Email__FromAddress`, `Email__FromName` default
-`"Invoice App"`, `Email__UseStartTls` default `true`; set `false` only for implicit-TLS providers on
+`"Bevorly"`, `Email__UseStartTls` default `true`; set `false` only for implicit-TLS providers on
 port 465 - `__` is ASP.NET Core's standard nesting separator, so `Email__Host` binds to the same
 `Email:Host` configuration key). `.env` is gitignored, never committed, and loaded automatically at
 startup (`Program.cs`, via the `DotNetEnv` package) only when present - leaving it absent, or

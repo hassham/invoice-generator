@@ -29,7 +29,7 @@ public const string SectionName = "Email";
 
     public string FromAddress { get; init; } = string.Empty;
 
-    public string FromName { get; init; } = "Invoice App";
+    public string FromName { get; init; } = "Bevorly";
 
     // STARTTLS on 587 is the near-universal default across providers; only Port 465 (implicit
     // TLS) needs this false - see SmtpPasswordResetEmailSender's own comment on how this maps to

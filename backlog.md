@@ -8,6 +8,14 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## IG-344: old product name replaced (2026-11-30, Claude)
+
+- [IG-344](https://appitometechnologies.atlassian.net/browse/IG-344), Subtask of IG-329. Still To Do in Jira: no Jira writes made for it; the user decides whether it moves to Done.
+- Replaced the old name in the password reset email (subject, text, HTML), the business invitation email ("on Invoice Generator"), the default sender name, `.env.example`, README headings and `howtorun.md`. The local untracked `.env` sender-name line was changed too.
+- Kept on purpose: code and infrastructure identifiers (`InvoiceApp.*` namespaces and solution, database and container names, the npm package name, the `invoiceGenerator.*` browser-storage keys, which would lose saved drafts), the "Invoice Generator" menu link (the FSD name of the tool, not the product), and requirement documents.
+- Verification: 772/772 backend tests (3 wording checks failed first); 44 served page routes contain no old name. Deployed environments that set `Email__FromName` must change it themselves. Not deployed.
+- Seen, not changed: `.claude/agents/qa-engineer.md` still calls the app Ledgerly.
+
 ## Saving a document could move it to another customer (2026-11-30, Claude)
 
 - User asked to reproduce and fix this. No Jira issue yet; no Jira changes.
@@ -22,7 +30,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - User request: logging out left the dashboard on screen. No Jira issue and no Jira changes.
 - Logout now replaces the page with the new `/logged-out` screen (confirmation, Sign in again, Go to home page, note that the tab can be closed; noindex). No close-tab button because browsers block scripts from closing a tab the user opened.
 - A failed logout (network error or server error) now stays put and says the user is still signed in; before, the response was ignored. A 401 counts as already logged out.
-- Verification: TypeScript, ESLint, 874/874 frontend tests and the production build passed. In the running app at 1360px and 390px: failed and successful logout, session ended (401), both links, no overflow or page errors. Frontend only. Committed locally; not deployed, not pushed.
+- Verification: TypeScript, ESLint, 874/874 frontend tests and the production build passed. In the running app at 1360px and 390px: failed and successful logout, session ended (401), both links, no overflow or page errors. Frontend only. Pushed 2026-11-30 on the user's request (`68feb5b`, CI passed); not deployed.
 
 ## IG-345: recurring schedules can be created from the screen (2026-11-29, Claude)
 
@@ -31,7 +39,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Why filtered by customer: a generated invoice takes `CustomerId` from the schedule but copies the source invoice's `CustomerSnapshot`. On the user's approval, `RecurringScheduleService.CreateAsync` now also rejects a mismatched pair (HTTP 400). Backend 751/751 passed (the new case failed first). Local API on 5094 restarted with this build (scratchpad `api-runtime-ig345`, same environment as below); a mismatched create returned 400 and a matching one 201, then cancelled.
 - On the user's approval, `RecurringInvoiceGenerationService` repeats the check on every run, covering older schedules and a source invoice that later moves to another customer: no invoice or email, a `RecurringGenerationFailure` is recorded, `NextRunDate` stays and retries stop at the existing limit. Backend 752/752 passed (the new case failed first). Local API restarted with it (scratchpad `api-runtime-ig345b`). The synthetic account's seed-made mismatched schedule should record that failure on its 2026-12-03 run.
 - Not built: no screen shows generation failures (API only: `RecurringGenerationFailureEndpoints`), so the user of the app is not told a schedule was blocked.
-- Next: the user decides whether IG-345 moves to Done.
+- Moved to Done on 2026-11-30 with a summary comment, on the user's request.
 - Related customer reassignment on save: reproduced and fixed on 2026-11-30 (above).
 - Verification: TypeScript, ESLint, 869/869 frontend tests (5 new, failed before the fix) and the production build passed. Created and cancelled a far-future schedule in the running app at 1360px and 390px with no errors or overflow. Committed locally; not deployed, not pushed.
 - Found, not fixed (pre-existing): a failed schedule-list load shows "No recurring schedules yet."
@@ -134,7 +142,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 Jira was read on 2026-11-22. Writes made that day: 21 go-live Stories created (`IG-316` to `IG-336`) and 4 priority changes to Low.
 
-- Jira project `IG` has **19 non-Done issues** (as of 2026-11-25): the 4 pre-existing items (`IG-211` Epic, `IG-241` Story, `IG-301` and `IG-302` Subtasks, all Low priority and `on-hold`) plus 15 go-live Stories (`IG-320` to `IG-336`, except `IG-324` and `IG-331`). `IG-316`, `IG-317`, `IG-318`, `IG-319`, `IG-324` and `IG-331` are Done. `IG-325` is still In Progress in Jira, with its code change committed locally. Everything else is Done in Jira.
+- Jira project `IG` has **19 non-Done issues** (as of 2026-11-25): the 4 pre-existing items (`IG-211` Epic, `IG-241` Story, `IG-301` and `IG-302` Subtasks, all Low priority and `on-hold`) plus 15 go-live Stories (`IG-320` to `IG-336`, except `IG-324` and `IG-331`). `IG-316`, `IG-317`, `IG-318`, `IG-319`, `IG-324` and `IG-331` are Done. `IG-325` and `IG-345` were moved to Done on 2026-11-30. Everything else is Done in Jira.
 - All Done work is committed and pushed. `origin/main` matches local `main` after the 2026-11-22 push. Recent commits this session: Jira keys for the go-live plan, the closure checklist update, the IG-319 regression test, and this handoff update. Earlier Done commits, including `d185391` (IG-246 handoff) and `f5c19e3` (IG-315), are in `main`.
 - Verification run 2026-10-14 (this file's author, on the current tree):
   - Frontend: `tsc --noEmit` clean; `vitest run` 820/820 across 106 files.
@@ -216,7 +224,7 @@ Moved to **Low** on 2026-11-22: `IG-211` (Epic), `IG-241` (Story), `IG-301` and 
 
 ## Jira Sync State
 
-Last updated 2026-11-29. Writes on 2026-11-29: `IG-345` created and moved to In Progress. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
+Last updated 2026-11-30. Writes on 2026-11-30, on the user's request: `IG-325` In Progress to Done; `IG-345` comment 10405 added and In Progress to Done. Writes on 2026-11-29: `IG-345` created and moved to In Progress. Writes on 2026-11-22: 21 Stories created (`IG-316` to `IG-336`), 4 priority changes to Low (`IG-211`, `IG-241`, `IG-301`, `IG-302`), and `IG-319` closed as Done (cannot reproduce). Writes on 2026-11-24: `IG-316`, `IG-317` and `IG-318` closed as Done (already implemented, checked in the code and, for IG-316 and IG-317, in the browser). `IG-325` moved to In Progress with a correction comment; the move to Done was denied. `IG-331` (404 page, favicon, social-share image) closed as Done after a retry, with commit `78d1e9e` pushed. Re-read Jira before claiming any issue.
 
 ## Handoff Rules
 
@@ -278,7 +286,7 @@ Standing lessons and conventions, most still directly actionable, none requiring
 31. **JS floating-point arithmetic silently breaks naive 2-decimal currency rounding** — `10.555 * 100` in a JS `number` is `1055.4999999999998`, not `1055.5`. A backend `decimal` calculation ported faithfully to TypeScript will look correct in review and be wrong at runtime. Fix: a small documented epsilon before rounding — see `frontend/app/invoice/create/lib/invoiceTotals.ts`'s `round()`.
 32. **`vitest.config.ts`'s `testTimeout` is 10000ms**, empirically re-measured (not a guess) — Vitest's 5s default is unreliable once many test files run in parallel under CPU contention on this machine. If a test seems to hang or produce garbled/interleaved text rather than failing cleanly, suspect a leaked fake-timer or the timeout before assuming a logic bug; prefer `user.paste()` over `user.type()` when only the final value matters.
 33. **RTL's automatic `afterEach(cleanup)` never self-registers** since `vitest.config.ts` doesn't set `test.globals: true` — `vitest.setup.ts` calls `cleanup()` explicitly; preserve this in any future config change or multi-`it()` files will leak DOM state between tests.
-34. **Next.js 16.1.6's root-layout title template doesn't apply to a page's own `title` string** — confirmed genuine framework behavior, not a stale-cache artifact. Set the full title explicitly (e.g. `` `${pageTitle} | Invoice App` ``) rather than relying on the layout's `template`.
+34. **Next.js 16.1.6's root-layout title template doesn't apply to a page's own `title` string** — confirmed genuine framework behavior, not a stale-cache artifact. Set the full title explicitly (e.g. `` `${pageTitle} | BEVORLY` ``) rather than relying on the layout's `template`.
 35. **`IG-21` (acquisition analytics) is not truly end-to-end complete** — events (`landing_page_view`, `invoice_editor_start`) are emitted correctly to `ConsoleAnalyticsSink` but nothing durably captures them yet. `setAnalyticsSink()` (`frontend/lib/analytics/track.ts`) is the swap point once a real provider is chosen — raise this if analytics work comes up.
 
 **Local environment**

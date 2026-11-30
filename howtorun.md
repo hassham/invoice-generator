@@ -1,6 +1,6 @@
 # How to Run
 
-Instructions for running the Invoice App locally for manual smoke testing — backend API and
+Instructions for running Bevorly locally for manual smoke testing — backend API and
 frontend, separately (they aren't wired together yet; see "Current limitations" below).
 
 ## Prerequisites

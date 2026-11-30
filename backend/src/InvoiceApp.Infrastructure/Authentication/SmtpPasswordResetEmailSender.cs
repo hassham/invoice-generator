@@ -62,16 +62,16 @@ public sealed class SmtpPasswordResetEmailSender(
     public static MessageContent BuildMessageContent(string email, string token, string frontendBaseUrl)
     {
         var resetLink = $"{frontendBaseUrl}/reset-password?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
-        const string subject = "Reset your Invoice App password";
+        const string subject = "Reset your Bevorly password";
         var plainTextBody = $"""
-            We received a request to reset your Invoice App password.
+            We received a request to reset your Bevorly password.
 
             Reset your password: {resetLink}
 
             If you didn't request this, you can safely ignore this email - your password won't be changed.
             """;
         var htmlBody = $"""
-            <p>We received a request to reset your Invoice App password.</p>
+            <p>We received a request to reset your Bevorly password.</p>
             <p><a href="{WebUtility.HtmlEncode(resetLink)}">Reset your password</a></p>
             <p>If you didn't request this, you can safely ignore this email - your password won't be changed.</p>
             """;
