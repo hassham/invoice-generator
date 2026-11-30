@@ -164,4 +164,13 @@ describe("HostedInvoiceView", () => {
     expect(mockedConfirmCheckoutSession).not.toHaveBeenCalled();
     expect(screen.getByRole("button", { name: "Pay Now" })).toBeInTheDocument();
   });
+
+  it("keeps a page heading while loading and when the invoice cannot be shown", async () => {
+    mockedGetHostedInvoice.mockRejectedValue(new Error("This invoice could not be found."));
+    render(<HostedInvoiceView token="missing" />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Invoice" })).toBeInTheDocument();
+    await screen.findByRole("alert");
+    expect(screen.getByRole("heading", { level: 1, name: "Invoice" })).toBeInTheDocument();
+  });
 });

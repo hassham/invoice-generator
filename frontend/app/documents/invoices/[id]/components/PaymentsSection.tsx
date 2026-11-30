@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import {
   PAYMENT_METHODS,
   listPayments,
+  paymentMethodLabel,
   recordPayment,
   removePayment,
   type InvoicePaymentSummary,
@@ -123,7 +124,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
       ) : null}
 
       {payments.length > 0 ? (
-        <div className="mt-4 workspace-table-scroll">
+        <div className="mt-4 workspace-table-scroll" role="region" aria-label="Payment history" tabIndex={0}>
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">
@@ -139,7 +140,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
                 <tr key={payment.id} className="border-b border-border">
                   <td className="py-2 pr-4 text-ink">{payment.paymentDate}</td>
                   <td className="py-2 pr-4 text-ink">{formatCurrency(payment.amount, currency)}</td>
-                  <td className="py-2 pr-4 text-ink">{payment.paymentMethod}</td>
+                  <td className="py-2 pr-4 text-ink">{paymentMethodLabel(payment.paymentMethod)}</td>
                   <td className="py-2 pr-4 text-ink">{payment.reference ?? "—"}</td>
                   <td className="py-2 pr-4">
                     <button
@@ -206,7 +207,7 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
             >
               {PAYMENT_METHODS.map((method) => (
                 <option key={method} value={method}>
-                  {method}
+                  {paymentMethodLabel(method)}
                 </option>
               ))}
             </select>

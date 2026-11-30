@@ -63,6 +63,7 @@ export function CreditNoteList({
     <>
       {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
+      <h2 className="sr-only">Saved credit notes</h2>
       <div className="record-list">
         {creditNotes.map((note) => (
           <article key={note.id} className="record-card" data-tone="pink">

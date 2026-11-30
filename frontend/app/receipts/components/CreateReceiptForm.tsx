@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createReceipt } from "../../lib/receipts";
-import { listPayments, Payment } from "../../lib/payments";
+import { listPayments, paymentMethodLabel, Payment } from "../../lib/payments";
 import { InvoiceListItem } from "../../lib/invoiceList";
 import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 
@@ -135,7 +135,7 @@ export function CreateReceiptForm({ businessId, invoices, onSuccess }: CreateRec
                 </option>
                 {payments.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.paymentDate} - {p.amount.toFixed(2)} {selectedInvoice?.currency} ({p.paymentMethod})
+                    {p.paymentDate} - {p.amount.toFixed(2)} {selectedInvoice?.currency} ({paymentMethodLabel(p.paymentMethod)})
                   </option>
                 ))}
               </select>

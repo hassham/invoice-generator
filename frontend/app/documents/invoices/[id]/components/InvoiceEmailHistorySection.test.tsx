@@ -85,4 +85,13 @@ describe("InvoiceEmailHistorySection", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Failed to load the email history for this invoice.");
     expect(screen.queryByText("This invoice hasn't been emailed yet.")).not.toBeInTheDocument();
   });
+
+  it("lets keyboard users reach the scrolling table", async () => {
+    mockedGetInvoiceEmailHistory.mockResolvedValue([
+      { id: "1", sentAt: "2026-09-01T10:00:00Z", to: ["a@example.com"], cc: [], subject: "Invoice A", status: "Sent" },
+    ]);
+    render(<InvoiceEmailHistorySection invoiceId="invoice-1" />);
+
+    expect(await screen.findByRole("region", { name: "Sent email history" })).toHaveAttribute("tabindex", "0");
+  });
 });

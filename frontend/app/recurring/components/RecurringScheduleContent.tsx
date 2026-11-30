@@ -22,6 +22,8 @@ export function RecurringScheduleContent() {
   const [schedules, setSchedules] = useState<RecurringSchedule[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"list" | "create">("list");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [scheduleAttempt, setScheduleAttempt] = useState(0);
 
   useEffect(() => {
     if (!businessId) return;
@@ -29,17 +31,19 @@ export function RecurringScheduleContent() {
     const loadSchedules = async () => {
       try {
         setLoading(true);
+        setLoadError(null);
         const data = await listRecurringSchedules(businessId);
         setSchedules(data);
       } catch (error) {
         console.error("Failed to load schedules:", error);
+        setLoadError(error instanceof Error ? error.message : "Failed to load recurring schedules.");
       } finally {
         setLoading(false);
       }
     };
 
     loadSchedules();
-  }, [businessId]);
+  }, [businessId, scheduleAttempt]);
 
   // Archived customers are included so older schedules can still be named.
   useEffect(() => {
@@ -89,7 +93,7 @@ export function RecurringScheduleContent() {
 
       <div className="section-tabs">
         <button type="button" aria-pressed={activeTab === "list"} onClick={() => setActiveTab("list")}>
-          Schedules ({schedules.length})
+          Schedules{loading || loadError ? "" : ` (${schedules.length})`}
         </button>
         <button type="button" aria-pressed={activeTab === "create"} onClick={() => setActiveTab("create")}>
           Create New
@@ -99,6 +103,11 @@ export function RecurringScheduleContent() {
       {activeTab === "list" &&
         (loading ? (
           <WorkspaceState area="recurring" kind="loading">Loading schedules...</WorkspaceState>
+        ) : loadError ? (
+          <WorkspaceState area="recurring" kind="error"
+            action={<button type="button" onClick={() => setScheduleAttempt((attempt) => attempt + 1)} className="workspace-button-secondary">Try again</button>}>
+            {loadError}
+          </WorkspaceState>
         ) : schedules.length === 0 ? (
           <WorkspaceState area="recurring" kind="empty">No recurring schedules yet.</WorkspaceState>
         ) : (

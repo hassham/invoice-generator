@@ -4,6 +4,11 @@ export type PaymentMethod = "Cash" | "BankTransfer" | "Card" | "PayPal" | "Chequ
 
 export const PAYMENT_METHODS: PaymentMethod[] = ["Cash", "BankTransfer", "Card", "PayPal", "Cheque", "Other"];
 
+/** The stored value for a bank transfer is one word; the other methods already read as words. */
+export function paymentMethodLabel(method: string): string {
+  return method === "BankTransfer" ? "Bank transfer" : method;
+}
+
 export interface Payment {
   id: string;
   invoiceId: string;

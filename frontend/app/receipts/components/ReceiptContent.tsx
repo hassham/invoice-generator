@@ -18,6 +18,8 @@ export function ReceiptContent() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"list" | "create">("list");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   // IG-308: same fix as CreditNoteContent - this page was unreachable without ?businessId= in the
   // URL, including from the unified document list's receipt rows (IG-237). An explicit parameter
@@ -51,6 +53,7 @@ export function ReceiptContent() {
     const load = async () => {
       try {
         setLoading(true);
+        setLoadError(null);
         const [receiptData, invoiceData] = await Promise.all([
           listByBusiness(businessId),
           listInvoices({ page: 1, pageSize: 100 }),
@@ -59,13 +62,14 @@ export function ReceiptContent() {
         setInvoices(invoiceData.items);
       } catch (error) {
         console.error("Failed to load receipts:", error);
+        setLoadError(error instanceof Error ? error.message : "Failed to load receipts.");
       } finally {
         setLoading(false);
       }
     };
 
     load();
-  }, [businessId]);
+  }, [businessId, attempt]);
 
   const handleSuccess = () => {
     setActiveTab("list");
@@ -91,14 +95,21 @@ export function ReceiptContent() {
 
       <div className="section-tabs">
         <button type="button" aria-pressed={activeTab === "list"} onClick={() => setActiveTab("list")}>
-          Receipts ({receipts.length})
+          Receipts{loading || loadError ? "" : ` (${receipts.length})`}
         </button>
         <button type="button" aria-pressed={activeTab === "create"} onClick={() => setActiveTab("create")}>
           Create New
         </button>
       </div>
 
-      {activeTab === "list" &&
+      {loadError && !loading ? (
+        <WorkspaceState area="receipt" kind="error"
+          action={<button type="button" onClick={() => setAttempt((current) => current + 1)} className="workspace-button-secondary">Try again</button>}>
+          {loadError}
+        </WorkspaceState>
+      ) : null}
+
+      {!loadError && activeTab === "list" &&
         (loading ? (
           <WorkspaceState area="receipt" kind="loading">Loading receipts...</WorkspaceState>
         ) : receipts.length === 0 ? (
@@ -111,7 +122,7 @@ export function ReceiptContent() {
           />
         ))}
 
-      {activeTab === "create" && (
+      {!loadError && activeTab === "create" && (
         <CreateReceiptForm businessId={businessId} invoices={invoices} onSuccess={handleSuccess} />
       )}
     </div>

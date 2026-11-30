@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Receipt, deleteReceipt, downloadReceiptPdf } from "../../lib/receipts";
+import { paymentMethodLabel } from "../../lib/payments";
 
 interface ReceiptListProps {
   businessId: string;
@@ -45,6 +46,7 @@ export function ReceiptList({ businessId, receipts, onReceiptDeleted }: ReceiptL
     <>
       {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
+      <h2 className="sr-only">Saved receipts</h2>
       <div className="record-list">
         {receipts.map((receipt) => (
           <article key={receipt.id} className="record-card" data-tone="mint">
@@ -57,7 +59,7 @@ export function ReceiptList({ businessId, receipts, onReceiptDeleted }: ReceiptL
                 <p>
                   {receipt.amount.toFixed(2)} {receipt.currency}
                 </p>
-                <p>{receipt.paymentMethod}</p>
+                <p>{paymentMethodLabel(receipt.paymentMethod)}</p>
               </div>
             </div>
 

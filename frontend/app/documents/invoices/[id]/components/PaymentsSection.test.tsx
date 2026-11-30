@@ -146,4 +146,14 @@ describe("PaymentsSection", () => {
     await screen.findByText("This invoice is fully paid.");
     expect(screen.queryByRole("button", { name: "Record Payment" })).not.toBeInTheDocument();
   });
+
+  it("lets keyboard users reach the scrolling payment table and names methods in words", async () => {
+    mockedListPayments.mockResolvedValue([{ ...SAMPLE_PAYMENT, paymentMethod: "BankTransfer" }]);
+
+    render(<PaymentsSection invoiceId="invoice-1" currency="AUD" status="Draft" amountDue={100} onInvoiceUpdated={onInvoiceUpdated} />);
+
+    expect(await screen.findByRole("cell", { name: "Bank transfer" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Payment history" })).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("option", { name: "Bank transfer" })).toHaveValue("BankTransfer");
+  });
 });

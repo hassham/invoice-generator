@@ -54,6 +54,7 @@ export function HostedEstimateView({ token }: HostedEstimateViewProps) {
   if (loading) {
     return (
       <div className={styles.state}>
+        <h1 className="sr-only">Estimate</h1>
         <Doodle name="invoice" className={styles.doodle} />
         <p role="status">Loading estimate…</p>
       </div>
@@ -63,6 +64,7 @@ export function HostedEstimateView({ token }: HostedEstimateViewProps) {
   if (error || !estimate) {
     return (
       <div className={styles.state} data-tone="error">
+        <h1 className="sr-only">Estimate</h1>
         <Doodle name="lost" className={styles.doodle} />
         <p role="alert" className={styles.stateMessage}>
           {error ?? "This estimate could not be found."}

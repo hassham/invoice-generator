@@ -118,6 +118,7 @@ export function HostedInvoiceView({ token }: HostedInvoiceViewProps) {
   if (loading) {
     return (
       <div className={styles.state}>
+        <h1 className="sr-only">Invoice</h1>
         <Doodle name="invoice" className={styles.doodle} />
         <p role="status">Loading invoice…</p>
       </div>
@@ -127,6 +128,7 @@ export function HostedInvoiceView({ token }: HostedInvoiceViewProps) {
   if (error || !invoice) {
     return (
       <div className={styles.state} data-tone="error">
+        <h1 className="sr-only">Invoice</h1>
         <Doodle name="lost" className={styles.doodle} />
         <p role="alert" className={styles.stateMessage}>
           {error ?? "This invoice could not be found."}

@@ -125,4 +125,22 @@ describe("RecurringScheduleContent", () => {
 
     expect(await screen.findByText(/Customer: Retired Bakery/)).toBeInTheDocument();
   });
+
+  it("reports a failed schedule load instead of saying there are none, and can try again", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(listRecurringSchedules)
+      .mockRejectedValueOnce(new Error("Failed to load recurring schedules."))
+      .mockResolvedValue([schedule]);
+    const user = userEvent.setup();
+    render(<RecurringScheduleContent />);
+
+    expect(await screen.findByText("Failed to load recurring schedules.")).toBeInTheDocument();
+    expect(screen.queryByText("No recurring schedules yet.")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Schedules" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(await screen.findByRole("button", { name: "Schedules (1)" })).toBeInTheDocument();
+    expect(screen.queryByText("Failed to load recurring schedules.")).not.toBeInTheDocument();
+  });
 });

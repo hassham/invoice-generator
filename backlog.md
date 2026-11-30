@@ -8,6 +8,17 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## IG-339 to IG-343: acceptance check and gap fixes (2026-11-30, Claude)
+
+- User request: check these five Subtasks of IG-329 against their criteria (brand restyle, 390px; IG-343 also contrast and accessibility), fix gaps and say which can close. Jira read only; no writes.
+- Checked 160 captures at 390px and 1360px with a new synthetic account (every document status, long names, large amounts): no page errors, no horizontal page scroll, no axe colour-contrast failures.
+- Fixed: receipts, credit notes and recurring lists showed "nothing yet" when loading failed (now an error with Try again); payment and email history tables could not be scrolled by keyboard; phone field labels were 10 to 11px (now 12px, dashboard included); "BankTransfer" shown as "Bank transfer"; missing headings on record lists and on hosted loading and error states.
+- Verification: TypeScript, ESLint on changed files, 883/883 frontend tests (9 new, failed first) and the production build passed. Fixed screens checked in screenshots. **The automated audit re-run on the fixes did not finish** (stopped for low system memory). Frontend only; not deployed.
+- Ready to close as restyles: IG-339 to IG-343. Receipts and credit notes have no detail pages, although IG-339 mentions them. No real-device check (IG-332).
+- **Found, not fixed:** "Initialize Default Rules" on Reminders always returns 401 (`ReminderRuleEndpoints.InitializeDefaultsAsync` looks up a random rule id to check ownership, and "not found" maps to Unauthorized), so reminder rules cannot be created from the app.
+- Needs a product decision: an issued or emailed unpaid invoice shows "Draft", also to the customer on `/i/` (no Sent status; FSD marks it future); a cancelled hosted invoice still shows "Amount due"; money and date formats differ between screens; some input borders are below 3:1 contrast.
+- Also seen: receipts and credit note create forms list invoices of the selected business even with `?businessId=`; report loading and error states drop the page heading.
+
 ## IG-344: old product name replaced (2026-11-30, Claude)
 
 - [IG-344](https://appitometechnologies.atlassian.net/browse/IG-344), Subtask of IG-329. Done in Jira on the user's approval (comment 10406). Commit `4057b35` was not pushed at that time.

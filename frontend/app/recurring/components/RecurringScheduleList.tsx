@@ -81,6 +81,7 @@ export function RecurringScheduleList({
     <>
       {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
+      <h2 className="sr-only">Saved schedules</h2>
       <div className="record-list">
         {schedules.map((schedule) => (
           <article key={schedule.id} className="record-card" data-tone="mint">

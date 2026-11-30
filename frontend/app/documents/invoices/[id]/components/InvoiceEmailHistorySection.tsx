@@ -49,7 +49,7 @@ export function InvoiceEmailHistorySection({ invoiceId }: InvoiceEmailHistorySec
       ) : null}
 
       {history.length > 0 ? (
-        <div className="mt-4 workspace-table-scroll">
+        <div className="mt-4 workspace-table-scroll" role="region" aria-label="Sent email history" tabIndex={0}>
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-border text-muted">

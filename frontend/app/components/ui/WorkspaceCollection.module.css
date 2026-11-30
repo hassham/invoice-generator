@@ -65,7 +65,7 @@
   .table tbody :is(td,td:first-child,td:last-child) { min-width:0; padding:0; border:0; }
   .table td[data-align="end"] { text-align:start; }
   .table td[data-wide="true"] { grid-column:1/-1; }
-  .mobileLabel { display:block; color:var(--color-muted); margin-bottom:.2rem; font-size:.625rem; }
+  .mobileLabel { display:block; color:var(--color-muted); margin-bottom:.2rem; font-size:.75rem; }
 }
 @media(max-width:38rem) {
   .hero { padding-bottom:1rem; }

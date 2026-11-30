@@ -130,4 +130,13 @@ describe("HostedEstimateView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("This estimate has already been declined and can no longer be accepted.");
     expect(screen.getByRole("button", { name: "Accept" })).not.toBeDisabled();
   });
+
+  it("keeps a page heading while loading and when the estimate cannot be shown", async () => {
+    mockedGetHostedEstimate.mockRejectedValue(new Error("This estimate could not be found."));
+    render(<HostedEstimateView token="missing" />);
+
+    expect(screen.getByRole("heading", { level: 1, name: "Estimate" })).toBeInTheDocument();
+    await screen.findByRole("alert");
+    expect(screen.getByRole("heading", { level: 1, name: "Estimate" })).toBeInTheDocument();
+  });
 });

@@ -61,6 +61,7 @@ export function ReminderRuleList({
     <>
       {error && <p role="alert" className="workspace-notice" data-kind="error">{error}</p>}
 
+      <h2 className="sr-only">Saved reminder rules</h2>
       <div className="record-list">
         {rules.map((rule) => (
           <article key={rule.id} className="record-card" data-tone="peach">
