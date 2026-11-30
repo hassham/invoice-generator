@@ -5,11 +5,11 @@ using InvoiceApp.Application.Estimates;
 using InvoiceApp.Application.Exceptions;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Businesses;
-using InvoiceApp.Domain.Customers;
 using InvoiceApp.Domain.Estimates;
 using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Infrastructure.Invoicing;
 using InvoiceApp.Infrastructure.Businesses;
+using InvoiceApp.Infrastructure.Customers;
 using InvoiceApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -60,7 +60,17 @@ public sealed class EstimateService(ApplicationDbContext dbContext, IAuditLogSer
 
         estimate.CustomerId = request.CustomerId is { } selectedCustomerId
             ? await ResolveSelectedCustomerAsync(businessId, selectedCustomerId, cancellationToken)
-            : await ResolveOrCreateCustomerAsync(businessId, request.Customer, cancellationToken);
+            : await BillToCustomerResolver.ResolveAsync(
+                dbContext,
+                businessId,
+                request.Customer,
+                // Read before the snapshot is replaced below.
+                estimateId is null
+                    ? null
+                    : new CurrentBilling(
+                        estimate.CustomerId,
+                        JsonSerializer.Deserialize<CustomerSnapshotPayload>(estimate.CustomerSnapshot)?.Text),
+                cancellationToken);
 
         var calculation = InvoiceCalculator.Calculate(new InvoiceCalculationRequest(
             request.Items.Select(item => new InvoiceLineItemCalculationInput(item.Quantity, item.UnitPrice, item.TaxRate, item.Discount)).ToList(),
@@ -424,51 +434,6 @@ public sealed class EstimateService(ApplicationDbContext dbContext, IAuditLogSer
         }
 
         return createdInvoice.Id;
-    }
-
-    /// <summary>Same narrow mapping as InvoiceService.ResolveOrCreateCustomerAsync - duplicated
-    /// rather than shared, matching this codebase's existing precedent of small cross-service
-    /// duplication over a forced abstraction (PaymentService/InvoiceService already duplicate their
-    /// own ToInvoiceDto-style mappings the same way).</summary>
-    private async Task<Guid> ResolveOrCreateCustomerAsync(Guid businessId, string customerText, CancellationToken cancellationToken)
-    {
-        var (name, notes) = SplitCustomerText(customerText);
-        var lowerName = name.ToLowerInvariant();
-
-        var existing = await dbContext.Customers
-            .FirstOrDefaultAsync(
-                customer => customer.BusinessId == businessId && customer.BusinessName != null && customer.BusinessName.ToLower() == lowerName,
-                cancellationToken);
-        if (existing is not null)
-        {
-            return existing.Id;
-        }
-
-        var now = DateTimeOffset.UtcNow;
-        var customer = new Customer
-        {
-            Id = Guid.NewGuid(),
-            BusinessId = businessId,
-            BusinessName = name,
-            Notes = notes,
-            IsArchived = false,
-            CreatedAt = now,
-            UpdatedAt = now,
-        };
-        dbContext.Customers.Add(customer);
-        return customer.Id;
-    }
-
-    private static (string Name, string? Notes) SplitCustomerText(string customerText)
-    {
-        var lines = customerText.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var name = lines.Length > 0 ? lines[0] : customerText.Trim();
-        if (name.Length > 200)
-        {
-            name = name[..200];
-        }
-        var notes = lines.Length > 1 ? string.Join("\n", lines.Skip(1)) : null;
-        return (name, notes);
     }
 
     private async Task<Guid> ResolveSelectedCustomerAsync(Guid businessId, Guid customerId, CancellationToken cancellationToken)

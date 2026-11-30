@@ -8,6 +8,15 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Saving a document could move it to another customer (2026-11-30, Claude)
+
+- User asked to reproduce and fix this. No Jira issue yet; no Jira changes.
+- Reproduced through the Save button in the running app: saved invoices and estimates send no customer id, and the server re-matched the first line of Bill To against `BusinessName`. Saving unchanged moved a contact-only customer's document to a new duplicate; renaming the customer, or typing a line above the name, did the same.
+- Fixed in the new `Infrastructure/Customers/BillToCustomerResolver.cs`, now shared by invoices and estimates. A saved document keeps its customer while the first line is unchanged, or while the saved name is still in Bill To and the new first line names nobody saved. A typed name also matches the contact name of a customer with no business name.
+- Unchanged on purpose, for the user to confirm: replacing the name with an unknown one (including correcting a typo in it) creates a new customer, as creating a document does.
+- Verification: 18 new API cases (8 failed first), 770/770 backend tests, and all 8 browser scenarios keep their customer. Local API on 5094 restarted with this build (scratchpad `api-runtime-custfix`).
+- **Data repair not done:** documents already moved and duplicate customers created by the old behaviour remain in any database that saw them, and a leftover duplicate can capture a document if its name is typed first. The synthetic local account holds such records from the reproduction.
+
 ## Logged-out screen (2026-11-29, Claude)
 
 - User request: logging out left the dashboard on screen. No Jira issue and no Jira changes.
@@ -23,7 +32,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - On the user's approval, `RecurringInvoiceGenerationService` repeats the check on every run, covering older schedules and a source invoice that later moves to another customer: no invoice or email, a `RecurringGenerationFailure` is recorded, `NextRunDate` stays and retries stop at the existing limit. Backend 752/752 passed (the new case failed first). Local API restarted with it (scratchpad `api-runtime-ig345b`). The synthetic account's seed-made mismatched schedule should record that failure on its 2026-12-03 run.
 - Not built: no screen shows generation failures (API only: `RecurringGenerationFailureEndpoints`), so the user of the app is not told a schedule was blocked.
 - Next: the user decides whether IG-345 moves to Done.
-- Related, found by reading the code and not reproduced: the saved-invoice page saves with `customerId: null`, so each save re-matches the customer on the first line of Bill To against `BusinessName`. Editing that line, or a customer with only a contact name, would move the invoice to a different or new customer.
+- Related customer reassignment on save: reproduced and fixed on 2026-11-30 (above).
 - Verification: TypeScript, ESLint, 869/869 frontend tests (5 new, failed before the fix) and the production build passed. Created and cancelled a far-future schedule in the running app at 1360px and 390px with no errors or overflow. Committed locally; not deployed, not pushed.
 - Found, not fixed (pre-existing): a failed schedule-list load shows "No recurring schedules yet."
 

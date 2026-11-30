@@ -4,9 +4,9 @@ using InvoiceApp.Application.Documents;
 using InvoiceApp.Application.Exceptions;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Businesses;
-using InvoiceApp.Domain.Customers;
 using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Infrastructure.Businesses;
+using InvoiceApp.Infrastructure.Customers;
 using InvoiceApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -66,7 +66,17 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
 
         invoice.CustomerId = request.CustomerId is { } selectedCustomerId
             ? await ResolveSelectedCustomerAsync(businessId, selectedCustomerId, cancellationToken)
-            : await ResolveOrCreateCustomerAsync(businessId, request.Customer, cancellationToken);
+            : await BillToCustomerResolver.ResolveAsync(
+                dbContext,
+                businessId,
+                request.Customer,
+                // Read before the snapshot is replaced below.
+                invoiceId is null
+                    ? null
+                    : new CurrentBilling(
+                        invoice.CustomerId,
+                        JsonSerializer.Deserialize<CustomerSnapshotPayload>(invoice.CustomerSnapshot)?.Text),
+                cancellationToken);
 
         var calculation = InvoiceCalculator.Calculate(new InvoiceCalculationRequest(
             request.Items.Select(item => new InvoiceLineItemCalculationInput(item.Quantity, item.UnitPrice, item.TaxRate, item.Discount)).ToList(),
@@ -565,7 +575,7 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
     }
 
     /// <summary>IG-56: the caller picked an existing saved customer rather than typing free text -
-    /// used directly once ownership is confirmed, bypassing the find-or-create heuristic below
+    /// used directly once ownership is confirmed, bypassing BillToCustomerResolver's name matching
     /// entirely (which would otherwise re-match by name text, a fragile way to honor an explicit
     /// selection). Same anti-enumeration precedent as elsewhere: a customer belonging to a
     /// different account 404s, not a more specific error.</summary>
@@ -686,57 +696,6 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
             // Not included - client-resized data URL, no server-side equivalent exists yet
             // (matches buildInvoicePdfPayloadFromEditable's own documented gap, not a new one).
             null);
-    }
-
-    /// <summary>
-    /// IG-193 replaced structured customer fields with one free-text block, but the DB's
-    /// `customer_id` FK needs a real Customer row (IG-55). Resolved, per explicit product
-    /// direction: the block's first line is treated as the customer's name and matched
-    /// case-insensitively against this account's existing customers (creating one if there's no
-    /// match); any remaining lines are kept as that new customer's Notes so nothing typed is lost.
-    /// An existing match's Notes are never overwritten - only a newly-created customer gets them.
-    /// This is a deliberately narrow mapping, not the structured "select a saved customer" flow
-    /// IG-56 will eventually add.
-    /// </summary>
-    private async Task<Guid> ResolveOrCreateCustomerAsync(Guid businessId, string customerText, CancellationToken cancellationToken)
-    {
-        var (name, notes) = SplitCustomerText(customerText);
-        var lowerName = name.ToLowerInvariant();
-
-        var existing = await dbContext.Customers
-            .FirstOrDefaultAsync(
-                customer => customer.BusinessId == businessId && customer.BusinessName != null && customer.BusinessName.ToLower() == lowerName,
-                cancellationToken);
-        if (existing is not null)
-        {
-            return existing.Id;
-        }
-
-        var now = DateTimeOffset.UtcNow;
-        var customer = new Customer
-        {
-            Id = Guid.NewGuid(),
-            BusinessId = businessId,
-            BusinessName = name,
-            Notes = notes,
-            IsArchived = false,
-            CreatedAt = now,
-            UpdatedAt = now,
-        };
-        dbContext.Customers.Add(customer);
-        return customer.Id;
-    }
-
-    private static (string Name, string? Notes) SplitCustomerText(string customerText)
-    {
-        var lines = customerText.Replace("\r\n", "\n").Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var name = lines.Length > 0 ? lines[0] : customerText.Trim();
-        if (name.Length > 200)
-        {
-            name = name[..200];
-        }
-        var notes = lines.Length > 1 ? string.Join("\n", lines.Skip(1)) : null;
-        return (name, notes);
     }
 
     /// <summary>Collapses FSD section 32's 7 structured fields plus Custom Instructions into the
