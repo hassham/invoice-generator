@@ -2568,11 +2568,13 @@ Cursor-based pagination for larger datasets.
 
 # 113. Date Formatting
 
-User-facing date formatting should follow business locale.
+User-facing dates are written the same way for every business: day, short month name and year, so that day and month cannot be confused. This applies to screens, PDFs and emails (confirmed 2026-12-01; replaces locale-based formatting).
 
-Australian example:
+Example:
 
-19/08/2026
+19 Aug 2026
+
+Date inputs use the browser's own format, and CSV exports use `2026-08-19`.
 
 Database:
 
@@ -2582,29 +2584,21 @@ Store timestamps in UTC.
 
 Business date fields should be treated carefully to avoid timezone shift.
 
-Current implementation (2026-12-01, awaiting product confirmation): screens, PDFs and emails write every date as `19 Aug 2026`, whatever the business locale. Date inputs use the browser's own format, and CSV exports use `2026-08-19`.
-
 ---
 
 # 114. Currency Formatting
 
+Money is written as the currency code and a grouped amount with two decimals, with no currency symbol, because a symbol alone may be ambiguous. This applies to screens, PDFs and emails (confirmed 2026-12-01).
+
 Examples:
 
-AUD:
+AUD 1,250.00
 
-$1,250.00
+EUR 1,250.00
 
-EUR:
+-AUD 10.00
 
-€1,250.00
-
-Currency symbol alone may be ambiguous.
-
-Invoice should optionally display currency code:
-
-AUD $1,250.00
-
-Current implementation (2026-12-01, awaiting product confirmation): screens, PDFs and emails write money as the currency code and a grouped amount with two decimals, `AUD 1,250.00`, with no symbol. CSV exports keep plain numbers.
+CSV exports keep plain numbers.
 
 ---
 

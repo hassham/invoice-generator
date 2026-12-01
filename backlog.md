@@ -14,7 +14,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Reminders: "Initialize Default Rules" returned 401 to everyone. The service now checks business access itself (another account gets 404). Switched-off rules stay listed so they can be switched back on. **Reminder emails now go only for invoices that were sent, marked as issued or part-paid**; before, any unpaid draft qualified, which mattered once rules could be created.
 - Sent: computed like Overdue from `IssuedAt` (no migration, so invoices already sent show Sent). Applied to lists, detail, dashboard, documents, hosted page, reports and the status filter; the invoice screen updates right after sending. Mark as Issued also shows Sent.
 - Cancelled: no Amount Due on the detail page, lists, dashboard, hosted page or credit note picker. Stored figures are unchanged.
-- Formats: `AUD 2,387.00` and `26 Nov 2026` through `frontend/app/lib/format.ts` and `Application/Formatting/DisplayFormat.cs` (screens, PDFs, emails, error messages). CSV exports and date inputs unchanged. **Awaiting user confirmation: FSD sections 113/114 describe locale dates and currency symbols** (noted there).
+- Formats: `AUD 2,387.00` and `26 Nov 2026` through `frontend/app/lib/format.ts` and `Application/Formatting/DisplayFormat.cs` (screens, PDFs, emails, error messages). CSV exports and date inputs unchanged. **Confirmed by the user on 2026-12-01**; FSD sections 113/114 now state these formats in place of locale dates and currency symbols.
 - Also fixed on the way: amounts, status labels and View buttons breaking mid-word in tables.
 - Verification: 794 backend tests, 908 frontend tests, type check, lint and build passed (new tests failed first). Checked against local Postgres and in a browser at 1360px and 390px; table layouts also at 1024px and 820px. The full 160-capture audit was not rerun. Not deployed.
 - Local API on 5094 now runs this build (scratchpad `api-runtime-status`). The synthetic audit account gained test invoices and the five default rules.
@@ -28,7 +28,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Verification: TypeScript, ESLint on changed files, 883/883 frontend tests (9 new, failed first) and the production build passed. Fixed screens checked in screenshots. **The automated audit re-run on the fixes did not finish** (stopped for low system memory). Frontend only; not deployed.
 - Ready to close as restyles: IG-339 to IG-343. Receipts and credit notes have no detail pages, although IG-339 mentions them. No real-device check (IG-332).
 - **Found, not fixed:** "Initialize Default Rules" on Reminders always returns 401 (`ReminderRuleEndpoints.InitializeDefaultsAsync` looks up a random rule id to check ownership, and "not found" maps to Unauthorized), so reminder rules cannot be created from the app.
-- Needs a product decision: an issued or emailed unpaid invoice shows "Draft", also to the customer on `/i/` (no Sent status; FSD marks it future); a cancelled hosted invoice still shows "Amount due"; money and date formats differ between screens; some input borders are below 3:1 contrast.
+- Needs a product decision: some input borders are below 3:1 contrast. (The Draft status, cancelled amount due and format findings were fixed on 2026-12-01.)
 - Also seen: receipts and credit note create forms list invoices of the selected business even with `?businessId=`; report loading and error states drop the page heading.
 
 ## IG-344: old product name replaced (2026-11-30, Claude)
