@@ -47,8 +47,19 @@ describe("CreateCreditNoteForm", () => {
 
     await user.selectOptions(screen.getByLabelText(/^Invoice/), "inv-1");
 
-    expect(screen.getByText(/Outstanding: 300\.00 AUD/)).toBeInTheDocument();
-    expect(screen.getByText(/Invoice total: 500\.00 AUD/)).toBeInTheDocument();
+    expect(screen.getByText(/Outstanding: AUD 300\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/Invoice total: AUD 500\.00/)).toBeInTheDocument();
+  });
+
+  it("shows no amount due for a cancelled invoice", async () => {
+    const user = userEvent.setup();
+    render(<CreateCreditNoteForm businessId="biz-1" invoices={[{ ...invoice, status: "Cancelled" }]} />);
+
+    expect(screen.getByRole("option", { name: "INV-0001 - Cancelled" })).toBeInTheDocument();
+    await user.selectOptions(screen.getByLabelText(/^Invoice/), "inv-1");
+
+    expect(screen.queryByText(/Outstanding/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Invoice total: AUD 500\.00/)).toBeInTheDocument();
   });
 
   it("creates without confirmation when the amount is within what is outstanding", async () => {
@@ -87,9 +98,9 @@ describe("CreateCreditNoteForm", () => {
     await fill(user, "400");
     await user.click(screen.getByRole("button", { name: "Create Credit Note" }));
 
-    expect(await screen.findByText(/300\.00 AUD outstanding/)).toBeInTheDocument();
-    expect(screen.getByText(/crediting 400\.00 AUD/)).toBeInTheDocument();
-    expect(screen.getByText(/100\.00 AUD more than is owed/)).toBeInTheDocument();
+    expect(await screen.findByText(/AUD 300\.00 outstanding/)).toBeInTheDocument();
+    expect(screen.getByText(/crediting AUD 400\.00/)).toBeInTheDocument();
+    expect(screen.getByText(/AUD 100\.00 more than is owed/)).toBeInTheDocument();
   });
 
   it("creates with the confirmation flag once confirmed", async () => {
@@ -128,7 +139,7 @@ describe("CreateCreditNoteForm", () => {
 
     await fill(user, "600");
 
-    expect(screen.getByText(/The most you can credit is 500\.00 AUD/)).toBeInTheDocument();
+    expect(screen.getByText(/The most you can credit is AUD 500\.00/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Create Credit Note" })).toBeDisabled();
 
     await user.click(screen.getByRole("button", { name: "Create Credit Note" }));
@@ -143,7 +154,7 @@ describe("CreateCreditNoteForm", () => {
 
     await fill(user, "400");
 
-    expect(screen.getByText(/More than the 300\.00 AUD still outstanding/)).toBeInTheDocument();
+    expect(screen.getByText(/More than the AUD 300\.00 still outstanding/)).toBeInTheDocument();
   });
 
   it("refuses a zero amount", async () => {

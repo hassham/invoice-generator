@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using InvoiceApp.Application.Businesses;
 using InvoiceApp.Application.Dashboard;
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Reporting;
 using InvoiceApp.Modules.Documents.Pdf;
 using QuestPDF.Fluent;
@@ -323,7 +324,7 @@ public static class DashboardEndpoints
             [
                 new ReportPdfSummaryLine(
                     "Total Revenue",
-                    Money(report.Periods.Sum(p => p.Revenue), report.Currency))
+                    DisplayFormat.Money(report.Periods.Sum(p => p.Revenue), report.Currency))
             ],
             Columns:
             [
@@ -331,7 +332,7 @@ public static class DashboardEndpoints
                 new ReportPdfColumn("Revenue", AlignRight: true)
             ],
             Rows: [.. report.Periods.Select(p => (IReadOnlyList<string>)
-                [p.Period, Money(p.Revenue, report.Currency)])],
+                [DisplayFormat.Period(p.Period), DisplayFormat.Money(p.Revenue, report.Currency)])],
             EmptyMessage: "No periods in this range.");
 
         return PdfResult(request, $"revenue-report-{periodType}");
@@ -399,7 +400,7 @@ public static class DashboardEndpoints
             Currency: currency,
             Summary:
             [
-                new ReportPdfSummaryLine("Total Revenue", Money(customers.Sum(c => c.Revenue), currency))
+                new ReportPdfSummaryLine("Total Revenue", DisplayFormat.Money(customers.Sum(c => c.Revenue), currency))
             ],
             Columns:
             [
@@ -407,7 +408,7 @@ public static class DashboardEndpoints
                 new ReportPdfColumn("Revenue", AlignRight: true)
             ],
             Rows: [.. customers.Select(c => (IReadOnlyList<string>)
-                [c.CustomerName, Money(c.Revenue, c.Currency)])],
+                [c.CustomerName, DisplayFormat.Money(c.Revenue, c.Currency)])],
             EmptyMessage: "No customers yet.");
 
         return PdfResult(request, "revenue-by-customer");
@@ -438,8 +439,8 @@ public static class DashboardEndpoints
             Currency: summary.Currency,
             Summary:
             [
-                new ReportPdfSummaryLine("Total Taxable", Money(summary.TotalTaxableAmount, summary.Currency)),
-                new ReportPdfSummaryLine("Total Tax", Money(summary.TotalTaxCollected, summary.Currency))
+                new ReportPdfSummaryLine("Total Taxable", DisplayFormat.Money(summary.TotalTaxableAmount, summary.Currency)),
+                new ReportPdfSummaryLine("Total Tax", DisplayFormat.Money(summary.TotalTaxCollected, summary.Currency))
             ],
             Columns:
             [
@@ -450,8 +451,8 @@ public static class DashboardEndpoints
             Rows: [.. summary.TaxesByRate.Select(t => (IReadOnlyList<string>)
             [
                 $"{t.TaxRate:0.00}%",
-                Money(t.TaxableAmount, summary.Currency),
-                Money(t.TaxCollected, summary.Currency)
+                DisplayFormat.Money(t.TaxableAmount, summary.Currency),
+                DisplayFormat.Money(t.TaxCollected, summary.Currency)
             ])],
             EmptyMessage: "No tax charged in this period.");
 
@@ -484,12 +485,12 @@ public static class DashboardEndpoints
         return new ReportPdfRequest(
             Title: title,
             BusinessName: businessName,
-            Subtitle: $"As at {DateOnly.FromDateTime(DateTime.UtcNow):dd MMM yyyy}",
+            Subtitle: $"As at {DisplayFormat.Date(DateOnly.FromDateTime(DateTime.UtcNow))}",
             Currency: currency,
             Summary:
             [
                 new ReportPdfSummaryLine("Invoices", rows.Count.ToString()),
-                new ReportPdfSummaryLine("Total Due", Money(rows.Sum(r => r.AmountDue), currency))
+                new ReportPdfSummaryLine("Total Due", DisplayFormat.Money(rows.Sum(r => r.AmountDue), currency))
             ],
             Columns:
             [
@@ -504,10 +505,10 @@ public static class DashboardEndpoints
             [
                 r.InvoiceNumber,
                 r.CustomerName,
-                r.IssueDate.ToString("dd MMM yyyy"),
-                r.DueDate.ToString("dd MMM yyyy"),
+                DisplayFormat.Date(r.IssueDate),
+                DisplayFormat.Date(r.DueDate),
                 r.Status,
-                Money(r.AmountDue, r.Currency)
+                DisplayFormat.Money(r.AmountDue, r.Currency)
             ])],
             EmptyMessage: emptyMessage);
     }
@@ -530,10 +531,5 @@ public static class DashboardEndpoints
     }
 
     private static string RangeLabel(DateOnly start, DateOnly end) =>
-        $"{start:dd MMM yyyy} to {end:dd MMM yyyy}";
-
-    /// <summary>Money is formatted here rather than in the renderer so a report's PDF and its CSV
-    /// cannot disagree about how the same figure is written.</summary>
-    private static string Money(decimal amount, string? currency) =>
-        string.IsNullOrWhiteSpace(currency) ? amount.ToString("0.00") : $"{currency} {amount:0.00}";
+        $"{DisplayFormat.Date(start)} to {DisplayFormat.Date(end)}";
 }

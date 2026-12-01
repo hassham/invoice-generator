@@ -15,7 +15,7 @@ describe("Hero", () => {
     expect(screen.getByRole("link", { name: "See a sample invoice" })).toHaveAttribute("href", "#sample-invoice");
     const invoice = screen.getByRole("figure", { name: "Sample invoice" });
     expect(within(invoice).getByRole("table")).toHaveTextContent("Brand design");
-    expect(within(invoice).getByText("AUD 2450.00", { selector: "dd.font-semibold" })).toBeVisible();
+    expect(within(invoice).getByText("AUD 2,450.00", { selector: "dd.font-semibold" })).toBeVisible();
     expect(within(invoice).getByText("Paid")).toBeVisible();
   });
 });

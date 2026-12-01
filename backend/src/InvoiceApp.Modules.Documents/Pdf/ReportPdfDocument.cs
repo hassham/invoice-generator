@@ -1,3 +1,4 @@
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Reporting;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -135,7 +136,7 @@ public sealed class ReportPdfDocument(ReportPdfRequest request) : IDocument
                 row.ConstantItem(200).AlignRight().Text(text =>
                 {
                     text.DefaultTextStyle(style => style.FontSize(8).FontColor(Faint));
-                    text.Span($"Generated {DateTime.Now:dd MMM yyyy HH:mm} - page ");
+                    text.Span($"Generated {DisplayFormat.Date(DateOnly.FromDateTime(DateTime.Now))}, {DateTime.Now:HH:mm} - page ");
                     text.CurrentPageNumber();
                     text.Span(" of ");
                     text.TotalPages();

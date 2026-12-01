@@ -58,6 +58,26 @@ public class ReminderStopOnPaymentTests
             harness.EmailSender.Sent.Select(m => m.Subject).OrderBy(s => s, StringComparer.Ordinal).ToArray());
     }
 
+    /// <summary>A reminder chases an invoice the customer has. One that was never sent or marked
+    /// as issued, and has no payment against it, is still the business's own draft.</summary>
+    [Fact]
+    public async Task No_rule_fires_for_an_invoice_that_was_never_sent()
+    {
+        using var harness = new ReminderTestHarness();
+        var (businessId, customerId) = await harness.SeedBusinessAsync();
+        await harness.SeedDefaultRulesAsync(businessId);
+        foreach (var offset in TriggerDayOffsets)
+        {
+            await harness.SeedInvoiceAsync(
+                businessId, customerId, dueInDays: offset, invoiceNumber: $"INV{offset}", issued: false);
+        }
+
+        await harness.RunOnceAsync();
+
+        Assert.Empty(harness.EmailSender.Sent);
+        Assert.Equal(0, await harness.SentReminderCountAsync());
+    }
+
     [Fact]
     public async Task No_rule_fires_for_a_paid_invoice()
     {

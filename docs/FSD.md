@@ -2433,9 +2433,9 @@ Invoice created but not finalised/sent.
 
 ## Sent
 
-Invoice has been sent to customer.
+Invoice has been sent to customer: emailed successfully, or marked as issued.
 
-Future phase.
+Applies to an unpaid invoice that is not overdue. It is derived from `IssuedAt` when the invoice is read and is not stored.
 
 ## Viewed
 
@@ -2458,6 +2458,8 @@ Due date passed and balance remains.
 ## Cancelled
 
 Invoice intentionally voided.
+
+No Amount Due is shown for a cancelled invoice, to the business or to the customer.
 
 ---
 
@@ -2580,6 +2582,8 @@ Store timestamps in UTC.
 
 Business date fields should be treated carefully to avoid timezone shift.
 
+Current implementation (2026-12-01, awaiting product confirmation): screens, PDFs and emails write every date as `19 Aug 2026`, whatever the business locale. Date inputs use the browser's own format, and CSV exports use `2026-08-19`.
+
 ---
 
 # 114. Currency Formatting
@@ -2599,6 +2603,8 @@ Currency symbol alone may be ambiguous.
 Invoice should optionally display currency code:
 
 AUD $1,250.00
+
+Current implementation (2026-12-01, awaiting product confirmation): screens, PDFs and emails write money as the currency code and a grouped amount with two decimals, `AUD 1,250.00`, with no symbol. CSV exports keep plain numbers.
 
 ---
 
@@ -3273,9 +3279,11 @@ An invoice is a taxable supply once it has been **issued** to the customer, or o
 
 Both set `Invoice.IssuedAt`, which is kept once set. An issued but unpaid invoice still counts. A never-issued, unpaid `Draft` does not. This figure is what a user transcribes onto a BAS or VAT return, so it should neither count voided sales nor drop sales that were actually made.
 
-### Why `Status` cannot say this
+### Why the stored status cannot say this
 
-An unpaid invoice is `Draft` whether or not it was sent, so status alone does not identify an issued invoice. `IssuedAt` is the stored signal. The `Sent` and `Viewed` statuses were removed (`IG-315`): nothing ever assigned them, and an issued invoice's status is unchanged by being issued.
+The stored status of an unpaid invoice is `Draft` whether or not it was sent, so it does not identify an issued invoice. `IssuedAt` is the stored signal. When an invoice is read, an issued, unpaid invoice that is not overdue is reported as `Sent` (2026-12-01). `IG-315` had removed `Sent` because nothing assigned it, which left sent invoices showing `Draft`. `Viewed` is still not implemented.
+
+Payment reminders follow the same rule: they go only for invoices that are issued or have a payment against them, never for an unsent draft.
 
 The dashboard's "total invoiced" uses the same rule: it excludes `Cancelled` invoices and any never-issued, unpaid `Draft`.
 

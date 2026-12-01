@@ -7,6 +7,7 @@ import { listInvoices, type InvoiceListItem } from "../../lib/invoiceList";
 import { customerDisplayName } from "../../invoice/create/lib/customerPicker";
 import { createRecurringSchedule, CreateRecurringScheduleRequest } from "../../lib/recurring";
 import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
+import { formatMoney } from "../../lib/format";
 
 interface CreateRecurringScheduleFormProps {
   businessId: string;
@@ -182,7 +183,7 @@ export function CreateRecurringScheduleForm({
                 <option value="">{invoicePrompt}</option>
                 {invoices.map((inv) => (
                   <option key={inv.id} value={inv.id}>
-                    {`${inv.invoiceNumber} · ${inv.currency} ${inv.totalAmount.toFixed(2)}`}
+                    {`${inv.invoiceNumber} · ${formatMoney(inv.totalAmount, inv.currency)}`}
                   </option>
                 ))}
               </select>

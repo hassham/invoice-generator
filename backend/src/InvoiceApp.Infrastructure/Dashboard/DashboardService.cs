@@ -79,7 +79,9 @@ public sealed class DashboardService(ApplicationDbContext dbContext) : IDashboar
                     invoice.Status != InvoiceStatus.Paid && invoice.Status != InvoiceStatus.Cancelled
                         && invoice.DueDate < today && invoice.AmountDue > 0
                             ? InvoiceStatus.Overdue
-                            : invoice.Status,
+                            : invoice.Status == InvoiceStatus.Draft && invoice.IssuedAt != null
+                                ? InvoiceStatus.Sent
+                                : invoice.Status,
                     invoice.IssueDate,
                     invoice.DueDate,
                     invoice.Currency,

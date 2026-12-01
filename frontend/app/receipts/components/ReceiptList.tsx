@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Receipt, deleteReceipt, downloadReceiptPdf } from "../../lib/receipts";
 import { paymentMethodLabel } from "../../lib/payments";
+import { formatDate, formatMoney } from "../../lib/format";
 
 interface ReceiptListProps {
   businessId: string;
@@ -57,7 +58,7 @@ export function ReceiptList({ businessId, receipts, onReceiptDeleted }: ReceiptL
               </div>
               <div className="record-card-amount">
                 <p>
-                  {receipt.amount.toFixed(2)} {receipt.currency}
+                  {formatMoney(receipt.amount, receipt.currency)}
                 </p>
                 <p>{paymentMethodLabel(receipt.paymentMethod)}</p>
               </div>
@@ -66,11 +67,11 @@ export function ReceiptList({ businessId, receipts, onReceiptDeleted }: ReceiptL
             <div className="record-card-body record-facts">
               <div>
                 <p className="record-fact-label">Payment Date</p>
-                <p className="record-fact-value">{receipt.paymentDate}</p>
+                <p className="record-fact-value">{formatDate(receipt.paymentDate)}</p>
               </div>
               <div>
                 <p className="record-fact-label">Receipt Date</p>
-                <p className="record-fact-value">{receipt.issueDate}</p>
+                <p className="record-fact-value">{formatDate(receipt.issueDate)}</p>
               </div>
             </div>
 

@@ -19,6 +19,7 @@ import { StatusBadge, toneForInvoiceStatus } from "../../components/ui/StatusBad
 import {
   WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRecordName, WorkspaceState,
 } from "../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -37,10 +38,6 @@ const TYPE_BADGE_CLASSES: Record<DocumentType, string> = {
   Receipt: "bg-mint",
   PurchaseOrder: "bg-yellow",
 };
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
 
 function parsePositiveInt(value: string | null, fallback: number): number {
   const parsed = value !== null ? Number.parseInt(value, 10) : NaN;
@@ -289,8 +286,8 @@ export function DocumentListView() {
             // Neutral on purpose: a purchase order's counterparty is a supplier, every other
             // type's is a customer.
             { key: "party", label: "Customer / Supplier", wide: true, render: (item) => item.partyName || "—" },
-            { key: "issued", label: "Issue date", render: (item) => item.issueDate },
-            { key: "amount", label: "Amount", align: "end", render: (item) => formatCurrency(item.totalAmount, item.currency) },
+            { key: "issued", label: "Issue date", render: (item) => formatDate(item.issueDate) },
+            { key: "amount", label: "Amount", align: "end", render: (item) => formatMoney(item.totalAmount, item.currency) },
             {
               key: "status", label: "Status", render: (item) =>
                 item.status ? (

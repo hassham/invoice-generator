@@ -5,6 +5,7 @@ import { createReceipt } from "../../lib/receipts";
 import { listPayments, paymentMethodLabel, Payment } from "../../lib/payments";
 import { InvoiceListItem } from "../../lib/invoiceList";
 import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
+import { formatDate, formatMoney } from "../../lib/format";
 
 interface CreateReceiptFormProps {
   businessId: string;
@@ -135,7 +136,7 @@ export function CreateReceiptForm({ businessId, invoices, onSuccess }: CreateRec
                 </option>
                 {payments.map((p) => (
                   <option key={p.id} value={p.id}>
-                    {p.paymentDate} - {p.amount.toFixed(2)} {selectedInvoice?.currency} ({paymentMethodLabel(p.paymentMethod)})
+                    {formatDate(p.paymentDate)} - {formatMoney(p.amount, selectedInvoice?.currency ?? "")} ({paymentMethodLabel(p.paymentMethod)})
                   </option>
                 ))}
               </select>

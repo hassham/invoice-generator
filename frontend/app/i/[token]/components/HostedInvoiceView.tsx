@@ -12,10 +12,7 @@ import {
   type HostedInvoice,
 } from "../../lib/hostedInvoice";
 import { Doodle } from "../../../components/ui/Doodle";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
+import { formatDate, formatMoney } from "../../../lib/format";
 
 const UNPAYABLE_STATUSES = new Set(["Paid", "Cancelled"]);
 
@@ -173,22 +170,24 @@ export function HostedInvoiceView({ token }: HostedInvoiceViewProps) {
           </div>
           <div>
             <dt className="text-muted">Issue date</dt>
-            <dd>{invoice.issueDate}</dd>
+            <dd>{formatDate(invoice.issueDate)}</dd>
           </div>
           <div>
             <dt className="text-muted">Due date</dt>
-            <dd>{invoice.dueDate}</dd>
+            <dd>{formatDate(invoice.dueDate)}</dd>
           </div>
           <div>
             <dt className="text-muted">Total</dt>
-            <dd>{formatCurrency(invoice.totalAmount, invoice.currency)}</dd>
+            <dd>{formatMoney(invoice.totalAmount, invoice.currency)}</dd>
           </div>
         </dl>
 
-        <div className={styles.total}>
-          <p className="text-sm text-ink">Amount due</p>
-          <p>{formatCurrency(invoice.amountDue, invoice.currency)}</p>
-        </div>
+        {invoice.status === "Cancelled" ? null : (
+          <div className={styles.total}>
+            <p className="text-sm text-ink">Amount due</p>
+            <p>{formatMoney(invoice.amountDue, invoice.currency)}</p>
+          </div>
+        )}
 
         {payError ? (
           <p role="alert" className={styles.notice} data-tone="error">

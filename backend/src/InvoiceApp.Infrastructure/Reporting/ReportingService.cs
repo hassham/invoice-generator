@@ -1,3 +1,4 @@
+using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Application.Exceptions;
 using InvoiceApp.Application.Reporting;
 using InvoiceApp.Domain.Invoicing;
@@ -55,6 +56,9 @@ public sealed class ReportingService(ApplicationDbContext dbContext) : IReportin
 
         return new RevenueReportDto(business.DefaultCurrency, periodType, periods);
     }
+
+    private static string EffectiveStatusName(Invoice invoice) => InvoiceStatusRules.DetermineEffectiveStatus(
+        invoice.Status, invoice.DueDate, invoice.AmountDue, invoice.IssuedAt, DateOnly.FromDateTime(DateTime.UtcNow)).ToString();
 
     private static string GetPeriodKey(DateOnly date, string periodType) => periodType.ToLower() switch
     {
@@ -272,18 +276,25 @@ public sealed class ReportingService(ApplicationDbContext dbContext) : IReportin
                 customer => customer.Id,
                 (invoice, customer) => new { Invoice = invoice, Customer = customer })
             .OrderByDescending(x => x.Invoice.DueDate)
+            .Select(x => new
+            {
+                x.Invoice,
+                CustomerName = x.Customer.BusinessName ?? x.Customer.ContactName ?? string.Empty,
+            })
+            .ToListAsync(cancellationToken);
+
+        // The status is derived in memory so the reports name it the same way every screen does.
+        return invoices
             .Select(x => new OutstandingInvoiceDto(
                 x.Invoice.Id,
                 x.Invoice.InvoiceNumber,
-                x.Customer.BusinessName ?? x.Customer.ContactName ?? string.Empty,
+                x.CustomerName,
                 x.Invoice.IssueDate,
                 x.Invoice.DueDate,
                 x.Invoice.Currency,
                 x.Invoice.AmountDue,
-                x.Invoice.Status.ToString()))
-            .ToListAsync(cancellationToken);
-
-        return invoices;
+                EffectiveStatusName(x.Invoice)))
+            .ToList();
     }
 
     public async Task<List<OverdueInvoiceDto>> GetOverdueReportAsync(
@@ -314,18 +325,25 @@ public sealed class ReportingService(ApplicationDbContext dbContext) : IReportin
                 customer => customer.Id,
                 (invoice, customer) => new { Invoice = invoice, Customer = customer })
             .OrderByDescending(x => x.Invoice.DueDate)
+            .Select(x => new
+            {
+                x.Invoice,
+                CustomerName = x.Customer.BusinessName ?? x.Customer.ContactName ?? string.Empty,
+            })
+            .ToListAsync(cancellationToken);
+
+        // The status is derived in memory so the reports name it the same way every screen does.
+        return invoices
             .Select(x => new OverdueInvoiceDto(
                 x.Invoice.Id,
                 x.Invoice.InvoiceNumber,
-                x.Customer.BusinessName ?? x.Customer.ContactName ?? string.Empty,
+                x.CustomerName,
                 x.Invoice.IssueDate,
                 x.Invoice.DueDate,
                 x.Invoice.Currency,
                 x.Invoice.AmountDue,
-                x.Invoice.Status.ToString()))
-            .ToListAsync(cancellationToken);
-
-        return invoices;
+                EffectiveStatusName(x.Invoice)))
+            .ToList();
     }
 
     public async Task<List<RevenueByCustomerDto>> GetRevenueByCustomerAsync(

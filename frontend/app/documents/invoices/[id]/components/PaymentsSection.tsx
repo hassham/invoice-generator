@@ -11,10 +11,7 @@ import {
   type Payment,
   type PaymentMethod,
 } from "../../../../lib/payments";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
+import { formatDate, formatMoney } from "../../../../lib/format";
 
 function today(): string {
   return new Date().toISOString().slice(0, 10);
@@ -138,8 +135,8 @@ export function PaymentsSection({ invoiceId, currency, status, amountDue, onInvo
             <tbody>
               {payments.map((payment) => (
                 <tr key={payment.id} className="border-b border-border">
-                  <td className="py-2 pr-4 text-ink">{payment.paymentDate}</td>
-                  <td className="py-2 pr-4 text-ink">{formatCurrency(payment.amount, currency)}</td>
+                  <td className="py-2 pr-4 text-ink">{formatDate(payment.paymentDate)}</td>
+                  <td className="py-2 pr-4 text-ink">{formatMoney(payment.amount, currency)}</td>
                   <td className="py-2 pr-4 text-ink">{paymentMethodLabel(payment.paymentMethod)}</td>
                   <td className="py-2 pr-4 text-ink">{payment.reference ?? "—"}</td>
                   <td className="py-2 pr-4">

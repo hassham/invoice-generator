@@ -8,6 +8,18 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Reminders button, Sent status, cancelled amount due, money and date formats (2026-12-01, Claude)
+
+- User request: fix the Reminders button; a sent invoice staying Draft (the user had found this too); a cancelled invoice showing Amount Due; make money and date formats consistent. No Jira issue; no Jira changes.
+- Reminders: "Initialize Default Rules" returned 401 to everyone. The service now checks business access itself (another account gets 404). Switched-off rules stay listed so they can be switched back on. **Reminder emails now go only for invoices that were sent, marked as issued or part-paid**; before, any unpaid draft qualified, which mattered once rules could be created.
+- Sent: computed like Overdue from `IssuedAt` (no migration, so invoices already sent show Sent). Applied to lists, detail, dashboard, documents, hosted page, reports and the status filter; the invoice screen updates right after sending. Mark as Issued also shows Sent.
+- Cancelled: no Amount Due on the detail page, lists, dashboard, hosted page or credit note picker. Stored figures are unchanged.
+- Formats: `AUD 2,387.00` and `26 Nov 2026` through `frontend/app/lib/format.ts` and `Application/Formatting/DisplayFormat.cs` (screens, PDFs, emails, error messages). CSV exports and date inputs unchanged. **Awaiting user confirmation: FSD sections 113/114 describe locale dates and currency symbols** (noted there).
+- Also fixed on the way: amounts, status labels and View buttons breaking mid-word in tables.
+- Verification: 794 backend tests, 908 frontend tests, type check, lint and build passed (new tests failed first). Checked against local Postgres and in a browser at 1360px and 390px; table layouts also at 1024px and 820px. The full 160-capture audit was not rerun. Not deployed.
+- Local API on 5094 now runs this build (scratchpad `api-runtime-status`). The synthetic audit account gained test invoices and the five default rules.
+- Still open: reminder emails carry no invoice number or link; reminders cannot be disabled per invoice (FSD section 122); the estimate editor shows an "Amount Due" line; a failed "Mark as Issued" shows no error; the outstanding and overdue reports still include unsent drafts.
+
 ## IG-339 to IG-343: acceptance check and gap fixes (2026-11-30, Claude)
 
 - User request: check these five Subtasks of IG-329 against their criteria (brand restyle, 390px; IG-343 also contrast and accessibility), fix gaps and say which can close. Jira read only; no writes.

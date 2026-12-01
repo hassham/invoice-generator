@@ -41,7 +41,7 @@ describe("CreditNoteList", () => {
 
     expect(screen.getByText("CN-abc203008010001")).toBeInTheDocument();
     expect(screen.getByText("Returned goods")).toBeInTheDocument();
-    expect(screen.getByText("40.00 AUD")).toBeInTheDocument();
+    expect(screen.getByText("AUD 40.00")).toBeInTheDocument();
   });
 
   // IG-308 / IG-234 AC 1: the credit note has to be downloadable as a document at all.

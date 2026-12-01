@@ -46,7 +46,7 @@ describe("PaymentsSection", () => {
 
     render(<PaymentsSection invoiceId="invoice-1" currency="AUD" status="Draft" amountDue={100} onInvoiceUpdated={onInvoiceUpdated} />);
 
-    expect(await screen.findByText("2030-08-05")).toBeInTheDocument();
+    expect(await screen.findByText("5 Aug 2030")).toBeInTheDocument();
     expect(screen.getByText("AUD 40.00")).toBeInTheDocument();
     expect(screen.getByText("REF-1")).toBeInTheDocument();
   });
@@ -120,13 +120,13 @@ describe("PaymentsSection", () => {
     const user = userEvent.setup();
 
     render(<PaymentsSection invoiceId="invoice-1" currency="AUD" status="PartiallyPaid" amountDue={60} onInvoiceUpdated={onInvoiceUpdated} />);
-    await screen.findByText("2030-08-05");
+    await screen.findByText("5 Aug 2030");
 
     await user.click(screen.getByRole("button", { name: "Remove" }));
 
     await waitFor(() => expect(mockedRemovePayment).toHaveBeenCalledWith("invoice-1", "payment-1"));
     expect(onInvoiceUpdated).toHaveBeenCalledWith(expect.objectContaining({ status: "Draft", amountPaid: 0, amountDue: 100 }));
-    expect(screen.queryByText("2030-08-05")).not.toBeInTheDocument();
+    expect(screen.queryByText("5 Aug 2030")).not.toBeInTheDocument();
   });
 
   it("hides the record-payment form when the invoice is cancelled", async () => {

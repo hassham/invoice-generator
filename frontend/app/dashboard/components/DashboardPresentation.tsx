@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { StatusBadge, toneForInvoiceStatus } from "../../components/ui/StatusBadge";
 import type { DashboardRecentInvoice, DashboardSummary } from "../../lib/dashboard";
 import styles from "./DashboardView.module.css";
+import { formatDate, formatMoney } from "../../lib/format";
 
 type IconName = "invoice" | "paid" | "outstanding" | "attention" | "arrow" | "plus" | "calendar";
 
@@ -25,18 +26,6 @@ export function DashboardIcon({ name }: { name: IconName }) {
   );
 }
 
-const number = new Intl.NumberFormat("en-AU", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const shortDate = new Intl.DateTimeFormat("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-
-function money(amount: number, currency: string) {
-  return currency + " " + number.format(amount);
-}
-
-export function formatDate(value: string) {
-  const date = new Date(value + "T00:00:00Z");
-  return Number.isNaN(date.valueOf()) ? value : shortDate.format(date);
-}
-
 const metrics = [
   { key: "totalInvoiced", label: "Total Invoiced", tone: "lavender", icon: "invoice", hint: "Issued in the selected period" },
   { key: "totalPaid", label: "Total Paid", tone: "mint", icon: "paid", hint: "Paid on invoices from this period" },
@@ -50,7 +39,7 @@ export function DashboardMetrics({ summary }: { summary: DashboardSummary }) {
       {metrics.map(({ key, label, tone, icon, hint }) => (
         <div className={styles.metric} data-tone={tone} key={key}>
           <dt className={styles.metricLabel}><span className={styles.iconTile}><DashboardIcon name={icon} /></span>{label}</dt>
-          <dd className={styles.metricValue}>{money(summary[key], summary.currency)}</dd>
+          <dd className={styles.metricValue}>{formatMoney(summary[key], summary.currency)}</dd>
           <dd className={styles.metricHint}>{hint}</dd>
         </div>
       ))}
@@ -65,7 +54,7 @@ export function DashboardAttention({ summary }: { summary: DashboardSummary }) {
       <span className={styles.attentionIcon}><DashboardIcon name={overdue ? "attention" : "paid"} /></span>
       <div className={styles.attentionCopy}>
         <h2 id="dashboard-attention" className={styles.sectionTitle}>Needs attention</h2>
-        <p>{overdue ? money(summary.overdue, summary.currency) + " overdue today." : "You have no overdue balance."}</p>
+        <p>{overdue ? formatMoney(summary.overdue, summary.currency) + " overdue today." : "You have no overdue balance."}</p>
       </div>
       {overdue ? (
         <Link className={"workspace-button-secondary " + styles.attentionAction} href="/reports/overdue">
@@ -111,8 +100,8 @@ function InvoiceRow({ invoice }: { invoice: DashboardRecentInvoice }) {
       <InvoiceCell column="customer">{invoice.customerName || "No customer name"}</InvoiceCell>
       <InvoiceCell column="issued"><time dateTime={invoice.issueDate}>{formatDate(invoice.issueDate)}</time></InvoiceCell>
       <InvoiceCell column="due"><time dateTime={invoice.dueDate}>{formatDate(invoice.dueDate)}</time></InvoiceCell>
-      <InvoiceCell column="amount">{money(invoice.totalAmount, invoice.currency)}</InvoiceCell>
-      <InvoiceCell column="balance">{money(invoice.amountDue, invoice.currency)}</InvoiceCell>
+      <InvoiceCell column="amount">{formatMoney(invoice.totalAmount, invoice.currency)}</InvoiceCell>
+      <InvoiceCell column="balance">{invoice.status === "Cancelled" ? "—" : formatMoney(invoice.amountDue, invoice.currency)}</InvoiceCell>
       <InvoiceCell column="status">
         <StatusBadge tone={toneForInvoiceStatus(invoice.status)} label={invoice.status === "PartiallyPaid" ? "Partially paid" : invoice.status} />
       </InvoiceCell>

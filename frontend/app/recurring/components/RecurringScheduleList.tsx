@@ -10,6 +10,7 @@ import {
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import type { Customer } from "../../lib/customers";
 import { customerDisplayName } from "../../invoice/create/lib/customerPicker";
+import { formatDate } from "../../lib/format";
 
 interface RecurringScheduleListProps {
   businessId: string;
@@ -102,15 +103,15 @@ export function RecurringScheduleList({
             <div className="record-card-body record-facts">
               <div>
                 <p className="record-fact-label">Start Date</p>
-                <p className="record-fact-value">{schedule.startDate}</p>
+                <p className="record-fact-value">{formatDate(schedule.startDate)}</p>
               </div>
               <div>
                 <p className="record-fact-label">End Date</p>
-                <p className="record-fact-value">{schedule.endDate || "None"}</p>
+                <p className="record-fact-value">{schedule.endDate ? formatDate(schedule.endDate) : "None"}</p>
               </div>
               <div>
                 <p className="record-fact-label">Next Run</p>
-                <p className="record-fact-value">{schedule.nextRunDate}</p>
+                <p className="record-fact-value">{formatDate(schedule.nextRunDate)}</p>
               </div>
               <div>
                 <p className="record-fact-label">Auto Send</p>

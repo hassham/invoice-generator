@@ -1,5 +1,6 @@
 using InvoiceApp.Application.Audit;
 using InvoiceApp.Application.Exceptions;
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Application.Payments;
 using InvoiceApp.Domain.Invoicing;
@@ -42,7 +43,7 @@ public sealed class PaymentService(ApplicationDbContext dbContext, IAuditLogServ
         // supporting a partial-overpayment credit.
         if (request.Amount > invoice.AmountDue)
         {
-            throw new ValidationException($"Amount cannot exceed the outstanding balance of {invoice.AmountDue:0.00}.");
+            throw new ValidationException($"Amount cannot exceed the outstanding balance of {DisplayFormat.Money(invoice.AmountDue, invoice.Currency)}.");
         }
 
         var payment = new Payment
@@ -156,7 +157,7 @@ public sealed class PaymentService(ApplicationDbContext dbContext, IAuditLogServ
         invoice.InvoiceNumber,
         // Mirrors InvoiceService.ToDto: Overdue is a computed condition never written to the
         // stored Status column (InvoiceStatusRules).
-        InvoiceStatusRules.DetermineEffectiveStatus(invoice.Status, invoice.DueDate, invoice.AmountDue, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date)),
+        InvoiceStatusRules.DetermineEffectiveStatus(invoice.Status, invoice.DueDate, invoice.AmountDue, invoice.IssuedAt, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date)),
         invoice.IssueDate,
         invoice.DueDate,
         invoice.Currency,

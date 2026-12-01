@@ -1,3 +1,4 @@
+using InvoiceApp.Application.Exceptions;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Infrastructure.Businesses;
@@ -20,7 +21,8 @@ public sealed class ReminderRuleService(ApplicationDbContext dbContext) : IRemin
             throw new InvalidOperationException("Business not found or access denied.");
 
         var rules = await dbContext.ReminderRules
-            .Where(r => r.BusinessId == businessId && r.IsActive)
+            // Switched-off rules are listed too, so they can be switched back on.
+            .Where(r => r.BusinessId == businessId)
             .OrderBy(r => r.TriggerType).ThenBy(r => r.TriggerValue)
             .ToListAsync(cancellationToken);
 
@@ -78,9 +80,16 @@ public sealed class ReminderRuleService(ApplicationDbContext dbContext) : IRemin
     }
 
     public async Task<List<ReminderRuleDto>> InitializeDefaultRulesAsync(
+        Guid userId,
         Guid businessId,
         CancellationToken cancellationToken)
     {
+        var accessible = await dbContext.AccessibleBusinesses(userId)
+            .AnyAsync(b => b.Id == businessId, cancellationToken);
+
+        if (!accessible)
+            throw new NotFoundException("Business not found.");
+
         var existingRules = await dbContext.ReminderRules
             .Where(r => r.BusinessId == businessId)
             .CountAsync(cancellationToken);

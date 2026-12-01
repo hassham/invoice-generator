@@ -31,16 +31,9 @@ import { buildEstimateSavePayload, getEstimate, toEditableEstimate, updateEstima
 import { SendEstimateEmailDialog } from "./SendEstimateEmailDialog";
 import { EstimateEmailHistorySection } from "./EstimateEmailHistorySection";
 import { ConvertToInvoiceDialog } from "./ConvertToInvoiceDialog";
+import { formatDateTime, formatMoney } from "../../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
-
-function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString();
-}
 
 interface EstimateDetailProps {
   estimateId: string;
@@ -362,9 +355,9 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
             <WorkspaceMetrics
               label="Estimate totals"
               metrics={[
-                { label: "Subtotal", value: formatCurrency(detail.subtotal, detail.currency), tone: "lavender" },
-                { label: "Tax", value: formatCurrency(detail.taxAmount, detail.currency), tone: "paper" },
-                { label: "Total", value: formatCurrency(detail.totalAmount, detail.currency), tone: "peach" },
+                { label: "Subtotal", value: formatMoney(detail.subtotal, detail.currency), tone: "lavender" },
+                { label: "Tax", value: formatMoney(detail.taxAmount, detail.currency), tone: "paper" },
+                { label: "Total", value: formatMoney(detail.totalAmount, detail.currency), tone: "peach" },
               ]}
             />
           </>

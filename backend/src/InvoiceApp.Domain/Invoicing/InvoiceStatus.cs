@@ -1,9 +1,9 @@
 namespace InvoiceApp.Domain.Invoicing;
 
 /// <summary>
-/// IG-315: Draft means unpaid, not "never issued". Whether an invoice was ever issued to the
-/// customer is recorded by Invoice.IssuedAt, because a sent-but-unpaid invoice has the same status
-/// as one that was never sent. Sent and Viewed were removed: nothing ever assigned them.
+/// The stored status of an unpaid invoice is Draft whether or not it was sent: Invoice.IssuedAt
+/// records that (IG-315). Sent and Overdue are computed from the stored values when an invoice is
+/// read (InvoiceStatusRules) and are never written to the Status column.
 /// </summary>
 public enum InvoiceStatus
 {
@@ -12,4 +12,5 @@ public enum InvoiceStatus
     Paid,
     Overdue,
     Cancelled,
+    Sent,
 }

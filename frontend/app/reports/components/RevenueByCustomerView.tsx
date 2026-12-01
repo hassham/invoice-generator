@@ -10,6 +10,7 @@ import {
 import { t } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
 import { WorkspaceCollection, WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatMoney } from "../../lib/format";
 
 export function RevenueByCustomerView() {
   const [customers, setCustomers] = useState<RevenueByCustomer[]>([]);
@@ -34,13 +35,6 @@ export function RevenueByCustomerView() {
 
     loadReport();
   }, []);
-
-  const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(amount);
-  };
 
   const totalRevenue = customers.reduce((sum, c) => sum + c.revenue, 0);
 
@@ -106,12 +100,12 @@ export function RevenueByCustomerView() {
           rowKey={(customer) => customer.customerId}
           columns={[
             { key: "customer", label: t("reports.column.customer"), render: (customer) => customer.customerName },
-            { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (customer) => formatCurrency(customer.revenue, customer.currency) },
+            { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (customer) => formatMoney(customer.revenue, customer.currency) },
           ]}
           footer={
             <div className="flex flex-wrap justify-between gap-3 font-bold text-ink">
               <span>{t("reports.byCustomer.total")}</span>
-              <span className="font-mono text-lg tabular-nums">{formatCurrency(totalRevenue, customers[0]?.currency || "USD")}</span>
+              <span className="font-mono text-lg tabular-nums">{formatMoney(totalRevenue, customers[0]?.currency ?? "")}</span>
             </div>
           }
         />

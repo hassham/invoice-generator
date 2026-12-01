@@ -109,7 +109,8 @@ public sealed class ReminderTestHarness : IDisposable
         Guid customerId,
         int dueInDays,
         InvoiceStatus status = InvoiceStatus.Draft,
-        string invoiceNumber = "INV-1")
+        string invoiceNumber = "INV-1",
+        bool issued = true)
     {
         await using var db = NewDbContext();
 
@@ -121,6 +122,7 @@ public sealed class ReminderTestHarness : IDisposable
             CustomerId = customerId,
             InvoiceNumber = invoiceNumber,
             Status = status,
+            IssuedAt = issued ? DateTimeOffset.UtcNow.AddDays(-30) : null,
             IssueDate = today.AddDays(-30),
             DueDate = today.AddDays(dueInDays),
             Currency = "AUD",
@@ -173,7 +175,8 @@ public sealed class ReminderTestHarness : IDisposable
     public async Task SeedDefaultRulesAsync(Guid businessId)
     {
         await using var db = NewDbContext();
-        await new ReminderRuleService(db).InitializeDefaultRulesAsync(businessId, CancellationToken.None);
+        var ownerId = (await db.Businesses.SingleAsync(b => b.Id == businessId)).UserId;
+        await new ReminderRuleService(db).InitializeDefaultRulesAsync(ownerId, businessId, CancellationToken.None);
     }
 
     public async Task SetInvoiceStatusAsync(Guid invoiceId, InvoiceStatus status)

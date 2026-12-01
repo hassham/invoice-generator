@@ -3,6 +3,7 @@ import type { CatalogItem } from "../../../lib/items";
 import { computeLineTotals, TAX_RATE_PRESETS, UNIT_OPTIONS, type LineItem, type LineItemErrors } from "../lib/lineItems";
 import { ItemPicker } from "./ItemPicker";
 import styles from "./InvoiceCreation.module.css";
+import { formatAmount } from "../../../lib/format";
 
 interface LineItemRowProps {
   item: LineItem;
@@ -21,10 +22,6 @@ interface LineItemRowProps {
   onMoveDown: (id: string) => void;
   onDuplicate: (id: string) => void;
   onRemove: (id: string) => void;
-}
-
-function formatCurrency(amount: number): string {
-  return amount.toFixed(2);
 }
 
 /**
@@ -314,7 +311,7 @@ export function LineItemRow({
       </div>
 
       <p hidden={simpleLine} className="mt-3 text-right text-sm font-semibold text-ink">
-        Line Total: {formatCurrency(totals.lineTotal)}
+        Line Total: {formatAmount(totals.lineTotal)}
       </p>
     </div>
   );

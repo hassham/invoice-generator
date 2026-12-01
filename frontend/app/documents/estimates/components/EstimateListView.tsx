@@ -7,12 +7,9 @@ import { StatusBadge, toneForInvoiceStatus } from "../../../components/ui/Status
 import {
   WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRecordName, WorkspaceRowLink, WorkspaceState,
 } from "../../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
 
 /**
  * IG-220: deliberately minimal for this first Story - no search/status filter/sort UI yet
@@ -72,8 +69,8 @@ export function EstimateListView() {
             { key: "number", label: "Estimate", render: (item) => <WorkspaceRecordName area="estimate"><Link href={`/documents/estimates/${item.id}`} className="font-mono text-[.8125rem] underline-offset-4 hover:underline">{item.estimateNumber}</Link></WorkspaceRecordName> },
             { key: "customer", label: "Customer", render: (item) => item.customerName },
             { key: "status", label: "Status", render: (item) => <StatusBadge tone={toneForInvoiceStatus(item.status)} label={item.status} /> },
-            { key: "issued", label: "Issue date", render: (item) => item.issueDate },
-            { key: "total", label: "Total", align: "end", render: (item) => formatCurrency(item.totalAmount, item.currency) },
+            { key: "issued", label: "Issue date", render: (item) => formatDate(item.issueDate) },
+            { key: "total", label: "Total", align: "end", render: (item) => formatMoney(item.totalAmount, item.currency) },
             {
               key: "actions", label: "Actions", align: "end", render: (item) => (
                 <WorkspaceRowLink href={`/documents/estimates/${item.id}`}>

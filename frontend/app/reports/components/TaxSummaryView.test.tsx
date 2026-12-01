@@ -61,8 +61,8 @@ describe("TaxSummaryView", () => {
     await waitFor(() => {
       expect(screen.getByText("10.00%")).toBeInTheDocument();
       expect(screen.getByText("5.00%")).toBeInTheDocument();
-      expect(screen.getByText("A$15,000.00")).toBeInTheDocument();
-      expect(screen.getByText("A$1,500.00")).toBeInTheDocument();
+      expect(screen.getByText("AUD 15,000.00")).toBeInTheDocument();
+      expect(screen.getByText("AUD 1,500.00")).toBeInTheDocument();
     });
   });
 

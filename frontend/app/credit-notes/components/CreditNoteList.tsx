@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { CreditNote, deleteCreditNote, downloadCreditNotePdf } from "../../lib/creditNotes";
 import { WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../lib/format";
 
 interface CreditNoteListProps {
   businessId: string;
@@ -47,14 +48,6 @@ export function CreditNoteList({
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  };
-
   if (creditNotes.length === 0) {
     return <WorkspaceState area="credit" kind="empty">No credit notes yet</WorkspaceState>;
   }
@@ -74,7 +67,7 @@ export function CreditNoteList({
               </div>
               <div className="record-card-amount">
                 <p>
-                  {note.amount.toFixed(2)} {note.currency}
+                  {formatMoney(note.amount, note.currency)}
                 </p>
                 <p>{formatDate(note.issueDate)}</p>
               </div>

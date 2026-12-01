@@ -6,6 +6,7 @@ import type { InvoiceTotalsResult } from "../lib/invoiceTotals";
 import { computeLineTotals, type LineItem } from "../lib/lineItems";
 import { hasAnyPaymentInstructionContent, PAYMENT_INSTRUCTION_FIELDS, type SupportingContentValues } from "../lib/supportingContent";
 import type { TemplateCustomization } from "../lib/templateCustomization";
+import { formatAmount, formatDate, formatMoney } from "../../../lib/format";
 
 interface InvoicePreviewProps {
   templateCode?: string;
@@ -22,10 +23,6 @@ interface InvoicePreviewProps {
   /** Estimates share this preview; both default to the invoice wording. */
   documentName?: string;
   dueDateLabel?: string;
-}
-
-function formatCurrency(amount: number): string {
-  return amount.toFixed(2);
 }
 
 /**
@@ -104,9 +101,9 @@ export function InvoicePreview({
 
       <dl className={`${styles.dates} mt-6 grid grid-cols-2 gap-x-4 gap-y-1 text-sm`}>
         <dt className="text-muted">Issue date</dt>
-        <dd className="text-ink">{header.issueDate || "—"}</dd>
+        <dd className="text-ink">{header.issueDate ? formatDate(header.issueDate) : "—"}</dd>
         <dt className="text-muted">{dueDateLabel}</dt>
-        <dd className="text-ink">{header.dueDate || "—"}</dd>
+        <dd className="text-ink">{header.dueDate ? formatDate(header.dueDate) : "—"}</dd>
         {header.reference.trim() ? (
           <>
             <dt className="text-muted">Reference</dt>
@@ -145,8 +142,8 @@ export function InvoicePreview({
                 <tr key={item.id} className="border-t border-border">
                   <td className="break-words px-1 py-2 text-ink sm:px-2">{item.description.trim() || "—"}</td>
                   <td className="px-1 py-2 text-right tabular-nums text-ink sm:px-2">{item.quantity || "—"}</td>
-                  <td className="px-1 py-2 text-right tabular-nums text-ink sm:px-2">{formatCurrency(Number.parseFloat(item.unitPrice) || 0)}</td>
-                  <td className="px-1 py-2 text-right tabular-nums text-ink sm:px-2">{formatCurrency(computeLineTotals(item).lineTotal)}</td>
+                  <td className="px-1 py-2 text-right tabular-nums text-ink sm:px-2">{formatAmount(Number.parseFloat(item.unitPrice) || 0)}</td>
+                  <td className="px-1 py-2 text-right tabular-nums text-ink sm:px-2">{formatAmount(computeLineTotals(item).lineTotal)}</td>
                 </tr>
               ))}
             </tbody>
@@ -155,23 +152,23 @@ export function InvoicePreview({
         <dl className={`${styles.totals} ml-auto mt-4 grid max-w-xs grid-cols-[1fr_auto] gap-x-3 gap-y-1 rounded-md bg-canvas p-2 text-sm sm:p-3`}>
           <dt className="text-muted">Subtotal</dt>
           <dd className="text-right text-ink">
-            {currency} {formatCurrency(totals.subtotal)}
+            {formatMoney(totals.subtotal, currency)}
           </dd>
           {totals.discountAmount > 0 ? (
             <>
               <dt className="text-muted">Discount</dt>
               <dd className="text-right text-ink">
-                -{currency} {formatCurrency(totals.discountAmount)}
+                {formatMoney(-totals.discountAmount, currency)}
               </dd>
             </>
           ) : null}
           <dt className="text-muted">Tax</dt>
           <dd className="text-right text-ink">
-            {currency} {formatCurrency(totals.taxAmount)}
+            {formatMoney(totals.taxAmount, currency)}
           </dd>
           <dt className="border-t border-border pt-2 font-semibold text-ink">Total</dt>
           <dd className="border-t border-border pt-2 text-right font-semibold tabular-nums text-ink">
-            {currency} {formatCurrency(totals.totalAmount)}
+            {formatMoney(totals.totalAmount, currency)}
           </dd>
         </dl>
       </div>

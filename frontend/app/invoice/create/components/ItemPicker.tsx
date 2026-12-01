@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import type { CatalogItem } from "../../../lib/items";
 import { filterCatalogItems, MIN_SEARCH_LENGTH } from "../lib/itemPicker";
+import { formatAmount } from "../../../lib/format";
 
 interface ItemPickerProps {
   id: string;
@@ -78,7 +79,7 @@ export function ItemPicker({ id, items, onSelect }: ItemPickerProps) {
                     className="block w-full px-3 py-2 text-left text-sm hover:bg-canvas"
                   >
                     <span className="font-medium text-ink">{item.name}</span>
-                    <span className="ml-2 text-muted">{item.unitPrice.toFixed(2)}</span>
+                    <span className="ml-2 text-muted">{formatAmount(item.unitPrice)}</span>
                     {item.unit ? <span className="ml-2 text-muted">{item.unit}</span> : null}
                   </button>
                 </li>

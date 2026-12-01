@@ -101,6 +101,24 @@ describe("InvoiceListView", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent("Your session has expired. Please sign in again.");
   });
 
+  it("shows no amount due for a cancelled invoice", async () => {
+    mockedListInvoices.mockResolvedValue({ items: [{ ...sampleItem, status: "Cancelled" }], page: 1, pageSize: 25, totalCount: 1 });
+
+    render(<InvoiceListView />);
+
+    await screen.findByText("INV-0001");
+    // The total is listed once; the amount due column holds a dash.
+    expect(screen.getAllByText("AUD 220.00")).toHaveLength(1);
+  });
+
+  it("offers Sent as a status filter", async () => {
+    mockedListInvoices.mockResolvedValue({ items: [], page: 1, pageSize: 25, totalCount: 0 });
+
+    render(<InvoiceListView />);
+
+    expect(await screen.findByRole("option", { name: "Sent" })).toBeInTheDocument();
+  });
+
   it("renders the loaded invoices with their summary fields and a View link", async () => {
     mockedListInvoices.mockResolvedValue({ items: [sampleItem], page: 1, pageSize: 25, totalCount: 1 });
 

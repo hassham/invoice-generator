@@ -10,6 +10,7 @@ import {
 import { t, type MessageKey } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
 import { WorkspaceCollection, WorkspaceHeading, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatMoney, formatPeriod } from "../../lib/format";
 
 const periodLabelKeys: Record<"month" | "quarter" | "year", MessageKey> = {
   month: "reports.revenue.byMonth",
@@ -109,13 +110,6 @@ export function RevenueReportView() {
     return <WorkspaceState area="report" kind="empty">{t("reports.revenue.noData")}</WorkspaceState>;
   }
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: report.currency,
-    }).format(amount);
-  };
-
   return (
     <div>
       <WorkspaceHeading
@@ -148,8 +142,8 @@ export function RevenueReportView() {
         rows={report.periods}
         rowKey={(period) => period.period}
         columns={[
-          { key: "period", label: t("reports.column.period"), render: (period) => period.period },
-          { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (period) => formatCurrency(period.revenue) },
+          { key: "period", label: t("reports.column.period"), render: (period) => formatPeriod(period.period) },
+          { key: "revenue", label: t("reports.column.revenue"), align: "end", render: (period) => formatMoney(period.revenue, report.currency) },
         ]}
       />
 

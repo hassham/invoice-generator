@@ -51,7 +51,7 @@ export function StatusBadge({ tone, label, className }: { tone: InvoiceStatusTon
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 font-sans text-xs font-semibold",
+        "inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 font-sans text-xs font-semibold",
         tones[tone],
         className,
       )}

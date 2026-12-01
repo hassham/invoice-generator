@@ -65,6 +65,28 @@ describe("HostedInvoiceView", () => {
     expect(screen.getByText("Draft")).toBeInTheDocument();
   });
 
+  it("shows no amount due on a cancelled invoice", async () => {
+    mockedGetHostedInvoice.mockResolvedValue({ ...SAMPLE, status: "Cancelled" });
+    render(<HostedInvoiceView token="qk6XMgWUVz9KbfJP" />);
+
+    expect(await screen.findByText("Cancelled")).toBeInTheDocument();
+    expect(screen.queryByText(/amount due/i)).not.toBeInTheDocument();
+    // The total stays: it is what the document was for.
+    expect(screen.getAllByText("AUD 220.00")).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Pay Now" })).not.toBeInTheDocument();
+  });
+
+  it("writes dates and large amounts the same way as the rest of the app", async () => {
+    mockedGetHostedInvoice.mockResolvedValue({ ...SAMPLE, status: "Sent", totalAmount: 12345.5, amountDue: 2387 });
+    render(<HostedInvoiceView token="qk6XMgWUVz9KbfJP" />);
+
+    expect(await screen.findByText("1 Sep 2026")).toBeInTheDocument();
+    expect(screen.getByText("15 Sep 2026")).toBeInTheDocument();
+    expect(screen.getByText("AUD 12,345.50")).toBeInTheDocument();
+    expect(screen.getByText("AUD 2,387.00")).toBeInTheDocument();
+    expect(screen.getByText("Sent")).toBeInTheDocument();
+  });
+
   it("links Download PDF to the token's PDF endpoint", async () => {
     mockedGetHostedInvoice.mockResolvedValue(SAMPLE);
     render(<HostedInvoiceView token="qk6XMgWUVz9KbfJP" />);

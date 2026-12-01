@@ -11,12 +11,9 @@ import {
 import {
   WorkspaceCollection, WorkspaceHeading, WorkspaceMetrics, WorkspacePanel, WorkspaceState,
 } from "../../../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
 
 /**
  * IG-236/IG-292: leads with an explicit "Purchase Order" document type rather than relying on the
@@ -89,12 +86,12 @@ export function PurchaseOrderDetail({ purchaseOrderId }: { purchaseOrderId: stri
     }
   };
 
-  const money = (amount: number) => formatCurrency(amount, purchaseOrder.currency);
+  const money = (amount: number) => formatMoney(amount, purchaseOrder.currency);
   const facts = [
     ["Supplier", purchaseOrder.supplierName],
     ["Ordered by", purchaseOrder.businessName],
-    ["Issue date", purchaseOrder.issueDate],
-    ["Required by", purchaseOrder.dueDate],
+    ["Issue date", formatDate(purchaseOrder.issueDate)],
+    ["Required by", formatDate(purchaseOrder.dueDate)],
     ...(purchaseOrder.reference ? [["Reference", purchaseOrder.reference]] : []),
   ];
   const written = [

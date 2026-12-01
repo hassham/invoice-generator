@@ -2,6 +2,7 @@ using System.Text.Json;
 using InvoiceApp.Application.Audit;
 using InvoiceApp.Application.Documents;
 using InvoiceApp.Application.Exceptions;
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Businesses;
 using InvoiceApp.Domain.Invoicing;
@@ -89,7 +90,7 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
         if (calculation.TotalAmount < invoice.AmountPaid)
         {
             throw new ValidationException(
-                $"The total cannot be less than the {invoice.AmountPaid:0.00} already paid. Remove a payment first.");
+                $"The total cannot be less than the {DisplayFormat.Money(invoice.AmountPaid, invoice.Currency)} already paid. Remove a payment first.");
         }
 
         invoice.InvoiceNumber = trimmedInvoiceNumber;
@@ -509,7 +510,9 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
                 EffectiveStatus = invoice.Status != InvoiceStatus.Paid && invoice.Status != InvoiceStatus.Cancelled
                     && invoice.DueDate < today && invoice.AmountDue > 0
                         ? InvoiceStatus.Overdue
-                        : invoice.Status,
+                        : invoice.Status == InvoiceStatus.Draft && invoice.IssuedAt != null
+                            ? InvoiceStatus.Sent
+                            : invoice.Status,
             };
 
         if (!string.IsNullOrWhiteSpace(query.Search))
@@ -737,7 +740,7 @@ public sealed class InvoiceService(ApplicationDbContext dbContext, IAuditLogServ
     private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static InvoiceStatus EffectiveStatus(Invoice invoice) => InvoiceStatusRules.DetermineEffectiveStatus(
-        invoice.Status, invoice.DueDate, invoice.AmountDue, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date));
+        invoice.Status, invoice.DueDate, invoice.AmountDue, invoice.IssuedAt, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date));
 
     private static InvoiceDto ToDto(Invoice invoice) => new(
         invoice.Id,

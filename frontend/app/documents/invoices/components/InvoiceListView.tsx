@@ -1,6 +1,5 @@
 "use client";
 
-import { formatDate } from "../../../dashboard/components/DashboardPresentation";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { computePeriodRange, PERIOD_PRESET_LABELS, type PeriodPreset } from "../../../dashboard/lib/period";
@@ -17,6 +16,7 @@ import {
   type InvoiceSortOption,
   type InvoiceStatusFilter,
 } from "../../../lib/invoiceList";
+import { formatDate, formatMoney } from "../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
 
@@ -25,10 +25,6 @@ const DEFAULT_PAGE_SIZE = 25;
 const DATE_PRESETS = ["All", "ThisMonth", "LastMonth", "ThisQuarter", "ThisYear", "Custom"] as const;
 type DatePreset = (typeof DATE_PRESETS)[number];
 const DEFAULT_SORT: InvoiceSortOption = "Newest";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
 
 function parsePositiveInt(value: string | null, fallback: number): number {
   const parsed = value !== null ? Number.parseInt(value, 10) : NaN;
@@ -201,7 +197,7 @@ export function InvoiceListView() {
               <option value="">All statuses</option>
               {INVOICE_STATUS_FILTER_OPTIONS.map((option) => (
                 <option key={option} value={option}>
-                  {option}
+                  {option === "PartiallyPaid" ? "Partially paid" : option}
                 </option>
               ))}
             </select>
@@ -325,8 +321,8 @@ export function InvoiceListView() {
             { key: "customer", label: "Customer", render: (invoice) => invoice.customerName || "-" },
             { key: "issue", label: "Issue Date", render: (invoice) => <time dateTime={invoice.issueDate}>{formatDate(invoice.issueDate)}</time> },
             { key: "due", label: "Due Date", render: (invoice) => <time dateTime={invoice.dueDate}>{formatDate(invoice.dueDate)}</time> },
-            { key: "amount", label: "Amount", align: "end", render: (invoice) => formatCurrency(invoice.totalAmount, invoice.currency) },
-            { key: "due-amount", label: "Amount Due", align: "end", render: (invoice) => formatCurrency(invoice.amountDue, invoice.currency) },
+            { key: "amount", label: "Amount", align: "end", render: (invoice) => formatMoney(invoice.totalAmount, invoice.currency) },
+            { key: "due-amount", label: "Amount Due", align: "end", render: (invoice) => invoice.status === "Cancelled" ? "—" : formatMoney(invoice.amountDue, invoice.currency) },
             { key: "status", label: "Status", render: (invoice) => <StatusBadge tone={toneForInvoiceStatus(invoice.status)} label={invoice.status === "PartiallyPaid" ? "Partially paid" : invoice.status} /> },
             { key: "actions", label: "Actions", render: (invoice) => <WorkspaceRowLink href={"/documents/invoices/" + invoice.id}>View</WorkspaceRowLink> },
           ]}

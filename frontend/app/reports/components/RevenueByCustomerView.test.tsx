@@ -36,9 +36,9 @@ describe("RevenueByCustomerView", () => {
       expect(screen.getByText("Silent Inc")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("$5,000.00")).toBeInTheDocument();
-    expect(screen.getByText("$3,500.00")).toBeInTheDocument();
-    expect(screen.getByText("$0.00")).toBeInTheDocument(); // Silent Inc revenue
+    expect(screen.getByText("USD 5,000.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 3,500.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 0.00")).toBeInTheDocument(); // Silent Inc revenue
   });
 
   it("displays total revenue sum", async () => {
@@ -53,7 +53,7 @@ describe("RevenueByCustomerView", () => {
 
     await waitFor(() => {
       expect(screen.getByText("Total Revenue")).toBeInTheDocument();
-      expect(screen.getByText("A$3,000.00")).toBeInTheDocument();
+      expect(screen.getByText("AUD 3,000.00")).toBeInTheDocument();
     });
   });
 
@@ -92,9 +92,9 @@ describe("RevenueByCustomerView", () => {
       expect(screen.getByText("High Revenue")).toBeInTheDocument();
       expect(screen.getByText("Mid Revenue")).toBeInTheDocument();
       expect(screen.getByText("Low Revenue")).toBeInTheDocument();
-      expect(screen.getByText("$5,000.00")).toBeInTheDocument();
-      expect(screen.getByText("$2,000.00")).toBeInTheDocument();
-      expect(screen.getByText("$100.00")).toBeInTheDocument();
+      expect(screen.getByText("USD 5,000.00")).toBeInTheDocument();
+      expect(screen.getByText("USD 2,000.00")).toBeInTheDocument();
+      expect(screen.getByText("USD 100.00")).toBeInTheDocument();
     });
   });
 });

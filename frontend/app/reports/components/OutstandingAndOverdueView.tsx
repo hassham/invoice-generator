@@ -14,6 +14,7 @@ import {
 import { t, type MessageKey } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
 import { WorkspaceCollection, WorkspaceHeading, WorkspaceRowLink, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../lib/format";
 
 type ReportType = "outstanding" | "overdue";
 
@@ -80,18 +81,6 @@ export function OutstandingAndOverdueView({ type }: Props) {
 
     loadReport();
   }, [type]);
-
-  const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(amount);
-  };
-
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString + "T00:00:00Z");
-    return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
-  };
 
   const handleExport = async () => {
     try {
@@ -163,7 +152,7 @@ export function OutstandingAndOverdueView({ type }: Props) {
             { key: "invoice", label: t("reports.column.invoice"), render: (invoice) => <span className="font-mono text-[.8125rem] font-bold">{invoice.invoiceNumber}</span> },
             { key: "customer", label: t("reports.column.customer"), render: (invoice) => invoice.customerName },
             { key: "due", label: t("reports.column.dueDate"), render: (invoice) => formatDate(invoice.dueDate) },
-            { key: "amount", label: t("reports.column.amountDue"), align: "end", render: (invoice) => formatCurrency(invoice.amountDue, invoice.currency) },
+            { key: "amount", label: t("reports.column.amountDue"), align: "end", render: (invoice) => formatMoney(invoice.amountDue, invoice.currency) },
             {
               key: "action", label: t("reports.column.action"), align: "end", render: (invoice) => (
                 <WorkspaceRowLink href={`/documents/invoices/${invoice.id}`}>{t("reports.action.view")}</WorkspaceRowLink>

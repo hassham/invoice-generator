@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getInvoiceEmailHistory, type InvoiceEmailLog } from "../../../../lib/invoiceEmail";
-
-function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString();
-}
+import { formatDateTime } from "../../../../lib/format";
 
 interface InvoiceEmailHistorySectionProps {
   invoiceId: string;

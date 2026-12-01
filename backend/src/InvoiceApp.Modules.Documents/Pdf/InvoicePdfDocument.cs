@@ -1,4 +1,5 @@
 using InvoiceApp.Application.Documents;
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Invoicing;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -148,12 +149,12 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
 
                 column.Item().PaddingTop(8).Row(row =>
                 {
-                    row.RelativeItem().Text($"Issue date: {request.IssueDate:d MMM yyyy}");
+                    row.RelativeItem().Text($"Issue date: {DisplayFormat.Date(request.IssueDate)}");
                     // IG-308: omitted entirely for document types that have no due date, rather
                     // than printed with a stand-in value.
                     if (request.ShowDueDate)
                     {
-                        row.RelativeItem().Text($"Due date: {request.DueDate:d MMM yyyy}");
+                        row.RelativeItem().Text($"Due date: {DisplayFormat.Date(request.DueDate)}");
                     }
                 });
 
@@ -195,8 +196,8 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                         var lineResult = totals.Items[i];
                         table.Cell().Element(TableBodyCell).Text(item.Description);
                         table.Cell().Element(TableBodyCell).AlignRight().Text(item.Quantity.ToString("0.####"));
-                        table.Cell().Element(TableBodyCell).AlignRight().Text(item.UnitPrice.ToString("0.00"));
-                        table.Cell().Element(TableBodyCell).AlignRight().Text(lineResult.LineTotal.ToString("0.00"));
+                        table.Cell().Element(TableBodyCell).AlignRight().Text(DisplayFormat.Amount(item.UnitPrice));
+                        table.Cell().Element(TableBodyCell).AlignRight().Text(DisplayFormat.Amount(lineResult.LineTotal));
                     }
                 });
 
@@ -260,13 +261,13 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                         });
                     }
 
-                    TotalRow("Subtotal", $"{request.Currency} {totals.Subtotal:0.00}");
+                    TotalRow("Subtotal", DisplayFormat.Money(totals.Subtotal, request.Currency));
                     if (totals.DiscountAmount > 0)
                     {
-                        TotalRow("Discount", $"-{request.Currency} {totals.DiscountAmount:0.00}");
+                        TotalRow("Discount", DisplayFormat.Money(-totals.DiscountAmount, request.Currency));
                     }
-                    TotalRow("Tax", $"{request.Currency} {totals.TaxAmount:0.00}");
-                    TotalRow("Total", $"{request.Currency} {totals.TotalAmount:0.00}", emphasis: true);
+                    TotalRow("Tax", DisplayFormat.Money(totals.TaxAmount, request.Currency));
+                    TotalRow("Total", DisplayFormat.Money(totals.TotalAmount, request.Currency), emphasis: true);
                 });
 
                 // FSD/IG-122: optional sections only render when they have content.

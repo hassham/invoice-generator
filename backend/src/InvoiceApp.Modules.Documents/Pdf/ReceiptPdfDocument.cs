@@ -1,4 +1,5 @@
 using InvoiceApp.Application.Documents;
+using InvoiceApp.Application.Formatting;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
 using QuestPDF.Infrastructure;
@@ -52,13 +53,13 @@ public sealed class ReceiptPdfDocument(ReceiptPdfRequest request) : IDocument
                     row.RelativeItem().Column(c =>
                     {
                         c.Item().Text("Receipt Date").SemiBold().FontSize(9).FontColor("#6b7280");
-                        c.Item().Text(request.IssueDate.ToString("dd MMM yyyy"));
+                        c.Item().Text(DisplayFormat.Date(request.IssueDate));
                     });
 
                     row.RelativeItem().Column(c =>
                     {
                         c.Item().Text("Payment Date").SemiBold().FontSize(9).FontColor("#6b7280");
-                        c.Item().Text(request.PaymentDate.ToString("dd MMM yyyy"));
+                        c.Item().Text(DisplayFormat.Date(request.PaymentDate));
                     });
 
                     row.RelativeItem().Column(c =>
@@ -86,7 +87,7 @@ public sealed class ReceiptPdfDocument(ReceiptPdfRequest request) : IDocument
 
                         row.ConstantItem(120).AlignRight().Column(value =>
                         {
-                            value.Item().Text($"{request.Currency} {request.Amount:0.00}")
+                            value.Item().Text(DisplayFormat.Money(request.Amount, request.Currency))
                                 .SemiBold().FontSize(14).FontColor("#0f172a");
                         });
                     });
@@ -102,7 +103,7 @@ public sealed class ReceiptPdfDocument(ReceiptPdfRequest request) : IDocument
                 });
             });
 
-            page.Footer().AlignCenter().Text($"Receipt {request.ReceiptNumber} - Generated on {DateTime.Now:dd MMM yyyy HH:mm}")
+            page.Footer().AlignCenter().Text($"Receipt {request.ReceiptNumber} - Generated on {DisplayFormat.Date(DateOnly.FromDateTime(DateTime.Now))}, {DateTime.Now:HH:mm}")
                 .FontSize(8).FontColor("#9ca3af");
         });
     }

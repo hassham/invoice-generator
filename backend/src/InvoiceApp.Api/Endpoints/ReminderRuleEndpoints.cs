@@ -86,24 +86,8 @@ public static class ReminderRuleEndpoints
     {
         var userId = Guid.Parse(user.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
-        try
-        {
-            // Verify business ownership
-            await reminderService.GetAsync(userId, businessId, Guid.NewGuid(), cancellationToken);
-        }
-        catch (InvalidOperationException ex) when (ex.Message.Contains("not found"))
-        {
-            return Results.Unauthorized();
-        }
-
-        try
-        {
-            var rules = await reminderService.InitializeDefaultRulesAsync(businessId, cancellationToken);
-            return Results.Created($"/api/v1/businesses/{businessId}/reminder-rules", rules);
-        }
-        catch (InvalidOperationException)
-        {
-            return Results.BadRequest(new { detail = "Could not initialize default rules" });
-        }
+        // The service refuses a business this user cannot access (404).
+        var rules = await reminderService.InitializeDefaultRulesAsync(userId, businessId, cancellationToken);
+        return Results.Created($"/api/v1/businesses/{businessId}/reminder-rules", rules);
     }
 }

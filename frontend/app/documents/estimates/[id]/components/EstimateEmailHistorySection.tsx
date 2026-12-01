@@ -2,10 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getEstimateEmailHistory, type EstimateEmailLog } from "../../../../lib/estimateEmail";
-
-function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString();
-}
+import { formatDateTime } from "../../../../lib/format";
 
 interface EstimateEmailHistorySectionProps {
   estimateId: string;

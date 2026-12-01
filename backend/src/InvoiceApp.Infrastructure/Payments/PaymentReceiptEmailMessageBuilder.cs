@@ -1,5 +1,6 @@
 using System.Net;
 using InvoiceApp.Application.Email;
+using InvoiceApp.Application.Formatting;
 
 namespace InvoiceApp.Infrastructure.Payments;
 
@@ -13,7 +14,7 @@ public static class PaymentReceiptEmailMessageBuilder
 {
     public static EmailMessage Build(string payerEmail, string businessName, string invoiceNumber, decimal amountPaid, string currency, string? replyTo)
     {
-        var formattedAmount = $"{currency} {amountPaid:0.00}";
+        var formattedAmount = DisplayFormat.Money(amountPaid, currency);
 
         var plainTextBody = $"""
             Thanks for your payment of {formattedAmount} to {businessName} for invoice {invoiceNumber}.

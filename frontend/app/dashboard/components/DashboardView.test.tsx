@@ -76,6 +76,15 @@ describe("DashboardView", () => {
     expect(screen.getByRole("link", { name: "View all invoices" })).toHaveAttribute("href", "/documents/invoices");
   });
 
+  it("shows no amount due for a cancelled recent invoice", async () => {
+    mockedGetDashboardSummary.mockResolvedValue({ ...sampleSummary, totalInvoiced: 0, outstanding: 0, recentInvoices: [{ ...sampleInvoice, status: "Cancelled" }] });
+
+    render(<DashboardView />);
+
+    await screen.findByText("INV-0001");
+    expect(screen.getAllByText("AUD 220.00")).toHaveLength(1);
+  });
+
   it("offers a review action only when the period has an overdue balance", async () => {
     mockedGetDashboardSummary.mockResolvedValue({ ...sampleSummary, overdue: 120 });
     render(<DashboardView />);
@@ -107,7 +116,7 @@ describe("DashboardView", () => {
     const table = await screen.findByRole("table", { name: "Recent Invoices" });
     const invoice = within(table);
     expect(invoice.getAllByRole("columnheader")).toHaveLength(8);
-    expect(invoice.getByText("1 June 2026")).toHaveAttribute("datetime", "2026-06-01");
+    expect(invoice.getByText("1 Jun 2026")).toHaveAttribute("datetime", "2026-06-01");
     expect(invoice.getByText("Partially paid")).toBeVisible();
     expect(invoice.getByText("USD 1,234.50").closest("td")).toHaveAttribute("headers", "recent-amount");
     expect(invoice.getByRole("link", { name: "View invoice INV-0001" })).toHaveAttribute("href", "/documents/invoices/inv-1");

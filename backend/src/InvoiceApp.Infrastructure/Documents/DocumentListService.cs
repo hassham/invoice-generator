@@ -54,7 +54,8 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
         decimal TotalAmount,
         InvoiceStatus? InvoiceStatus,
         EstimateStatus? EstimateStatus,
-        bool IsOverdue);
+        bool IsOverdue,
+        bool IsSent);
 
     public async Task<DocumentListResponse> ListAsync(Guid userId, Guid businessId, DocumentListQuery query, CancellationToken cancellationToken)
     {
@@ -105,7 +106,8 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
                     // EF cannot translate the method call - the list must show Overdue the same way
                     // the invoice-only list does.
                     invoice.Status != InvoiceStatus.Paid && invoice.Status != InvoiceStatus.Cancelled
-                        && invoice.DueDate < today && invoice.AmountDue > 0));
+                        && invoice.DueDate < today && invoice.AmountDue > 0,
+                    invoice.Status == InvoiceStatus.Draft && invoice.IssuedAt != null));
         }
 
         if (Wanted(query, DocumentType.Estimate))
@@ -130,6 +132,7 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
                     estimate.TotalAmount,
                     null,
                     estimate.Status,
+                    false,
                     false));
         }
 
@@ -155,6 +158,7 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
                     creditNote.Amount,
                     null,
                     null,
+                    false,
                     false));
         }
 
@@ -184,6 +188,7 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
                     receipt.Amount,
                     null,
                     null,
+                    false,
                     false));
         }
 
@@ -211,6 +216,7 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
                     purchaseOrder.TotalAmount,
                     null,
                     null,
+                    false,
                     false));
         }
 
@@ -261,6 +267,7 @@ public sealed class DocumentListService(ApplicationDbContext dbContext) : IDocum
     private static string? DescribeStatus(Row row) => row switch
     {
         { IsOverdue: true } => InvoiceStatus.Overdue.ToString(),
+        { IsSent: true } => InvoiceStatus.Sent.ToString(),
         { InvoiceStatus: { } status } => status.ToString(),
         { EstimateStatus: { } status } => status.ToString(),
         _ => null,

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { createCreditNote, CreateCreditNoteRequest } from "../../lib/creditNotes";
 import { InvoiceListItem } from "../../lib/invoiceList";
 import { RecordFormLayout, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
+import { formatMoney } from "../../lib/format";
 
 interface CreateCreditNoteFormProps {
   businessId: string;
@@ -86,7 +87,7 @@ export function CreateCreditNoteForm({
 
     if (exceedsInvoiceTotal) {
       setError(
-        `Credit amount cannot exceed the invoice total of ${invoiceTotal.toFixed(2)} ${currency}.`
+        `Credit amount cannot exceed the invoice total of ${formatMoney(invoiceTotal, currency)}.`
       );
       return;
     }
@@ -124,7 +125,9 @@ export function CreateCreditNoteForm({
                 <option value="">Select an invoice</option>
                 {invoices.map((inv) => (
                   <option key={inv.id} value={inv.id}>
-                    {inv.invoiceNumber} - Due: {inv.amountDue.toFixed(2)} {inv.currency}
+                    {inv.status === "Cancelled"
+                      ? `${inv.invoiceNumber} - Cancelled`
+                      : `${inv.invoiceNumber} - Due: ${formatMoney(inv.amountDue, inv.currency)}`}
                   </option>
                 ))}
               </select>
@@ -135,7 +138,7 @@ export function CreateCreditNoteForm({
                 Credit Amount *
                 {selectedInvoice && (
                   <span className="ml-2 text-sm font-normal text-muted">
-                    (Outstanding: {amountDue.toFixed(2)} {currency} · Invoice total: {invoiceTotal.toFixed(2)} {currency})
+                    ({selectedInvoice.status === "Cancelled" ? "" : `Outstanding: ${formatMoney(amountDue, currency)} · `}Invoice total: {formatMoney(invoiceTotal, currency)})
                   </span>
                 )}
               </label>
@@ -154,11 +157,11 @@ export function CreateCreditNoteForm({
               />
               {exceedsInvoiceTotal ? (
                 <p className="brand-error">
-                  More than the invoice was worth. The most you can credit is {invoiceTotal.toFixed(2)} {currency}.
+                  More than the invoice was worth. The most you can credit is {formatMoney(invoiceTotal, currency)}.
                 </p>
               ) : exceedsAmountDue ? (
                 <p className="text-sm font-semibold text-status-pending-fg">
-                  More than the {amountDue.toFixed(2)} {currency} still outstanding. You will be asked to confirm.
+                  More than the {formatMoney(amountDue, currency)} still outstanding. You will be asked to confirm.
                 </p>
               ) : null}
             </div>
@@ -206,8 +209,8 @@ export function CreateCreditNoteForm({
             <div role="alert" className="mt-3 rounded-xl border border-ink bg-yellow p-4 text-sm text-status-pending-fg">
               <p className="font-semibold">Credit more than is outstanding?</p>
               <p className="mt-1">
-                This invoice has {amountDue.toFixed(2)} {currency} outstanding, and you are crediting{" "}
-                {amountValue.toFixed(2)} {currency} — {(amountValue - amountDue).toFixed(2)} {currency} more
+                This invoice has {formatMoney(amountDue, currency)} outstanding, and you are crediting{" "}
+                {formatMoney(amountValue, currency)} — {formatMoney(amountValue - amountDue, currency)} more
                 than is owed.
               </p>
               <div className="mt-3 flex gap-2">

@@ -58,8 +58,8 @@ describe("OutstandingAndOverdueView", () => {
       expect(screen.getByText("Tech Startup")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("$1,500.00")).toBeInTheDocument();
-    expect(screen.getByText("$2,500.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 1,500.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 2,500.00")).toBeInTheDocument();
   });
 
   it("displays overdue invoices", async () => {
@@ -86,7 +86,7 @@ describe("OutstandingAndOverdueView", () => {
       expect(screen.getByText("Late Payer Inc")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("A$3,000.00")).toBeInTheDocument();
+    expect(screen.getByText("AUD 3,000.00")).toBeInTheDocument();
   });
 
   it("displays empty state for outstanding", async () => {

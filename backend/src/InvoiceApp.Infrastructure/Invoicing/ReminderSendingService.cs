@@ -58,9 +58,12 @@ public sealed class ReminderSendingService(
 
         var today = DateOnly.FromDateTime(DateTime.UtcNow);
 
+        // A reminder chases an invoice the customer has: one that was sent or marked as issued, or
+        // already has a payment against it. A draft nobody has sent is never chased.
         var invoices = await dbContext.Invoices
             .Include(i => i.Items)
             .Where(i => !i.IsDeleted && i.Status != InvoiceStatus.Paid && i.Status != InvoiceStatus.Cancelled)
+            .Where(i => i.IssuedAt != null || i.AmountPaid > 0)
             .ToListAsync(cancellationToken);
 
         var customers = await dbContext.Customers

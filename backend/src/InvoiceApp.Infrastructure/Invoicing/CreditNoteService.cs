@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 using InvoiceApp.Application.Documents;
+using InvoiceApp.Application.Formatting;
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Businesses;
 using InvoiceApp.Domain.Invoicing;
@@ -45,11 +46,11 @@ public sealed class CreditNoteService(ApplicationDbContext dbContext) : ICreditN
 
         if (command.Amount > invoice.TotalAmount)
             throw new ArgumentException(
-                $"Credit note amount cannot exceed the invoice total of {invoice.TotalAmount:C}.");
+                $"Credit note amount cannot exceed the invoice total of {DisplayFormat.Money(invoice.TotalAmount, invoice.Currency)}.");
 
         if (command.Amount > invoice.AmountDue && !command.ConfirmedOverAmountDue)
             throw new ArgumentException(
-                $"Credit note amount exceeds the invoice amount due of {invoice.AmountDue:C}. Confirm to credit more than is outstanding.");
+                $"Credit note amount exceeds the invoice amount due of {DisplayFormat.Money(invoice.AmountDue, invoice.Currency)}. Confirm to credit more than is outstanding.");
 
         var creditNoteNumber = await GenerateNextCreditNoteNumberAsync(dbContext, business, cancellationToken);
 

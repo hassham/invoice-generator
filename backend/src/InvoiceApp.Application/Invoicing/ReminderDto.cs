@@ -21,6 +21,7 @@ public interface IReminderRuleService
         CancellationToken cancellationToken);
 
     Task<List<ReminderRuleDto>> InitializeDefaultRulesAsync(
+        Guid userId,
         Guid businessId,
         CancellationToken cancellationToken);
 }

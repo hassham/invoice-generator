@@ -16,6 +16,7 @@ import {
 } from "../../lib/combinedReports";
 import { t } from "../../lib/messages";
 import { WorkspaceHeading, WorkspacePanel, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatMoney } from "../../lib/format";
 
 interface CombinedData {
   revenue: CombinedRevenue;
@@ -30,10 +31,6 @@ function isoDate(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-function formatMoney(amount: number, currency: string): string {
-  return new Intl.NumberFormat("en-US", { style: "currency", currency }).format(amount);
 }
 
 function TotalsByCurrency({ totals }: { totals: CurrencyAmount[] }) {

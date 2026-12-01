@@ -46,12 +46,12 @@ describe("RevenueReportView", () => {
     render(<RevenueReportView />);
 
     await waitFor(() => {
-      expect(screen.getByText("2026-09")).toBeInTheDocument();
-      expect(screen.getByText("2026-10")).toBeInTheDocument();
+      expect(screen.getByText("Sep 2026")).toBeInTheDocument();
+      expect(screen.getByText("Oct 2026")).toBeInTheDocument();
     });
 
-    expect(screen.getByText("$1,000.00")).toBeInTheDocument();
-    expect(screen.getByText("$2,000.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 1,000.00")).toBeInTheDocument();
+    expect(screen.getByText("USD 2,000.00")).toBeInTheDocument();
   });
 
   it("switches between period types with appropriate date ranges", async () => {
@@ -75,14 +75,14 @@ describe("RevenueReportView", () => {
     render(<RevenueReportView />);
 
     await waitFor(() => {
-      expect(screen.getByText("2026-09")).toBeInTheDocument();
+      expect(screen.getByText("Sep 2026")).toBeInTheDocument();
     });
 
     const quarterButton = screen.getByRole("button", { name: /By Quarter/i });
     await user.click(quarterButton);
 
     await waitFor(() => {
-      expect(screen.getByText("2026-Q3")).toBeInTheDocument();
+      expect(screen.getByText("Q3 2026")).toBeInTheDocument();
     });
 
     // Frozen at 2026-08-15, so the enclosing quarter is Q3: 1 Jul to 30 Sep.
@@ -145,7 +145,7 @@ describe("RevenueReportView", () => {
     render(<RevenueReportView />);
 
     await waitFor(() => {
-      expect(screen.getByText("2026-09")).toBeInTheDocument();
+      expect(screen.getByText("Sep 2026")).toBeInTheDocument();
     });
 
     const yearButton = screen.getByRole("button", { name: /By Year/i });

@@ -97,8 +97,8 @@ describe("CombinedReportsView (IG-242)", () => {
 
     const entries = await screen.findAllByText("Same Name Client");
     expect(entries).toHaveLength(2);
-    expect(screen.getAllByText("A$1,100.00").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("$400.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("AUD 1,100.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("USD 400.00").length).toBeGreaterThan(0);
   });
 
   it("attributes each business's figures to it, with its own currency", async () => {
@@ -113,11 +113,11 @@ describe("CombinedReportsView (IG-242)", () => {
     render(<CombinedReportsView />);
     await screen.findAllByText("Harbour Goods Inc");
 
-    // en-US formats AUD as "A$" and USD as "$".
-    expect(screen.getAllByText("A$1,100.00").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("$400.00").length).toBeGreaterThan(0);
-    expect(screen.queryByText("A$1,500.00")).not.toBeInTheDocument();
-    expect(screen.queryByText("$1,500.00")).not.toBeInTheDocument();
+    // en-US formats AUD as "AUD " and USD as "$".
+    expect(screen.getAllByText("AUD 1,100.00").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("USD 400.00").length).toBeGreaterThan(0);
+    expect(screen.queryByText("AUD 1,500.00")).not.toBeInTheDocument();
+    expect(screen.queryByText("USD 1,500.00")).not.toBeInTheDocument();
   });
 
   it("says so when the user has no businesses", async () => {

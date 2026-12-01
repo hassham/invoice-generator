@@ -4,11 +4,12 @@ import { WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRe
 import { useEffect, useState } from "react";
 import { StatusBadge } from "../../components/ui/StatusBadge";
 import { archiveItem, duplicateItem, listItems, type CatalogItem } from "../../lib/items";
+import { formatAmount } from "../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
 
 function formatPrice(item: CatalogItem): string {
-  return item.unitPrice.toFixed(2);
+  return formatAmount(item.unitPrice);
 }
 
 function formatTaxRate(item: CatalogItem): string {

@@ -29,10 +29,7 @@ import {
 } from "../lib/purchaseOrderDraft";
 import { WorkspaceHeading, WorkspaceState } from "../../../../components/ui/WorkspaceCollection";
 import { RecordFormLayout, RecordFormSection } from "../../../../components/ui/WorkspaceRecordForm";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
+import { formatMoney } from "../../../../lib/format";
 
 /**
  * IG-307: closes IG-236's User Story - until this existed a purchase order could only be created by
@@ -359,15 +356,15 @@ export function CreatePurchaseOrderForm() {
               <dl className="ml-auto max-w-xs space-y-2 text-sm">
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Subtotal</dt>
-                  <dd className="font-mono tabular-nums text-ink">{formatCurrency(totals.subtotal, draft.currency)}</dd>
+                  <dd className="font-mono tabular-nums text-ink">{formatMoney(totals.subtotal, draft.currency)}</dd>
                 </div>
                 <div className="flex justify-between gap-4">
                   <dt className="text-muted">Tax</dt>
-                  <dd className="font-mono tabular-nums text-ink">{formatCurrency(totals.taxAmount, draft.currency)}</dd>
+                  <dd className="font-mono tabular-nums text-ink">{formatMoney(totals.taxAmount, draft.currency)}</dd>
                 </div>
                 <div className="flex justify-between gap-4 border-t border-ink pt-2 text-base font-bold">
                   <dt className="text-ink">Total</dt>
-                  <dd className="font-mono tabular-nums text-ink">{formatCurrency(totals.total, draft.currency)}</dd>
+                  <dd className="font-mono tabular-nums text-ink">{formatMoney(totals.total, draft.currency)}</dd>
                 </div>
               </dl>
               <p className="mt-2 text-right text-xs text-muted">

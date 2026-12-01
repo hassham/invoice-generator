@@ -10,6 +10,7 @@ import {
 import { t } from "../../lib/messages";
 import { downloadExport } from "../lib/downloadExport";
 import { WorkspaceCollection, WorkspaceHeading, WorkspaceMetrics, WorkspaceState } from "../../components/ui/WorkspaceCollection";
+import { formatMoney } from "../../lib/format";
 
 export function TaxSummaryView() {
   const [summary, setSummary] = useState<TaxSummary | null>(null);
@@ -34,13 +35,6 @@ export function TaxSummaryView() {
 
     loadReport();
   }, []);
-
-  const formatCurrency = (amount: number, currency: string) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency,
-    }).format(amount);
-  };
 
   const handleExport = async () => {
     try {
@@ -104,8 +98,8 @@ export function TaxSummaryView() {
           <WorkspaceMetrics
             label={t("reports.tax.title")}
             metrics={[
-              { label: t("reports.column.taxableAmount"), value: formatCurrency(summary.totalTaxableAmount, summary.currency), tone: "lavender" },
-              { label: t("reports.column.taxCollected"), value: formatCurrency(summary.totalTaxCollected, summary.currency), tone: "yellow" },
+              { label: t("reports.column.taxableAmount"), value: formatMoney(summary.totalTaxableAmount, summary.currency), tone: "lavender" },
+              { label: t("reports.column.taxCollected"), value: formatMoney(summary.totalTaxCollected, summary.currency), tone: "yellow" },
             ]}
           />
 
@@ -118,8 +112,8 @@ export function TaxSummaryView() {
               rowKey={(tax) => tax.key}
               columns={[
                 { key: "rate", label: t("reports.column.taxRate"), wide: true, render: (tax) => `${tax.taxRate.toFixed(2)}%` },
-                { key: "taxable", label: t("reports.column.taxableAmount"), align: "end", render: (tax) => formatCurrency(tax.taxableAmount, summary.currency) },
-                { key: "collected", label: t("reports.column.taxCollected"), align: "end", render: (tax) => formatCurrency(tax.taxCollected, summary.currency) },
+                { key: "taxable", label: t("reports.column.taxableAmount"), align: "end", render: (tax) => formatMoney(tax.taxableAmount, summary.currency) },
+                { key: "collected", label: t("reports.column.taxCollected"), align: "end", render: (tax) => formatMoney(tax.taxCollected, summary.currency) },
               ]}
             />
           )}

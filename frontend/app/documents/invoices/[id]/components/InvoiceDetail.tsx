@@ -45,16 +45,9 @@ import { InvoiceEmailHistorySection } from "./InvoiceEmailHistorySection";
 import { PaymentsSection } from "./PaymentsSection";
 import { SendInvoiceEmailDialog } from "./SendInvoiceEmailDialog";
 import type { InvoicePaymentSummary } from "../../../../lib/payments";
+import { formatDateTime, formatMoney } from "../../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
-
-function formatDateTime(value: string): string {
-  return new Date(value).toLocaleString();
-}
 
 interface InvoiceDetailProps {
   invoiceId: string;
@@ -316,6 +309,18 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
     }
   };
 
+  // Sending marks the invoice as issued on the server. Only the status is taken from the reload, so
+  // edits that have not been saved stay in the form. If the reload fails the email has still gone,
+  // and the status is right the next time the invoice is opened.
+  const refreshStatus = async () => {
+    try {
+      const latest = await getInvoice(invoiceId);
+      setDetail((current) => (current ? { ...current, status: latest.status, issuedAt: latest.issuedAt, updatedAt: latest.updatedAt } : current));
+    } catch {
+      // Nothing to report: see above.
+    }
+  };
+
   const handleConfirmDelete = async () => {
     setDialogPending(true);
     setDialogError(null);
@@ -466,6 +471,7 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
                   setEmailDialogOpen(false);
                   setEmailSent(true);
                   setEmailHistoryRefreshKey((key) => key + 1);
+                  void refreshStatus();
                 }}
               />
             ) : null}
@@ -505,9 +511,12 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
                 ["Tax", detail.taxAmount, "paper"],
                 ["Total", detail.totalAmount, "mint"],
                 ["Amount Due", detail.amountDue, "yellow"],
-              ] as const).map(([label, value, tone]) => <div key={label} data-tone={tone}>
-                <dt>{label}</dt><dd>{formatCurrency(value, detail.currency)}</dd>
-              </div>)}
+              ] as const)
+                // Nothing is owed on a cancelled invoice, so no amount due is shown for it.
+                .filter(([label]) => label !== "Amount Due" || detail.status !== "Cancelled")
+                .map(([label, value, tone]) => <div key={label} data-tone={tone}>
+                  <dt>{label}</dt><dd>{formatMoney(value, detail.currency)}</dd>
+                </div>)}
             </dl>
           </>
         }
@@ -618,6 +627,7 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
                 // The calculator knows nothing of payments; the server rejects a total below what
                 // has been paid, so the figure never shows as negative while that is being typed.
                 totals={{ ...totals, amountDue: Math.max(totals.totalAmount - detail.amountPaid, 0) }}
+                showAmountDue={detail.status !== "Cancelled"}
               />
             ) : null}
 

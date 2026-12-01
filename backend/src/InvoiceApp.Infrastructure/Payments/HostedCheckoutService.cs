@@ -205,7 +205,7 @@ public sealed class HostedCheckoutService(
         business.BusinessName,
         business.LogoUrl,
         invoice.InvoiceNumber,
-        InvoiceStatusRules.DetermineEffectiveStatus(invoice.Status, invoice.DueDate, invoice.AmountDue, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date)),
+        InvoiceStatusRules.DetermineEffectiveStatus(invoice.Status, invoice.DueDate, invoice.AmountDue, invoice.IssuedAt, DateOnly.FromDateTime(DateTimeOffset.UtcNow.Date)),
         invoice.IssueDate,
         invoice.DueDate,
         invoice.Currency,

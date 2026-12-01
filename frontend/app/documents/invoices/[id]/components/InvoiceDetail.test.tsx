@@ -5,6 +5,7 @@ import { fetchTemplates, type Template } from "../../../../invoice/create/lib/te
 import { updateInvoice } from "../../../../invoice/create/lib/invoiceSave";
 import { downloadInvoicePdf } from "../../../../invoice/create/lib/invoicePdf";
 import { cancelInvoice, deleteInvoice, duplicateInvoice, getInvoice, markInvoiceIssued, type InvoiceDetail as InvoiceDetailData } from "../../../../lib/invoiceDetail";
+import { sendInvoiceEmail } from "../../../../lib/invoiceEmail";
 import { InvoiceDetail } from "./InvoiceDetail";
 
 const pushMock = vi.fn();
@@ -57,6 +58,7 @@ vi.mock("../../../../lib/customers", () => ({
 vi.mock("../../../../lib/invoiceEmail", async (importOriginal) => ({
   ...(await importOriginal<typeof import("../../../../lib/invoiceEmail")>()),
   getInvoiceEmailHistory: vi.fn().mockResolvedValue([]),
+  sendInvoiceEmail: vi.fn(),
 }));
 
 const mockedFetchTemplates = vi.mocked(fetchTemplates);
@@ -67,6 +69,7 @@ const mockedDeleteInvoice = vi.mocked(deleteInvoice);
 const mockedDuplicateInvoice = vi.mocked(duplicateInvoice);
 const mockedMarkInvoiceIssued = vi.mocked(markInvoiceIssued);
 const mockedDownloadInvoicePdf = vi.mocked(downloadInvoicePdf);
+const mockedSendInvoiceEmail = vi.mocked(sendInvoiceEmail);
 
 const STUB_TEMPLATES: Template[] = [
   { id: "template-classic", name: "Classic", templateCode: "classic", previewImage: null, isPremium: false, sortOrder: 1 },
@@ -240,6 +243,16 @@ describe("InvoiceDetail", () => {
         expect.objectContaining({ customInstructions: "Bank Name: Big Bank\nPay within 14 days", paymentInstructions: null }),
       ),
     );
+  });
+
+  it("shows no amount due on a cancelled invoice", async () => {
+    mockedGetInvoice.mockResolvedValue({ ...sampleDetail, status: "Cancelled" });
+    mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);
+
+    render(<InvoiceDetail invoiceId="invoice-1" />);
+    await screen.findByLabelText("From", { exact: false });
+
+    expect(screen.queryByText("Amount Due")).not.toBeInTheDocument();
   });
 
   describe("mark as issued (IG-315)", () => {
@@ -444,6 +457,29 @@ describe("InvoiceDetail", () => {
       await user.click(screen.getByRole("button", { name: "Download PDF" }));
 
       expect(await screen.findByRole("alert")).toHaveTextContent("Failed to generate the PDF.");
+    });
+  });
+
+  describe("status after sending", () => {
+    it("shows Sent as soon as the email has gone, without losing unsaved edits", async () => {
+      mockedGetInvoice
+        .mockResolvedValueOnce(sampleDetail)
+        .mockResolvedValue({ ...sampleDetail, status: "Sent", issuedAt: "2026-08-03T00:00:00Z" });
+      mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);
+      mockedSendInvoiceEmail.mockResolvedValue(undefined);
+      const user = userEvent.setup();
+      render(<InvoiceDetail invoiceId="invoice-1" />);
+      const from = await screen.findByLabelText("From", { exact: false });
+      await user.type(from, " Ltd");
+
+      await user.click(screen.getByRole("button", { name: "Send by Email" }));
+      const dialog = await screen.findByRole("dialog", { name: "Send invoice by email" });
+      await user.type(within(dialog).getByLabelText(/^Recipient/), "customer@example.com");
+      await user.click(within(dialog).getByRole("button", { name: "Send" }));
+
+      expect(await screen.findByText("Sent")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Mark as Issued" })).not.toBeInTheDocument();
+      expect(from).toHaveValue("Acme Pty Ltd Ltd");
     });
   });
 

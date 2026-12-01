@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { RecordFormActions, RecordFormLayout, RecordFormPreview, RecordFormSection } from "../../components/ui/WorkspaceRecordForm";
 import type { CatalogItemRequest } from "../../lib/items";
+import { formatAmount } from "../../lib/format";
 
 export interface ItemFormValues {
   name: string;
@@ -74,7 +75,7 @@ export function ItemForm({ initialValues = emptyItemFormValues, isNew = false, s
       <RecordFormPreview kind="item" title={values.name.trim() || "Your item name"}>
         <p>{values.description.trim() || "A short description helps customers recognise the charge."}</p>
         {Number.isFinite(previewPrice) ? <p className="mt-2 font-mono font-bold">
-          {previewPrice.toFixed(2)}{values.unit.trim() ? " / " + values.unit.trim() : ""}
+          {formatAmount(previewPrice)}{values.unit.trim() ? " / " + values.unit.trim() : ""}
         </p> : null}
       </RecordFormPreview>
     ) : undefined}>

@@ -15,6 +15,7 @@ import {
 import { t } from "../../../lib/messages";
 import { SettingsHeading, SettingsNotice, SettingsPanel } from "../../components/SettingsChrome";
 import styles from "../../components/SettingsChrome.module.css";
+import { formatDate } from "../../../lib/format";
 
 /**
  * IG-239 / IG-297 / IG-298 / IG-240: the owner invites people by email to the selected business, picks
@@ -174,7 +175,7 @@ export function TeamSettings() {
                     <p className="text-xs text-muted">
                       {t("team.pending.detail", {
                         role: BUSINESS_ROLE_LABELS[invitation.role],
-                        date: new Date(invitation.expiresAt).toLocaleDateString(),
+                        date: formatDate(invitation.expiresAt),
                       })}
                     </p>
                   </div>
@@ -201,7 +202,7 @@ export function TeamSettings() {
                 <li key={member.id} className="flex flex-wrap items-center justify-between gap-4 py-3">
                   <div>
                     <p className="break-all text-sm font-medium text-ink">{member.email}</p>
-                    <p className="text-xs text-muted">{t("team.members.joined", { date: new Date(member.joinedAt).toLocaleDateString() })}</p>
+                    <p className="text-xs text-muted">{t("team.members.joined", { date: formatDate(member.joinedAt) })}</p>
                   </div>
                   <div className="flex flex-wrap items-center gap-3">
                     <label className="text-sm text-ink">

@@ -48,7 +48,7 @@ describe("report PDF export", () => {
     vi.mocked(dashboardLib.exportRevenueReportPdf).mockResolvedValue(new Blob(["%PDF-"]));
 
     render(<RevenueReportView />);
-    await waitFor(() => expect(screen.getByText("2026-08")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Aug 2026")).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: "Export to PDF" }));
 
@@ -73,7 +73,7 @@ describe("report PDF export", () => {
     await waitFor(() => expect(screen.getByRole("button", { name: "By Quarter" })).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: "By Quarter" }));
-    await waitFor(() => expect(screen.getByText("2026-Q3")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Q3 2026")).toBeInTheDocument());
     await userEvent.click(screen.getByRole("button", { name: "Export to PDF" }));
 
     expect(dashboardLib.exportRevenueReportPdf).toHaveBeenCalledWith(
@@ -92,7 +92,7 @@ describe("report PDF export", () => {
     vi.mocked(dashboardLib.exportRevenueReportPdf).mockResolvedValue(new Blob(["%PDF-"]));
 
     render(<RevenueReportView />);
-    await waitFor(() => expect(screen.getByText("2026-08")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Aug 2026")).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: "Export to PDF" }));
 
@@ -110,7 +110,7 @@ describe("report PDF export", () => {
     );
 
     render(<RevenueReportView />);
-    await waitFor(() => expect(screen.getByText("2026-08")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText("Aug 2026")).toBeInTheDocument());
 
     await userEvent.click(screen.getByRole("button", { name: "Export to PDF" }));
 

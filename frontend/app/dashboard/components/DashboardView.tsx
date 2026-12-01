@@ -4,8 +4,9 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getDashboardSummary, type DashboardSummary } from "../../lib/dashboard";
 import { computePeriodRange, PERIOD_PRESET_LABELS, PERIOD_PRESETS, type PeriodPreset } from "../lib/period";
-import { DashboardAttention, DashboardEmpty, DashboardIcon, DashboardMetrics, formatDate, RecentInvoices } from "./DashboardPresentation";
+import { DashboardAttention, DashboardEmpty, DashboardIcon, DashboardMetrics, RecentInvoices } from "./DashboardPresentation";
 import styles from "./DashboardView.module.css";
+import { formatDate } from "../../lib/format";
 
 type Result =
   | { status: "loading" }

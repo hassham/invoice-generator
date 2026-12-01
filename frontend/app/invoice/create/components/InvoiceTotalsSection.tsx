@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { InvoiceDiscountType, InvoiceTotalsResult } from "../lib/invoiceTotals";
+import { formatMoney } from "../../../lib/format";
 
 interface InvoiceTotalsSectionProps {
   compact?: boolean;
@@ -11,6 +12,8 @@ interface InvoiceTotalsSectionProps {
   onDiscountValueChange: (value: string) => void;
   onDiscountBlur: () => void;
   totals: InvoiceTotalsResult;
+  /** False where nothing can be owed, such as on a cancelled invoice. */
+  showAmountDue?: boolean;
 }
 
 const DISCOUNT_TYPES: { value: InvoiceDiscountType; label: string }[] = [
@@ -18,10 +21,6 @@ const DISCOUNT_TYPES: { value: InvoiceDiscountType; label: string }[] = [
   { value: "Percentage", label: "Percentage" },
   { value: "Fixed", label: "Fixed amount" },
 ];
-
-function formatCurrency(amount: number): string {
-  return amount.toFixed(2);
-}
 
 /**
  * FSD section 23's invoice-level discount ("MVP recommendation: support invoice-level discount
@@ -42,6 +41,7 @@ export function InvoiceTotalsSection({
   onDiscountValueChange,
   onDiscountBlur,
   totals,
+  showAmountDue = true,
 }: InvoiceTotalsSectionProps) {
   const discountTypeId = useId();
   const discountValueId = useId();
@@ -105,31 +105,31 @@ export function InvoiceTotalsSection({
         {!compact ? (
           <>
             <dt className="text-muted">Subtotal</dt>
-            <dd className="text-right text-ink">{currency} {formatCurrency(totals.subtotal)}</dd>
+            <dd className="text-right text-ink">{formatMoney(totals.subtotal, currency)}</dd>
           </>
         ) : null}
         {totals.discountAmount > 0 ? (
           <>
             <dt className="text-muted">Discount</dt>
             <dd className="text-right text-ink">
-              -{currency} {formatCurrency(totals.discountAmount)}
+              {formatMoney(-totals.discountAmount, currency)}
             </dd>
           </>
         ) : null}
         {!compact || totals.taxAmount !== 0 ? (
           <>
             <dt className="text-muted">Tax</dt>
-            <dd className="text-right text-ink">{currency} {formatCurrency(totals.taxAmount)}</dd>
+            <dd className="text-right text-ink">{formatMoney(totals.taxAmount, currency)}</dd>
           </>
         ) : null}
         <dt className={compact ? "text-base font-bold text-ink" : "font-semibold text-ink"}>Total</dt>
         <dd className={compact ? "text-right text-base font-bold text-ink" : "text-right font-semibold text-ink"}>
-          {currency} {formatCurrency(totals.totalAmount)}
+          {formatMoney(totals.totalAmount, currency)}
         </dd>
-        {!compact || totals.amountDue !== totals.totalAmount ? (
+        {showAmountDue && (!compact || totals.amountDue !== totals.totalAmount) ? (
           <>
             <dt className="text-muted">Amount Due</dt>
-            <dd className="text-right text-ink">{currency} {formatCurrency(totals.amountDue)}</dd>
+            <dd className="text-right text-ink">{formatMoney(totals.amountDue, currency)}</dd>
           </>
         ) : null}
       </dl>

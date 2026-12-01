@@ -5,10 +5,7 @@ import styles from "../../../components/ui/PublicDocument.module.css";
 import { useEffect, useState } from "react";
 import { acceptEstimate, declineEstimate, getHostedEstimate, hostedEstimatePdfUrl, type HostedEstimate } from "../../lib/hostedEstimate";
 import { Doodle } from "../../../components/ui/Doodle";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
+import { formatDate, formatMoney } from "../../../lib/format";
 
 interface HostedEstimateViewProps {
   token: string;
@@ -112,15 +109,15 @@ export function HostedEstimateView({ token }: HostedEstimateViewProps) {
           </div>
           <div>
             <dt className="text-muted">Issue date</dt>
-            <dd>{estimate.issueDate}</dd>
+            <dd>{formatDate(estimate.issueDate)}</dd>
           </div>
           <div>
             <dt className="text-muted">Expiry date</dt>
-            <dd>{estimate.expiryDate}</dd>
+            <dd>{formatDate(estimate.expiryDate)}</dd>
           </div>
           <div>
             <dt className="text-muted">Total</dt>
-            <dd>{formatCurrency(estimate.totalAmount, estimate.currency)}</dd>
+            <dd>{formatMoney(estimate.totalAmount, estimate.currency)}</dd>
           </div>
         </dl>
 

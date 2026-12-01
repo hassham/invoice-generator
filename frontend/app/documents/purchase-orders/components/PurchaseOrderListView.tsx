@@ -7,12 +7,9 @@ import { listPurchaseOrders, type PurchaseOrder } from "../../../lib/purchaseOrd
 import {
   WorkspaceCollection, WorkspaceCreateLink, WorkspaceHeading, WorkspaceRecordName, WorkspaceRowLink, WorkspaceState,
 } from "../../../components/ui/WorkspaceCollection";
+import { formatDate, formatMoney } from "../../../lib/format";
 
 type LoadState = "loading" | "loaded" | "error";
-
-function formatCurrency(amount: number, currency: string): string {
-  return `${currency} ${amount.toFixed(2)}`;
-}
 
 /**
  * IG-236/IG-292: a purchase order is a supplier-facing document, so this list says "Supplier"
@@ -81,8 +78,8 @@ export function PurchaseOrderListView() {
             { key: "number", label: "Purchase order", render: (item) => <WorkspaceRecordName area="order"><Link href={`/documents/purchase-orders/${item.id}`} className="font-mono text-[.8125rem] underline-offset-4 hover:underline">{item.poNumber}</Link></WorkspaceRecordName> },
             { key: "type", label: "Type", render: () => <span className="inline-block whitespace-nowrap rounded-full border border-ink bg-yellow px-2.5 py-0.5 text-xs font-bold text-ink">Purchase Order</span> },
             { key: "supplier", label: "Supplier", render: (item) => item.supplierName },
-            { key: "issued", label: "Issue date", render: (item) => item.issueDate },
-            { key: "total", label: "Total", align: "end", render: (item) => formatCurrency(item.totalAmount, item.currency) },
+            { key: "issued", label: "Issue date", render: (item) => formatDate(item.issueDate) },
+            { key: "total", label: "Total", align: "end", render: (item) => formatMoney(item.totalAmount, item.currency) },
             {
               key: "actions", label: "Actions", align: "end", render: (item) => (
                 <WorkspaceRowLink href={`/documents/purchase-orders/${item.id}`}>
