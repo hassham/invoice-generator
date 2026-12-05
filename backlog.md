@@ -12,7 +12,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 - Follow-up to the item above, on the user's request. No Jira issue; no Jira changes.
 - Estimates have no amount due, but both the New estimate editor and the saved estimate page showed the invoice-only line. Both now pass `showAmountDue={false}` to `InvoiceTotalsSection`.
-- Verification: two new tests failed first (`CreateEstimateEditor.test.tsx`, new `EstimateDetail.test.tsx`). ESLint, type check, 911/911 frontend tests and the production build passed. Frontend only; committed locally, not pushed.
+- Verification: two new tests failed first (`CreateEstimateEditor.test.tsx`, new `EstimateDetail.test.tsx`). ESLint, type check, 911/911 frontend tests and the production build passed. Frontend only; Pushed; not deployed.
 
 ## Failed "Mark as Issued" now shows an error (2026-12-06, Claude)
 
