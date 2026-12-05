@@ -279,6 +279,25 @@ describe("InvoiceDetail", () => {
       await waitFor(() => expect(screen.queryByRole("button", { name: "Mark as Issued" })).not.toBeInTheDocument());
     });
 
+    it("shows an error and keeps the button when marking as issued fails", async () => {
+      mockedGetInvoice.mockResolvedValue({ ...sampleDetail, issuedAt: null });
+      mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);
+      mockedMarkInvoiceIssued.mockRejectedValue(new Error("Could not reach the server."));
+      const user = userEvent.setup();
+      render(<InvoiceDetail invoiceId="invoice-1" />);
+      await screen.findByLabelText("From", { exact: false });
+
+      await user.click(screen.getByRole("button", { name: "Mark as Issued" }));
+
+      const alert = await screen.findByRole("alert");
+      expect(alert).toHaveTextContent("Could not reach the server.");
+      expect(screen.getByRole("button", { name: "Mark as Issued" })).toBeInTheDocument();
+      // Retry here must repeat Mark as Issued, not Save.
+      await user.click(within(alert).getByRole("button", { name: "Retry" }));
+      await waitFor(() => expect(mockedMarkInvoiceIssued).toHaveBeenCalledTimes(2));
+      expect(mockedUpdateInvoice).not.toHaveBeenCalled();
+    });
+
     it("hides Mark as Issued for a Cancelled invoice", async () => {
       mockedGetInvoice.mockResolvedValue({ ...sampleDetail, status: "Cancelled", issuedAt: null });
       mockedFetchTemplates.mockResolvedValue(STUB_TEMPLATES);

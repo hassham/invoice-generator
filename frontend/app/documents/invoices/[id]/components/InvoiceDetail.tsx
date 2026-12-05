@@ -88,6 +88,7 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
   const [dialogError, setDialogError] = useState<string | null>(null);
   const [duplicating, setDuplicating] = useState(false);
   const [duplicateError, setDuplicateError] = useState<string | null>(null);
+  const [issueError, setIssueError] = useState<string | null>(null);
   const [pdfDownloading, setPdfDownloading] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
@@ -300,12 +301,12 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
 
   // IG-315: non-destructive, so no confirmation dialog. The server keeps the first issue date.
   const handleMarkIssued = async () => {
-    setSaveError(null);
+    setIssueError(null);
     try {
       const updated = await markInvoiceIssued(invoiceId);
       setDetail((current) => (current ? { ...current, ...updated } : current));
     } catch (error) {
-      setSaveError(error instanceof Error ? error.message : "Failed to mark this invoice as issued.");
+      setIssueError(error instanceof Error ? error.message : "Failed to mark this invoice as issued.");
     }
   };
 
@@ -483,6 +484,15 @@ export function InvoiceDetail({ invoiceId }: InvoiceDetailProps) {
             {detail.status === "Paid" ? (
               <p role="alert" className="workspace-notice" data-kind="pending">
                 This invoice is marked Paid. You can still edit it, but changes may affect records that depend on it.
+              </p>
+            ) : null}
+
+            {issueError ? (
+              <p role="alert" className="workspace-notice" data-kind="error">
+                <span>{issueError}</span>
+                <button type="button" onClick={() => void handleMarkIssued()} className="font-semibold underline">
+                  Retry
+                </button>
               </p>
             ) : null}
 

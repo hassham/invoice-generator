@@ -8,6 +8,12 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Failed "Mark as Issued" now shows an error (2026-12-06, Claude)
+
+- User asked which open item to fix first; this one. No Jira issue; no Jira changes.
+- Cause: `InvoiceDetail.handleMarkIssued` set `saveError`, which only renders when `saveStatus === "error"`, so a failure was silent. It now has its own `issueError` alert beside the action buttons, with a Retry that repeats Mark as Issued (not Save).
+- Verification: new test failed first; `InvoiceDetail.test.tsx` 28/28, type check and ESLint on the folder clean. Full frontend suite (909/909), ESLint and production build passed before the push. Frontend only; Pushed; not deployed.
+
 ## Reminders button, Sent status, cancelled amount due, money and date formats (2026-12-01, Claude)
 
 - User request: fix the Reminders button; a sent invoice staying Draft (the user had found this too); a cancelled invoice showing Amount Due; make money and date formats consistent. No Jira issue; no Jira changes.
@@ -18,7 +24,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Also fixed on the way: amounts, status labels and View buttons breaking mid-word in tables.
 - Verification: 794 backend tests, 908 frontend tests, type check, lint and build passed (new tests failed first). Checked against local Postgres and in a browser at 1360px and 390px; table layouts also at 1024px and 820px. The full 160-capture audit was not rerun. Not deployed.
 - Local API on 5094 now runs this build (scratchpad `api-runtime-status`). The synthetic audit account gained test invoices and the five default rules.
-- Still open: reminder emails carry no invoice number or link; reminders cannot be disabled per invoice (FSD section 122); the estimate editor shows an "Amount Due" line; a failed "Mark as Issued" shows no error; the outstanding and overdue reports still include unsent drafts.
+- Still open: reminder emails carry no invoice number or link; reminders cannot be disabled per invoice (FSD section 122); the estimate editor shows an "Amount Due" line; the outstanding and overdue reports still include unsent drafts.
 
 ## IG-339 to IG-343: acceptance check and gap fixes (2026-11-30, Claude)
 
@@ -84,7 +90,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - New estimate, saved invoice and saved estimate now use the New invoice layout: compact editor card, live preview (Edit/Preview tabs on phones) and folded-away template settings, via new `invoice/create/components/DocumentEditorParts.tsx`. Use it for further document editors. Payments and email history sit below. Save moved from the page heading to the foot of the form.
 - Behaviour change: New estimate has the Basic/Advanced switch and starts in Basic (Expiry Date, Reference, Ship To, discounts and notes/terms are under Advanced); a failed save on a hidden field opens Advanced. Saved documents show every field.
 - Verification: TypeScript, ESLint, 863/863 frontend tests and the production build passed. 98 route captures at 1360px and 390px showed no page errors or horizontal overflow; save, validation, template and preview states checked in the browser. Not deployed, not pushed.
-- Found, not fixed (pre-existing): a failed "Mark as Issued" shows no error. (The in-form "Amount Due" found here is fixed above.)
+- (The in-form "Amount Due" found here is fixed above.)
 
 ## Full Bevorly component rollout (2026-11-28, Sydney, Claude)
 
