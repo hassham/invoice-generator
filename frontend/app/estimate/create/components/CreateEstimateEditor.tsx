@@ -423,6 +423,7 @@ export function CreateEstimateEditor() {
             {totals ? (
               <InvoiceTotalsSection
                 compact={!advancedVisible}
+                showAmountDue={false}
                 currency={editable.currency}
                 discountType={editable.discountType}
                 discountValue={editable.discountValue}

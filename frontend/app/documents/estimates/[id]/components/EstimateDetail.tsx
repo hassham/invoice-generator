@@ -453,6 +453,7 @@ export function EstimateDetail({ estimateId }: EstimateDetailProps) {
 
             {totals ? (
               <InvoiceTotalsSection
+                showAmountDue={false}
                 currency={editable.currency}
                 discountType={editable.discountType}
                 discountValue={editable.discountValue}

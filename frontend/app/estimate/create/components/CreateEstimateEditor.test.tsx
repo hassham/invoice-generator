@@ -62,4 +62,15 @@ describe("CreateEstimateEditor", () => {
     expect(screen.getByLabelText(/^Expiry Date/)).toBeVisible();
     expect(createEstimate).not.toHaveBeenCalled();
   });
+
+  it("never shows an Amount Due line, in Basic or Advanced", async () => {
+    const user = userEvent.setup();
+    render(<CreateEstimateEditor />);
+
+    await user.click(await screen.findByRole("button", { name: "Advanced" }));
+    expect(screen.queryByText("Amount Due")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Basic" }));
+    expect(screen.queryByText("Amount Due")).not.toBeInTheDocument();
+  });
 });

@@ -8,6 +8,12 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Estimate editors no longer show Amount Due (2026-12-06, Claude)
+
+- Follow-up to the item above, on the user's request. No Jira issue; no Jira changes.
+- Estimates have no amount due, but both the New estimate editor and the saved estimate page showed the invoice-only line. Both now pass `showAmountDue={false}` to `InvoiceTotalsSection`.
+- Verification: two new tests failed first (`CreateEstimateEditor.test.tsx`, new `EstimateDetail.test.tsx`). ESLint, type check, 911/911 frontend tests and the production build passed. Frontend only; committed locally, not pushed.
+
 ## Failed "Mark as Issued" now shows an error (2026-12-06, Claude)
 
 - User asked which open item to fix first; this one. No Jira issue; no Jira changes.
@@ -24,7 +30,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - Also fixed on the way: amounts, status labels and View buttons breaking mid-word in tables.
 - Verification: 794 backend tests, 908 frontend tests, type check, lint and build passed (new tests failed first). Checked against local Postgres and in a browser at 1360px and 390px; table layouts also at 1024px and 820px. The full 160-capture audit was not rerun. Not deployed.
 - Local API on 5094 now runs this build (scratchpad `api-runtime-status`). The synthetic audit account gained test invoices and the five default rules.
-- Still open: reminder emails carry no invoice number or link; reminders cannot be disabled per invoice (FSD section 122); the estimate editor shows an "Amount Due" line; the outstanding and overdue reports still include unsent drafts.
+- Still open: reminder emails carry no invoice number or link; reminders cannot be disabled per invoice (FSD section 122); the outstanding and overdue reports still include unsent drafts.
 
 ## IG-339 to IG-343: acceptance check and gap fixes (2026-11-30, Claude)
 
