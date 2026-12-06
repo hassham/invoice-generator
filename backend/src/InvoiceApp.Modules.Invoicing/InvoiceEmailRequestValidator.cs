@@ -34,7 +34,7 @@ public static class InvoiceEmailRequestValidator
         {
             if (!IsValidEmail(email))
             {
-                errors.Add($"\"{email}\" is not a valid email address.");
+                errors.Add(string.IsNullOrWhiteSpace(email) ? "An email address is blank." : $"\"{email}\" is not a valid email address.");
             }
         }
 
@@ -62,8 +62,13 @@ public static class InvoiceEmailRequestValidator
         }
     }
 
-    private static bool IsValidEmail(string email)
+    private static bool IsValidEmail(string? email)
     {
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return false;
+        }
+
         try
         {
             _ = new MailAddress(email);

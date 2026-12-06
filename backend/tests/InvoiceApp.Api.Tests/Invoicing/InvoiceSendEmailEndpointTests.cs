@@ -118,6 +118,49 @@ public class InvoiceSendEmailEndpointTests
         Assert.Empty(factory.InvoiceEmailSender.SentMessages);
     }
 
+    private static async Task<(HttpClient Client, string Url)> InvoiceUrlAsync(AuthenticatedRouteTestFactory factory, string email, string invoiceNumber)
+    {
+        var client = await RegisteredClientAsync(factory, email);
+        var created = await (await client.PostAsJsonAsync(await DefaultBusinessRoutes.InvoicesRouteAsync(client), ValidRequest(invoiceNumber))).Content.ReadFromJsonAsync<InvoiceDto>(JsonOptions);
+        return (client, $"{await DefaultBusinessRoutes.InvoicesRouteAsync(client)}/{created!.Id}/send-email");
+    }
+
+    private static StringContent RawJson(string json) => new(json, System.Text.Encoding.UTF8, "application/json");
+
+    [Theory]
+    [InlineData("""{"to":["customer@example.com"],"subject":"Invoice","message":"Attached."}""")]
+    [InlineData("""{"to":["customer@example.com"],"cc":null,"subject":"Invoice","message":"Attached."}""")]
+    public async Task Treats_a_missing_or_null_cc_as_empty_and_sends(string json)
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        var (client, url) = await InvoiceUrlAsync(factory, $"send-email-nocc-{Guid.NewGuid():N}@example.com", $"INV-NOCC-{Guid.NewGuid():N}"[..14]);
+        using var _ = client;
+
+        var response = await client.PostAsync(url, RawJson(json));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        var sent = Assert.Single(factory.InvoiceEmailSender.SentMessages);
+        Assert.Equal(["customer@example.com"], sent.To);
+        Assert.Empty(sent.Cc);
+    }
+
+    [Theory]
+    [InlineData("""{"cc":[],"subject":"Invoice","message":"Attached."}""")]
+    [InlineData("""{"to":null,"cc":[],"subject":"Invoice","message":"Attached."}""")]
+    [InlineData("""{"to":[null],"cc":[],"subject":"Invoice","message":"Attached."}""")]
+    [InlineData("""{"to":["customer@example.com"],"cc":[null],"subject":"Invoice","message":"Attached."}""")]
+    public async Task Rejects_a_missing_or_null_recipient_with_a_400_and_sends_nothing(string json)
+    {
+        using var factory = new AuthenticatedRouteTestFactory();
+        var (client, url) = await InvoiceUrlAsync(factory, $"send-email-noto-{Guid.NewGuid():N}@example.com", $"INV-NOTO-{Guid.NewGuid():N}"[..14]);
+        using var _ = client;
+
+        var response = await client.PostAsync(url, RawJson(json));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Empty(factory.InvoiceEmailSender.SentMessages);
+    }
+
     [Fact]
     public async Task Backfills_a_missing_public_token_before_sending_for_an_invoice_created_before_that_column_existed()
     {

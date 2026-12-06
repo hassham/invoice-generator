@@ -93,4 +93,23 @@ public class InvoiceEmailRequestValidatorTests
 
         Assert.Contains("5000 characters or fewer", exception.Message);
     }
+
+    [Fact]
+    public void Treats_null_recipient_lists_as_empty_so_nothing_downstream_sees_null()
+    {
+        var request = new InvoiceEmailRequest(null!, null!, "Subject", "Message");
+
+        Assert.Empty(request.To);
+        Assert.Empty(request.Cc);
+        var exception = Assert.Throws<ValidationException>(() => InvoiceEmailRequestValidator.Validate(request));
+        Assert.Contains("recipient is required", exception.Message);
+    }
+
+    [Fact]
+    public void Rejects_a_blank_or_null_address_instead_of_throwing()
+    {
+        var exception = Assert.Throws<ValidationException>(() => InvoiceEmailRequestValidator.Validate(ValidRequest() with { To = ["customer@example.com", null!, " "] }));
+
+        Assert.Contains("is blank", exception.Message);
+    }
 }

@@ -8,6 +8,12 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Send-email request with a missing recipient list (2026-12-06, Claude)
+
+- User asked to fix the last of the known defects listed in the handoff. No Jira issue; no Jira changes.
+- Cause: a request that left out `to` or `cc` (or sent null, or a null address inside the list) reached `InvoiceEmailRequestValidator` as null and threw, giving HTTP 500 on both invoice and estimate send-email. `InvoiceEmailRequest` now turns a missing or null `to`/`cc` into an empty list, so a missing `cc` sends normally and a missing `to` returns 400 "At least one recipient is required." The validator also rejects a blank or null address with 400 ("An email address is blank.").
+- Verification: 6 new API cases failed first (all 6 raw-JSON shapes), then 21/21 send-email tests passed; 2 new validator unit tests. Full backend run: 0 failures (Architecture 14, Infrastructure 258 passed/10 skipped, API 516 passed/4 skipped). Backend only; committed locally, not pushed, not deployed.
+
 ## Estimate editors no longer show Amount Due (2026-12-06, Claude)
 
 - Follow-up to the item above, on the user's request. No Jira issue; no Jira changes.
@@ -86,7 +92,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 - New rule, for the user to confirm: a save that takes the total below the amount paid is rejected ("Remove a payment first"), following FSD section 70's overpayment rejection.
 - Verification: 750/750 backend tests (6 new cases failed before the fix), 864/864 frontend tests, TypeScript and ESLint passed. Checked against local Postgres through a temporary API on port 5095 (since stopped). Production build not rerun.
 - The local API on 5094 was restarted on the user's request with a Release build of `85bf492`, published to the Claude session scratchpad (temporary; republish after a reboot), content root `backend/src/InvoiceApp.Api`, `ASPNETCORE_ENVIRONMENT=Development` and `Frontend__BaseUrl=http://localhost:3001`. Without that last variable, local email and payment links point to port 3000, which belongs to another project.
-- Email investigation: the earlier HTTP 500s came from a test script that omitted `cc`; the app always sends it. Invoice and estimate sends from the UI returned 204. Remaining defect, not fixed: `InvoiceEmailRequestValidator` throws on a missing `cc` (and by the same code, `to`) instead of treating it as empty or returning 400.
+- Email investigation: the earlier HTTP 500s came from a test script that omitted `cc`; the app always sends it. Invoice and estimate sends from the UI returned 204. The `InvoiceEmailRequestValidator` missing-`cc`/`to` defect found here is fixed (2026-12-06, below).
 - With `Email:Host` blank (as locally), `LoggingEmailSender` only logs, yet the app reports "sent". Production configuration (`IG-321`) must set it.
 - **Data repair not done:** invoices saved after a payment under the old code still hold a wrong `AmountDue` until re-saved or corrected (`AmountDue = TotalAmount - AmountPaid`). Check each deployed database. The synthetic local sample INV-2002 was re-saved and is correct. Not deployed, not pushed.
 
