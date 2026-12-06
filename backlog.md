@@ -12,7 +12,7 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 - User asked to fix the last of the known defects listed in the handoff. No Jira issue; no Jira changes.
 - Cause: a request that left out `to` or `cc` (or sent null, or a null address inside the list) reached `InvoiceEmailRequestValidator` as null and threw, giving HTTP 500 on both invoice and estimate send-email. `InvoiceEmailRequest` now turns a missing or null `to`/`cc` into an empty list, so a missing `cc` sends normally and a missing `to` returns 400 "At least one recipient is required." The validator also rejects a blank or null address with 400 ("An email address is blank.").
-- Verification: 6 new API cases failed first (all 6 raw-JSON shapes), then 21/21 send-email tests passed; 2 new validator unit tests. Full backend run: 0 failures (Architecture 14, Infrastructure 258 passed/10 skipped, API 516 passed/4 skipped). Backend only; committed locally, not pushed, not deployed.
+- Verification: 6 new API cases failed first (all 6 raw-JSON shapes), then 21/21 send-email tests passed; 2 new validator unit tests. Full backend run: 0 failures (Architecture 14, Infrastructure 258 passed/10 skipped, API 516 passed/4 skipped). Backend only; Pushed; not deployed.
 
 ## Estimate editors no longer show Amount Due (2026-12-06, Claude)
 
