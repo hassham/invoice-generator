@@ -8,6 +8,14 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Code changes for low-cost hosting (2026-12-19, Claude)
+
+- User chose the cheaper hosting route (part of IG-322): Cloud Run in Sydney, Neon Postgres, a bucket for logos. No Jira changes (the last Jira read was refused: API token access).
+- Added: job endpoints `POST /api/v1/jobs/{reminders,recurring-invoices}` with `Jobs:Secret` and `Jobs:RunInProcess`; `GoogleCloudLogoStorage` behind `LogoStorage:Provider`; data protection keys in the database (migration `AddDataProtectionKeys`, **run `dotnet ef database update` before running the new build**); `ForwardedHeaders:ForwardLimit`. Settings are described in `.env.example`; defaults keep the old behaviour except where the keys are stored.
+- Login cookie not renamed: Firebase Hosting would also drop the Google sign-in and Stripe state cookies. Use a proxy that passes all cookies (e.g. a Cloudflare Worker) that sends `X-Forwarded-Host`.
+- Verification: full backend run 800 passed, 14 skipped, then new in-process job test (Infrastructure 262 passed). On a throwaway Postgres database: migration applied, both job endpoints 204, login survived an API restart. Real-database tests passed after applying the migration to the local database. Google Cloud Storage tested with a fake client only. Frontend unchanged and not retested. Committed locally, not pushed, not deployed.
+- Not done: Dockerfiles, the proxy, scheduler and cloud accounts. Before deploying: confirm the proxy hop count, and stop direct access to the Cloud Run URL or a caller can forge their address and dodge the rate limit. Data protection keys are not encrypted at rest in the database.
+
 ## Send-email request with a missing recipient list (2026-12-06, Claude)
 
 - User asked to fix the last of the known defects listed in the handoff. No Jira issue; no Jira changes.

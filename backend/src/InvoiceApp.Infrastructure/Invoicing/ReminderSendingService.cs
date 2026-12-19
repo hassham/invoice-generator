@@ -1,11 +1,13 @@
 using InvoiceApp.Application.Email;
 using InvoiceApp.Domain.Businesses;
+using InvoiceApp.Infrastructure.Configuration;
 using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace InvoiceApp.Infrastructure.Invoicing;
 
@@ -19,6 +21,11 @@ public sealed class ReminderSendingService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (serviceProvider.GetService<IOptions<JobOptions>>()?.Value.RunInProcess == false)
+        {
+            return;
+        }
+
         while (!stoppingToken.IsCancellationRequested)
         {
             try

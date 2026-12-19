@@ -1436,6 +1436,12 @@ Initial implementation should anticipate this.
 
 # 61. Recommended Background Job Evolution
 
+Hosting that stops the API when idle (decided 2026-12-19): the in-process schedule is turned off
+(`Jobs:RunInProcess=false`) and an external scheduler calls the protected job endpoints under
+`/api/v1/jobs`. Business logos then live in a Google Cloud Storage bucket, and data protection keys
+are always stored in the database. The target under this decision is Google Cloud Run (Sydney)
+with Neon Postgres, behind a proxy that passes cookies. A single API instance is still required.
+
 Stage 1:
 
 ```text

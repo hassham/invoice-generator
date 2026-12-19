@@ -162,16 +162,13 @@ public static class BusinessEndpoints
         return Results.Ok(profile);
     }
 
-    private static async Task<IResult> GetLogoAsync(Guid businessId, IBusinessLogoStorage logoStorage)
+    private static async Task<IResult> GetLogoAsync(
+        Guid businessId,
+        IBusinessLogoStorage logoStorage,
+        CancellationToken cancellationToken)
     {
-        var located = logoStorage.Locate(businessId);
-        if (located is null)
-        {
-            return Results.NotFound();
-        }
-
-        var bytes = await File.ReadAllBytesAsync(located.PhysicalPath);
-        return Results.File(bytes, located.ContentType);
+        var logo = await logoStorage.ReadAsync(businessId, cancellationToken);
+        return logo is null ? Results.NotFound() : Results.File(logo.Content, logo.ContentType);
     }
 
     /// <summary>IG-219 / IG-296: redirects to Stripe's own consent screen for one business. Unlike

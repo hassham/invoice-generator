@@ -23,18 +23,18 @@ public sealed class BusinessLogoStorage(IWebHostEnvironment environment) : IBusi
 
     public async Task SaveAsync(Guid businessId, Stream content, string contentType, CancellationToken cancellationToken)
     {
-        Delete(businessId);
+        await DeleteAsync(businessId, cancellationToken);
         Directory.CreateDirectory(RootPath);
         var path = Path.Combine(RootPath, businessId + ExtensionsByContentType[contentType]);
         await using var fileStream = File.Create(path);
         await content.CopyToAsync(fileStream, cancellationToken);
     }
 
-    public void Delete(Guid businessId)
+    public Task DeleteAsync(Guid businessId, CancellationToken cancellationToken)
     {
         if (!Directory.Exists(RootPath))
         {
-            return;
+            return Task.CompletedTask;
         }
 
         foreach (var extension in ExtensionsByContentType.Values)
@@ -45,16 +45,18 @@ public sealed class BusinessLogoStorage(IWebHostEnvironment environment) : IBusi
                 File.Delete(path);
             }
         }
+
+        return Task.CompletedTask;
     }
 
-    public BusinessLogoFile? Locate(Guid businessId)
+    public async Task<BusinessLogoFile?> ReadAsync(Guid businessId, CancellationToken cancellationToken)
     {
         foreach (var (contentType, extension) in ExtensionsByContentType)
         {
             var path = Path.Combine(RootPath, businessId + extension);
             if (File.Exists(path))
             {
-                return new BusinessLogoFile(path, contentType);
+                return new BusinessLogoFile(await File.ReadAllBytesAsync(path, cancellationToken), contentType);
             }
         }
 

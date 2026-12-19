@@ -1,4 +1,5 @@
 using InvoiceApp.Application.Invoicing;
+using InvoiceApp.Infrastructure.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace InvoiceApp.Infrastructure.Invoicing;
@@ -13,8 +14,12 @@ public static class InvoicingServiceCollectionExtensions
         services.AddScoped<IReminderFailureService, ReminderFailureService>();
         services.AddScoped<IRecurringGenerationFailureService, RecurringGenerationFailureService>();
         services.AddScoped<ICreditNoteService, CreditNoteService>();
-        services.AddHostedService<RecurringInvoiceGenerationService>();
-        services.AddHostedService<ReminderSendingService>();
+        // Singletons as well as hosted services, so the job endpoints can run one pass on demand.
+        services.AddOptions<JobOptions>().BindConfiguration(JobOptions.SectionName);
+        services.AddSingleton<RecurringInvoiceGenerationService>();
+        services.AddSingleton<ReminderSendingService>();
+        services.AddHostedService(provider => provider.GetRequiredService<RecurringInvoiceGenerationService>());
+        services.AddHostedService(provider => provider.GetRequiredService<ReminderSendingService>());
         return services;
     }
 }

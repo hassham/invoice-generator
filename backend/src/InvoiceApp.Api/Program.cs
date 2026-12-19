@@ -66,6 +66,7 @@ builder.Services.AddInfrastructureDashboard();
 builder.Services.AddReportingServices();
 builder.Services.AddInfrastructureRateLimiting(builder.Configuration);
 builder.Services.AddInfrastructureHealthChecks();
+builder.Services.AddProxyHeaders();
 
 // IG-39: the templates endpoint is this app's first browser-based frontend-to-backend call, so no
 // CORS policy existed until now. Matches the frontend's own default dev origin
@@ -129,6 +130,9 @@ builder.Services.ConfigureHttpJsonOptions(options =>
 
 var app = builder.Build();
 
+// Before anything that reads the client address, scheme or host.
+app.UseForwardedHeaders();
+
 // CorrelationIdMiddleware first (outermost): UseExceptionHandler still catches everything
 // downstream regardless of this order, but registering it second means a caught exception is
 // handled (and logged) *inside* the correlation logging scope rather than after it has already
@@ -165,6 +169,7 @@ app.MapDashboardEndpoints();
 app.MapBusinessEndpoints();
 app.MapBusinessInvitationEndpoints();
 app.MapStripeWebhookEndpoints();
+app.MapJobEndpoints();
 
 // Liveness: the process is running. No dependency checks - a dependency outage must not make the
 // app look like it needs to be restarted.

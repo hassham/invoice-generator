@@ -129,10 +129,9 @@ public sealed class BusinessServiceConcurrencyTests : IClassFixture<PostgresAvai
     {
         public Task SaveAsync(Guid businessId, Stream content, string contentType, CancellationToken cancellationToken) => Task.CompletedTask;
 
-        public void Delete(Guid businessId)
-        {
-        }
+        public Task DeleteAsync(Guid businessId, CancellationToken cancellationToken) => Task.CompletedTask;
 
-        public BusinessLogoFile? Locate(Guid businessId) => null;
+        public Task<BusinessLogoFile?> ReadAsync(Guid businessId, CancellationToken cancellationToken) =>
+            Task.FromResult<BusinessLogoFile?>(null);
     }
 }

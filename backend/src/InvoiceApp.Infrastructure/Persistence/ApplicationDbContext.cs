@@ -8,6 +8,7 @@ using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Domain.Payments;
 using InvoiceApp.Domain.Purchasing;
 using InvoiceApp.Infrastructure.Identity;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
@@ -15,8 +16,10 @@ using Microsoft.EntityFrameworkCore;
 namespace InvoiceApp.Infrastructure.Persistence;
 
 public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
-    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)
+    : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options), IDataProtectionKeyContext
 {
+    public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
     public DbSet<Business> Businesses => Set<Business>();
 
     public DbSet<BusinessMembership> BusinessMemberships => Set<BusinessMembership>();
@@ -72,6 +75,7 @@ public sealed class ApplicationDbContext(DbContextOptions<ApplicationDbContext> 
         builder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
         RenameIdentityTables(builder);
+        builder.Entity<DataProtectionKey>().ToTable("data_protection_keys", "identity");
     }
 
     private static void RenameIdentityTables(ModelBuilder builder)

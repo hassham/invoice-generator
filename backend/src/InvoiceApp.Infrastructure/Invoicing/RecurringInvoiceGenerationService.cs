@@ -1,11 +1,13 @@
 using InvoiceApp.Application.Invoicing;
 using InvoiceApp.Domain.Businesses;
+using InvoiceApp.Infrastructure.Configuration;
 using InvoiceApp.Domain.Invoicing;
 using InvoiceApp.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace InvoiceApp.Infrastructure.Invoicing;
 
@@ -19,6 +21,11 @@ public sealed class RecurringInvoiceGenerationService(
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (serviceProvider.GetService<IOptions<JobOptions>>()?.Value.RunInProcess == false)
+        {
+            return;
+        }
+
         // Run once daily at 02:00 UTC (or immediately if we're past that time today)
         while (!stoppingToken.IsCancellationRequested)
         {

@@ -235,7 +235,7 @@ public sealed class BusinessService(ApplicationDbContext dbContext, IBusinessLog
     {
         var business = await FindOwnedAsync(userId, businessId, cancellationToken);
 
-        logoStorage.Delete(business.Id);
+        await logoStorage.DeleteAsync(business.Id, cancellationToken);
         business.LogoUrl = null;
         business.UpdatedAt = DateTimeOffset.UtcNow;
 

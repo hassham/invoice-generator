@@ -1,5 +1,6 @@
 using InvoiceApp.Infrastructure.Configuration;
 using InvoiceApp.Infrastructure.Identity;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -35,6 +36,13 @@ public static class PersistenceServiceCollectionExtensions
             .AddSignInManager()
             .AddEntityFrameworkStores<ApplicationDbContext>()
             .AddDefaultTokenProviders();
+
+        // The keys that sign the session cookie and password-reset links. Kept in the database
+        // because a host that restarts the process or replaces its disk would otherwise lose them,
+        // signing everyone out.
+        services.AddDataProtection()
+            .SetApplicationName("Bevorly")
+            .PersistKeysToDbContext<ApplicationDbContext>();
 
         // Password-reset tokens (UserManager.GeneratePasswordResetTokenAsync/ResetPasswordAsync)
         // use the "Default" DataProtectorTokenProvider registered above - its default 1-day
