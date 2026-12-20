@@ -1,11 +1,12 @@
 import type { CSSProperties } from "react";
+import { getDocumentArt } from "../lib/documentArt";
 import { getDocumentLayout } from "../lib/documentLayouts";
 import styles from "./InvoicePreview.module.css";
 import type { FieldValues } from "../lib/invoiceDraft";
 import type { InvoiceTotalsResult } from "../lib/invoiceTotals";
 import { computeLineTotals, type LineItem } from "../lib/lineItems";
 import { hasAnyPaymentInstructionContent, PAYMENT_INSTRUCTION_FIELDS, type SupportingContentValues } from "../lib/supportingContent";
-import type { TemplateCustomization } from "../lib/templateCustomization";
+import { readableTextOn, type TemplateCustomization } from "../lib/templateCustomization";
 import { formatAmount, formatDate, formatMoney } from "../../../lib/format";
 
 interface InvoicePreviewProps {
@@ -68,11 +69,24 @@ export function InvoicePreview({
   const { primaryColor, accentColor, font, headerStyle } = templateCustomization;
   const layout = getDocumentLayout(templateCode);
   const hasLayout = layout !== "legacy";
-  const appearance = { fontFamily: font, "--document-primary": primaryColor, "--document-accent": accentColor } as CSSProperties;
+  const appearance = { fontFamily: font, "--document-primary": primaryColor, "--document-accent": accentColor, "--document-on-accent": readableTextOn(accentColor) } as CSSProperties;
+  const art = getDocumentArt(templateCode, primaryColor, accentColor);
+  // CSS percentage padding is relative to the width, so this keeps the same proportions as the page.
+  const artSpace = art
+    ? { paddingTop: `calc(${(art.padTop / 595) * 100}% + 1rem)`, paddingBottom: `calc(${(art.padBottom / 595) * 100}% + 1rem)` }
+    : undefined;
   return (
-    <div data-document-layout={layout} className={`overflow-hidden rounded-lg border border-border ${styles.document}`} style={appearance}>
+    <div data-document-layout={layout} className={`relative overflow-hidden rounded-lg border border-border ${styles.document}`} style={{ ...appearance, backgroundColor: art?.paper }}>
+      {art ? (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={art.top} alt="" aria-hidden="true" data-art="top" className="pointer-events-none absolute inset-x-0 top-0 w-full" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={art.bottom} alt="" aria-hidden="true" data-art="bottom" className="pointer-events-none absolute inset-x-0 bottom-0 w-full" />
+        </>
+      ) : null}
       {headerStyle === "Banner" ? <div className="h-3" style={{ backgroundColor: primaryColor }} /> : null}
-      <div className="p-4 sm:p-6">
+      <div className="relative p-4 sm:p-6" style={artSpace}>
       <div
         className={`${styles.heading} flex items-start justify-between gap-3 ${headerStyle === "Bordered" ? "border-b-4 pb-4" : ""}`}
         style={headerStyle === "Bordered" ? { borderColor: accentColor } : undefined}

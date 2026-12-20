@@ -1,11 +1,11 @@
 # How to Run
 
-Instructions for running Bevorly locally for manual smoke testing — backend API and
-frontend, separately (they aren't wired together yet; see "Current limitations" below).
+Instructions for running Bevorly locally: the database, the backend API and the website. Sections
+1 to 4 are all you need. Commands are for PowerShell and start from the repository root.
 
 ## Prerequisites
 
-Already installed and verified in this environment:
+Installed on this machine:
 
 - .NET SDK 8.0.300
 - `dotnet-ef` global tool 8.0.11 (`dotnet tool install --global dotnet-ef --version 8.0.11` if missing)
@@ -30,17 +30,17 @@ docker ps --filter "name=invoiceapp-postgres"
 
 ## 2. Apply database migrations
 
-From `backend/`:
-
 ```
+cd backend
 dotnet ef database update --project src/InvoiceApp.Infrastructure --startup-project src/InvoiceApp.Api
 ```
 
-Only needs re-running after a new migration is added; safe to re-run any time (idempotent).
+Run this after pulling changes that add a migration; it is safe to re-run. The API will not work
+properly against a database that is missing one.
 
 ## 3. Run the backend API
 
-From `backend/`:
+In the same terminal (still in `backend/`):
 
 ```
 dotnet run --project src/InvoiceApp.Api
@@ -65,7 +65,10 @@ Both return JSON like `{"status":"Healthy","checks":[...]}`. `/health/ready` may
 on the very first request after startup (cold DB connection-pool latency) — that's expected, not
 a failure; it settles to `Healthy` on subsequent requests.
 
-### Smoke-test the auth API
+### Optional: smoke-test the auth API
+
+You don't need this to use the app. The `curl` examples in this and the next section are for Git
+Bash, not PowerShell.
 
 All auth endpoints are under `/api/v1/auth`. Session is a cookie, so use `curl`'s cookie jar
 (`-c`/`-b`) to carry it between requests:
@@ -109,13 +112,14 @@ Registering/logging in more than 10 times within 60 seconds from the same client
 returning `429 Too Many Requests` (rate limiting) — expected, not a bug; wait a minute or use a
 different email if you hit it while testing repeatedly.
 
-### Smoke-test password recovery
+### Password reset and other emails
 
-Real email delivery isn't wired up yet — by deliberate choice (see `backlog.md`), so this can be
-smoke-tested locally without any provider account. Instead, the reset token is written straight to
-the **backend's own console/log output** as a plain `Password reset requested for ... Dev-only
-reset token (never emailed - log stub only): <token>` line. Watch that terminal after the first
-curl below.
+Emails are only sent if `Email__Host` and the related settings are filled in in
+`backend/src/InvoiceApp.Api/.env` (see `backend/README.md`, "Secrets"). If `Email__Host` is blank,
+nothing is sent: the API terminal prints the email details, and for a password reset the token, in a
+line containing `log stub only`.
+
+To test the reset flow from the command line:
 
 ```
 # Register a fresh account to test against (or reuse one from above)
@@ -133,9 +137,8 @@ curl -i -X POST http://localhost:5094/api/v1/auth/forgot-password \
   -d '{"email":"someone-who-does-not-exist@example.com"}'
 ```
 
-Now copy the token from the backend's terminal output (the long string after "log stub only): ")
-and complete the reset — replace `<TOKEN>` below with it exactly (it may contain `/` and `+`
-characters, so paste it as-is inside the quotes):
+With email not set up, copy the token from the API terminal (the long string after
+"log stub only): ") and replace `<TOKEN>` below with it exactly (it may contain `/` and `+`):
 
 ```
 curl -i -X POST http://localhost:5094/api/v1/auth/reset-password \
@@ -166,50 +169,38 @@ Requires the Google Cloud OAuth Client ID/Secret to already be set locally (`dot
 `Authentication:Google:ClientId`/`ClientSecret` — see `backend/README.md`'s Secrets section). This
 one needs a real browser, not `curl`, since it involves an actual Google consent screen:
 
-1. With the backend running, open **http://localhost:5094/api/v1/auth/google/login** in a browser.
-2. You should land on a real Google sign-in/consent screen. Sign in and approve.
-3. Google redirects back to the app, which redirects to its own callback and returns a JSON body
-   with your new account's `userId`/`email`/`name` — confirms the full round trip worked
-   (challenge → Google → token exchange → account created-or-linked → session started).
-4. Copy the session cookie the browser now holds (dev tools → Application/Storage → Cookies) into
-   a `curl -b` call to `http://localhost:5094/api/v1/auth/me`, or just note that a real account
-   now exists — check via `docker exec -it invoiceapp-postgres psql -U invoiceapp -d invoiceapp -c
-   'select email, status from identity.users;'`.
-5. Repeat step 1 with the **same** Google account — should sign you into the **same** account
-   (not create a second one) and return the same `userId`.
+1. With the API and website running, open **http://localhost:3000/login** and use the Google button.
+2. Sign in and approve on Google's screen.
+3. You should land back in the app, signed in.
+4. Sign out and repeat with the same Google account: it should open the same account, not a new one.
 
 If you cancel on Google's consent screen instead of approving, you should land back on
 `/api/v1/auth/google/callback?error=remote_failure` with a clean 400 JSON error, not a raw
 crash/500.
 
-## 4. Run the frontend
+## 4. Run the website
 
-From `frontend/`:
+In a second terminal, from the repository root:
 
 ```
-npm install
-npm run dev
+cd frontend
+npm.cmd install
+npm.cmd run dev
 ```
 
-Starts on **http://localhost:3000**, or the next free port if 3000 is already taken by another
-project on this machine — check the terminal output for the actual port it picked.
+Open **http://localhost:3000** and sign up at `/signup`.
 
-Open the printed URL in a browser to see the landing page.
-
-## Current limitations (expected, not bugs)
-
-- **No login/signup pages exist in the frontend yet** — `/login`, `/signup` and `/invoice/create`
-  are linked from the landing page but not implemented; only the auth *API* (above) exists so far.
-  The frontend and backend aren't wired together yet. There's no "Sign in with Google" button
-  anywhere either — only the backend endpoint (`/api/v1/auth/google/login`), tested by opening it
-  directly in a browser as described above.
-- **Swagger/OpenAPI isn't configured** — use `curl`/Postman/the browser directly against the API.
+The website must be on port 3000. If that port is taken, Next.js picks another one and the API then
+blocks the website's requests, so free up port 3000 and start it again. The website calls the API at
+`http://localhost:5094` unless `NEXT_PUBLIC_API_BASE_URL` says otherwise.
 
 ## Stopping everything
 
 ```
 docker compose -f infrastructure/docker/docker-compose.yml down
 ```
+
+Run it from the repository root.
 
 (Add `-v` to also delete the database volume, if you want a completely clean slate next time.)
 Stop the backend/frontend dev servers with Ctrl+C in their terminals.

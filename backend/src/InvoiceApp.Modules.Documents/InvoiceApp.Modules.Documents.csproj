@@ -15,4 +15,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Pdf/documentArt.json" LogicalName="documentArt.json" />
+  </ItemGroup>
+
 </Project>

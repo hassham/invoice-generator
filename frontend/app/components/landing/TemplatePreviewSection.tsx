@@ -1,9 +1,9 @@
 import { SampleInvoice } from "./SampleInvoice";
 
 const templates = [
-  { code: "classic", name: "Classic", description: "A dark header and a traditional layout." },
-  { code: "modern", name: "Modern", description: "A bold colour bar and a crisp layout." },
-  { code: "minimal", name: "Minimal", description: "A pared-back, paper-first design." },
+  { code: "studio", name: "Studio", description: "A colour side panel and a confident layout." },
+  { code: "wave", name: "Wave", description: "Flowing waves at the top and bottom." },
+  { code: "heritage", name: "Heritage", description: "Parchment with classic flourishes." },
 ] as const;
 
 export function TemplatePreviewSection() {

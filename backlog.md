@@ -8,6 +8,16 @@ Jira project: <https://appitometechnologies.atlassian.net/jira/software/projects
 
 **Compressed 2026-10-15.** The full execution history up to this date (per-issue logs, files changed, verification detail) is preserved verbatim at `archive/backlog-2026-10-15.md`. The earlier pre-2026-09-09 history is at `archive/backlog-2026-09-09.md`. Jira issue comments and git commit messages are the record of *what happened and why*; this file only tracks current state, open decisions and standing lessons.
 
+## Six more invoice templates (2026-12-20, Claude)
+
+- User asked for more templates, in the styles offered by invoicehome.com. Original designs, no artwork copied. No Jira issue; no Jira changes.
+- Added Bold, Grid, Bookends, Masthead, Margin and Typewriter (12 in total): screen preview, PDF, thumbnails and migration `AddMoreInvoiceTemplates` (**run `dotnet ef database update`**; already applied to the local database).
+- Verification: backend Release build 0 warnings; API 536, Infrastructure 272, Architecture 14 passed; frontend 919/919, type check and ESLint (invoice, templates) passed before a small thumbnail colour fix, after which the invoice and template tests passed 353/353 on a second run (4 failed on the first, run beside the backend tests; cause not captured). All six PDFs rendered and inspected; screen preview checked for Masthead and Grid only.
+- Follow-up the same day, on request: four decorative designs (Wave, Heritage, Orbit, Bloom; 16 in total) with original SVG artwork in `documentArt.json` (one copy in the frontend, an identical one embedded in the Documents module; a test fails if they differ), migration `AddDecorativeInvoiceTemplates` (applied locally). API 541, Infrastructure 272, Architecture 14 passed; frontend 922/928 with 6 editor tests timing out under load, then that file 94/94 alone; type check and ESLint passed. All four PDFs inspected; screen preview checked for Heritage and Orbit.
+- Classic, Modern and Minimal retired at the user's request (13 templates offered): set inactive, not deleted, so saved documents still resolve them (migration `RetireOriginalTemplates`, applied locally). Studio is now the starting design; a restored draft on a retired one moves to it. The landing page shows Studio, Wave and Heritage, scaled to stop amounts wrapping.
+- Verification after retiring: backend 541 + 272 + 14 passed; frontend 929/929; after the landing scale change, type check, ESLint and 31 landing/page tests passed. Landing samples checked in the browser.
+- Not deployed.
+
 ## Code changes for low-cost hosting (2026-12-19, Claude)
 
 - User chose the cheaper hosting route (part of IG-322): Cloud Run in Sydney, Neon Postgres, a bucket for logos. No Jira changes (the last Jira read was refused: API token access).

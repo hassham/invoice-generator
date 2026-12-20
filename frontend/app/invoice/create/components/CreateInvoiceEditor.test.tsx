@@ -616,6 +616,23 @@ describe("CreateInvoiceEditor", () => {
     });
   });
 
+  it("moves a restored draft off a retired template to the sort-order default, keeping its content", async () => {
+    saveDraftSnapshot({
+      draft: { ...createEmptyDraft(), seller: "Acme Pty Ltd", templateId: "template-retired" },
+      lineItems: [createEmptyLineItem()],
+      invoiceDiscountType: "None",
+      invoiceDiscountValue: "",
+      supportingContent: createEmptySupportingContent(),
+    });
+    render(<CreateInvoiceEditor />);
+    fireEvent.click(screen.getByRole("link", { name: "Change template" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /Classic/ })).toHaveAttribute("aria-pressed", "true");
+    });
+    expect(screen.getByLabelText("From", { exact: false })).toHaveValue("Acme Pty Ltd");
+  });
+
   it("selecting a different template preserves already-typed invoice content", async () => {
     const user = userEvent.setup();
     render(<CreateInvoiceEditor />);

@@ -119,6 +119,16 @@ public class InvoicePdfEndpointTests
     [InlineData("studio")]
     [InlineData("ledger")]
     [InlineData("horizon")]
+    [InlineData("bold")]
+    [InlineData("grid")]
+    [InlineData("bookends")]
+    [InlineData("masthead")]
+    [InlineData("margin")]
+    [InlineData("typewriter")]
+    [InlineData("wave")]
+    [InlineData("heritage")]
+    [InlineData("orbit")]
+    [InlineData("bloom")]
     public async Task New_layout_renders_multipage_invoices_with_brand_colours_and_a_logo(string code)
     {
         using var factory = new AuthenticatedRouteTestFactory();
@@ -144,6 +154,22 @@ public class InvoicePdfEndpointTests
         Assert.Equal("%PDF"u8.ToArray(), bytes[..4]);
         var pdfStructure = Encoding.ASCII.GetString(bytes);
         Assert.True(System.Text.RegularExpressions.Regex.Matches(pdfStructure, @"/Type /Page\b").Count > 1);
+    }
+
+    [Fact]
+    public void The_pdf_artwork_is_the_same_file_as_the_preview_artwork()
+    {
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "frontend")))
+        {
+            root = root.Parent;
+        }
+        Assert.NotNull(root);
+
+        string Read(params string[] path) => File.ReadAllText(Path.Combine([root.FullName, .. path])).ReplaceLineEndings("\n");
+        Assert.Equal(
+            Read("frontend", "app", "invoice", "create", "lib", "documentArt.json"),
+            Read("backend", "src", "InvoiceApp.Modules.Documents", "Pdf", "documentArt.json"));
     }
 
     [Fact]

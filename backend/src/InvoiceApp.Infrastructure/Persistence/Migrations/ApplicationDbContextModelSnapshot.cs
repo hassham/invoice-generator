@@ -652,7 +652,7 @@ namespace InvoiceApp.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000001"),
-                            IsActive = true,
+                            IsActive = false,
                             IsPremium = false,
                             Name = "Classic",
                             SortOrder = 1,
@@ -661,7 +661,7 @@ namespace InvoiceApp.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000002"),
-                            IsActive = true,
+                            IsActive = false,
                             IsPremium = false,
                             Name = "Modern",
                             SortOrder = 2,
@@ -670,7 +670,7 @@ namespace InvoiceApp.Infrastructure.Persistence.Migrations
                         new
                         {
                             Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000003"),
-                            IsActive = true,
+                            IsActive = false,
                             IsPremium = false,
                             Name = "Minimal",
                             SortOrder = 3,
@@ -702,6 +702,96 @@ namespace InvoiceApp.Infrastructure.Persistence.Migrations
                             Name = "Horizon",
                             SortOrder = 6,
                             TemplateCode = "horizon"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000007"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Bold",
+                            SortOrder = 7,
+                            TemplateCode = "bold"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000008"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Grid",
+                            SortOrder = 8,
+                            TemplateCode = "grid"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000009"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Bookends",
+                            SortOrder = 9,
+                            TemplateCode = "bookends"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000010"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Masthead",
+                            SortOrder = 10,
+                            TemplateCode = "masthead"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000011"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Margin",
+                            SortOrder = 11,
+                            TemplateCode = "margin"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000012"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Typewriter",
+                            SortOrder = 12,
+                            TemplateCode = "typewriter"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000013"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Wave",
+                            SortOrder = 13,
+                            TemplateCode = "wave"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000014"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Heritage",
+                            SortOrder = 14,
+                            TemplateCode = "heritage"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000015"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Orbit",
+                            SortOrder = 15,
+                            TemplateCode = "orbit"
+                        },
+                        new
+                        {
+                            Id = new Guid("8f6a1f2e-3b6f-4b8f-8f0a-000000000016"),
+                            IsActive = true,
+                            IsPremium = false,
+                            Name = "Bloom",
+                            SortOrder = 16,
+                            TemplateCode = "bloom"
                         });
                 });
 

@@ -242,7 +242,8 @@ export function CreateInvoiceEditor() {
         if (chosenTemplate) {
           const defaultCustomization = getDefaultCustomization(chosenTemplate.templateCode);
           setDraft((current) => {
-            if (current.templateId) {
+            // A restored draft may name a template that has since been retired; that one is replaced.
+            if (loaded.some((template) => template.id === current.templateId)) {
               return current;
             }
             if (pristineDraftRef.current) {

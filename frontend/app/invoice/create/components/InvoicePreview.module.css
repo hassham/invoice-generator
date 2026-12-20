@@ -1,4 +1,5 @@
-.document:where([data-document-layout]:not([data-document-layout="legacy"])) {
+.document:where([data-document-layout="heritage"]) { background: var(--document-primary); }
+.document:where([data-document-layout]:not([data-document-layout="legacy"]):not([data-document-layout="heritage"])) {
   background: white;
   color: #171717;
   overflow-wrap: anywhere;
@@ -68,6 +69,65 @@
   border-radius: 0;
   background: color-mix(in srgb, var(--document-primary) 24%, white);
 }
+/* Bold: oversized title, heavy rules around the column names. */
+.document[data-document-layout="bold"] .documentTitle { font-size: clamp(2rem, 5vw, 2.8rem); color: var(--document-accent); }
+.document[data-document-layout="bold"] .lineTable thead tr { background: white; border-block: 2px solid var(--document-accent); }
+.document[data-document-layout="bold"] .totals { background: white; }
+.document[data-document-layout="bold"] .totals :is(dt, dd):nth-last-of-type(1) { color: var(--document-accent); font-size: 1.15rem; }
+
+/* Grid: every cell ruled. */
+.document[data-document-layout="grid"] .lineTable :is(th, td) { border: 1px solid var(--document-accent); }
+.document[data-document-layout="grid"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 16%, white); }
+.document[data-document-layout="grid"] .totals { gap: 0; padding: 0; background: white; border: 1px solid var(--document-accent); border-radius: 0; }
+.document[data-document-layout="grid"] .totals :is(dt, dd) { padding: .35rem .6rem; border-bottom: 1px solid var(--document-accent); }
+.document[data-document-layout="grid"] .totals dd { border-left: 1px solid var(--document-accent); }
+.document[data-document-layout="grid"] .totals :is(dt, dd):nth-last-of-type(1) { border-top: 0; border-bottom: 0; }
+
+/* Bookends: a band at the foot to match the banner at the top. */
+.document[data-document-layout="bookends"] { border-bottom: .75rem solid var(--document-primary); }
+.document[data-document-layout="bookends"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 14%, white); }
+.document[data-document-layout="bookends"] .totals { background: white; border-block: 2px solid var(--document-accent); border-radius: 0; }
+.document[data-document-layout="bookends"] .totals :is(dt, dd):nth-last-of-type(1) { font-size: 1.25rem; }
+
+/* Masthead: title and number in a solid block above the sender. */
+.document[data-document-layout="masthead"] .heading { flex-direction: column-reverse; align-items: stretch; gap: 1rem; }
+.document[data-document-layout="masthead"] .identity { text-align: left; padding: 1.1rem; background: var(--document-accent); }
+.document[data-document-layout="masthead"] .identity * { color: var(--document-on-accent); }
+.document[data-document-layout="masthead"] .identity span { display: none; }
+.document[data-document-layout="masthead"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 55%, white); }
+.document[data-document-layout="masthead"] .totals { background: color-mix(in srgb, var(--document-primary) 35%, white); }
+
+/* Margin: a stripe down the left edge, title first. */
+.document[data-document-layout="margin"] { border-left: .9rem solid var(--document-accent); }
+.document[data-document-layout="margin"] .heading { flex-direction: column-reverse; align-items: stretch; gap: 1rem; }
+.document[data-document-layout="margin"] .identity { text-align: left; }
+.document[data-document-layout="margin"] .identity span { margin-left: 0; }
+.document[data-document-layout="margin"] .documentTitle { color: var(--document-accent); }
+.document[data-document-layout="margin"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 70%, white); }
+.document[data-document-layout="margin"] .totals { background: color-mix(in srgb, var(--document-primary) 40%, white); }
+
+/* Typewriter: lower-case title and a boxed table. */
+.document[data-document-layout="typewriter"] .documentTitle { text-transform: lowercase; font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 400; }
+.document[data-document-layout="typewriter"] .lineTable { border: 1px solid var(--document-accent); }
+.document[data-document-layout="typewriter"] .lineTable thead tr { background: white; border-bottom: 1px solid var(--document-accent); }
+.document[data-document-layout="typewriter"] .totals { background: white; border: 1px solid var(--document-accent); border-radius: 0; }
+/* Decorative designs: the artwork is drawn behind; these keep panels from hiding it. */
+.document[data-document-layout="wave"] .documentTitle, .document[data-document-layout="orbit"] .documentTitle, .document[data-document-layout="bloom"] .documentTitle, .document[data-document-layout="heritage"] .documentTitle { color: var(--document-accent); }
+.document[data-document-layout="heritage"] .heading { flex-direction: column-reverse; align-items: center; text-align: center; }
+.document[data-document-layout="heritage"] .sender { justify-content: center; }
+.document[data-document-layout="heritage"] .identity { text-align: center; }
+.document[data-document-layout="heritage"] .identity span { margin-inline: auto; }
+.document[data-document-layout="heritage"] .lineTable thead tr { background: transparent; border-block: 1px solid var(--document-accent); }
+.document[data-document-layout="heritage"] .totals { background: transparent; border: 1px solid var(--document-accent); border-radius: 0; }
+.document[data-document-layout="orbit"] .heading { flex-direction: column-reverse; align-items: flex-start; gap: 1rem; }
+.document[data-document-layout="orbit"] .identity { text-align: left; }
+.document[data-document-layout="orbit"] .identity span { margin-left: 0; }
+.document[data-document-layout="orbit"] .lineTable thead tr { background: transparent; border-bottom: 2px solid var(--document-accent); }
+.document[data-document-layout="orbit"] .totals { background: transparent; }
+.document[data-document-layout="wave"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 35%, white); }
+.document[data-document-layout="wave"] .totals { background: color-mix(in srgb, var(--document-primary) 20%, white); }
+.document[data-document-layout="bloom"] .lineTable thead tr { background: color-mix(in srgb, var(--document-primary) 60%, white); }
+.document[data-document-layout="bloom"] .totals { background: color-mix(in srgb, var(--document-primary) 40%, white); }
 @media print {
   .document { border: 0; overflow: visible; }
   .lineTable thead { display: table-header-group; }

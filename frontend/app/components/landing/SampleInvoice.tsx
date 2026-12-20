@@ -14,9 +14,10 @@ const totals = calculateInvoiceTotals(items.map((item) => ({
   quantity: Number(item.quantity), unitPrice: Number(item.unitPrice), discount: 0, taxRate: 0,
 })), "None", null, "Exclusive");
 
-export function SampleInvoice({ variant = "classic" }: { variant?: "classic" | "modern" | "minimal" }) {
+// Zoomed out so amounts do not wrap mid-number in the narrow landing page cards.
+export function SampleInvoice({ variant = "studio" }: { variant?: string }) {
   return (
-    <div className="min-w-0 bg-paper">
+    <div className="min-w-0 bg-paper [zoom:0.75]">
       <InvoicePreview
         header={{ invoiceNumber: "INV-1042", issueDate: "2026-11-25", dueDate: "2026-12-25", reference: "" }}
         currency="AUD"
@@ -26,6 +27,7 @@ export function SampleInvoice({ variant = "classic" }: { variant?: "classic" | "
         lineItems={items}
         totals={totals}
         supportingContent={createEmptySupportingContent()}
+        templateCode={variant}
         templateCustomization={getDefaultCustomization(variant)}
         logo={null}
       />

@@ -34,12 +34,26 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
         const string ink = "#171717";
         const string rule = "#DED6CC";
         const string totalsSurface = "#F8F2EA";
-        var layout = request.TemplateCode is "studio" or "ledger" or "horizon" ? request.TemplateCode : "legacy";
+        var layout = request.TemplateCode is "studio" or "ledger" or "horizon"
+            or "bold" or "grid" or "bookends" or "masthead" or "margin" or "typewriter"
+            or "wave" or "heritage" or "orbit" or "bloom"
+            ? request.TemplateCode
+            : "legacy";
         var (defaultPrimary, defaultAccent, defaultHeader) = layout switch
         {
             "studio" => ("#CFE9E0", "#1C584A", "Plain"),
             "ledger" => ("#F1F2F3", "#303640", "Plain"),
             "horizon" => ("#DDE8F8", "#213E69", "Bordered"),
+            "bold" => ("#FBE9E2", "#B4391F", "Plain"),
+            "grid" => ("#2F5E9E", "#2F5E9E", "Plain"),
+            "bookends" => ("#3B6FB6", "#1F3F6E", "Banner"),
+            "masthead" => ("#E6E0F5", "#4B327A", "Plain"),
+            "margin" => ("#DFF1EC", "#0F6B5C", "Plain"),
+            "typewriter" => ("#EDEDED", "#171717", "Plain"),
+            "wave" => ("#9ED8F0", "#1673A6", "Plain"),
+            "heritage" => ("#FBF3DC", "#6B4E23", "Plain"),
+            "orbit" => ("#F2C14E", "#C8372D", "Plain"),
+            "bloom" => ("#FBD9E1", "#8E3B6A", "Plain"),
             _ => ("#0f172a", "#0f172a", "Banner"),
         };
         var customization = request.TemplateCustomization;
@@ -48,7 +62,13 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
         var headerStyle = customization?.HeaderStyle is "Banner" or "Bordered" or "Plain"
             ? customization.HeaderStyle
             : defaultHeader;
-        var fontFamily = MapFontFamily(customization?.Font ?? (layout == "studio" ? "Georgia, 'Times New Roman', serif" : null));
+        var fontFamily = MapFontFamily(customization?.Font ?? layout switch
+        {
+            "studio" or "heritage" => "Georgia, 'Times New Roman', serif",
+            "typewriter" => "'Courier New', monospace",
+            _ => null,
+        });
+        var art = DocumentArt.For(layout, primaryColor, accentColor);
         var title = request.DocumentTypeLabel.ToUpperInvariant();
         var number = string.IsNullOrWhiteSpace(request.InvoiceNumber) ? request.DocumentTypeLabel : request.InvoiceNumber;
 
@@ -69,7 +89,7 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                     }
                 }
 
-                IContainer Align(IContainer item) => alignRight ? item.AlignRight() : item;
+                IContainer Align(IContainer item) => layout == "heritage" ? item.AlignCenter() : alignRight ? item.AlignRight() : item;
                 Align(sender.Item()).Text("From").SemiBold();
                 Align(sender.Item()).Text(request.Seller);
             });
@@ -79,12 +99,20 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
         {
             content.Column(identity =>
             {
-                IContainer Align(IContainer item) => alignRight ? item.AlignRight() : item;
-                Align(identity.Item()).Text(title).SemiBold().FontSize(layout == "legacy" ? 10 : 26);
+                IContainer Align(IContainer item) => layout == "heritage" ? item.AlignCenter() : alignRight ? item.AlignRight() : item;
+                var textColor = layout == "masthead" ? ReadableTextOn(accentColor) : ink;
+                var titleText = Align(identity.Item())
+                    .Text(layout == "typewriter" ? title.ToLowerInvariant() : title)
+                    .FontSize(layout switch { "legacy" => 10, "bold" => 38, _ => 26 })
+                    .FontColor(layout is "bold" or "margin" or "wave" or "heritage" or "orbit" or "bloom" ? accentColor : textColor);
+                if (layout != "typewriter")
+                {
+                    titleText.SemiBold();
+                }
                 Align(identity.Item()).Text(number).SemiBold().FontSize(layout == "legacy" ? 22 : 13)
-                    .FontColor(layout == "legacy" ? accentColor : ink);
-                Align(identity.Item()).Text(request.Currency);
-                if (headerStyle == "Plain")
+                    .FontColor(layout == "legacy" ? accentColor : textColor);
+                Align(identity.Item()).Text(request.Currency).FontColor(textColor);
+                if (headerStyle == "Plain" && layout != "masthead")
                 {
                     Align(identity.Item()).PaddingTop(4).Width(28).Height(2).Background(accentColor);
                 }
@@ -97,9 +125,26 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
             page.Margin(36);
             page.DefaultTextStyle(style => style.FontFamily(fontFamily).FontSize(10).FontColor(ink));
 
+            if (art is not null)
+            {
+                page.MarginTop(36 + art.PadTop);
+                page.MarginBottom(36 + art.PadBottom);
+                page.Background().Svg(art.Svg);
+            }
+
             if (headerStyle == "Banner")
             {
                 page.Header().Height(12).Background(primaryColor);
+            }
+
+            if (layout == "bookends")
+            {
+                page.Footer().Height(12).Background(primaryColor);
+            }
+
+            if (layout == "margin")
+            {
+                page.Background().AlignLeft().Width(14).Background(accentColor);
             }
 
             page.Content().PaddingTop(16).Column(column =>
@@ -114,6 +159,20 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                         studio.Spacing(10);
                         ComposeIdentity(studio.Item(), alignRight: false);
                         ComposeSender(studio.Item());
+                    });
+                }
+                else if (layout is "masthead" or "margin" or "orbit" or "heritage")
+                {
+                    heading.Column(stacked =>
+                    {
+                        stacked.Spacing(10);
+                        var identity = stacked.Item();
+                        if (layout == "masthead")
+                        {
+                            identity = identity.Background(accentColor).Padding(16);
+                        }
+                        ComposeIdentity(identity, alignRight: false);
+                        ComposeSender(stacked.Item());
                     });
                 }
                 else
@@ -207,14 +266,28 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                     {
                         "studio" => cell.Background(Tint(primaryColor, 22)),
                         "ledger" => cell.BorderTop(1).BorderBottom(1).BorderColor(accentColor).Background(Tint(primaryColor, 7)),
-                        "horizon" => cell.Background(Tint(primaryColor, 14)),
+                        "horizon" or "bookends" => cell.Background(Tint(primaryColor, 14)),
+                        "bold" => cell.BorderTop(2).BorderBottom(2).BorderColor(accentColor),
+                        "grid" => cell.Border(0.75f).BorderColor(accentColor).Background(Tint(primaryColor, 16)),
+                        "masthead" => cell.Background(Tint(primaryColor, 55)),
+                        "margin" => cell.Background(Tint(primaryColor, 70)),
+                        "typewriter" => cell.Border(0.75f).BorderColor(accentColor),
+                        "wave" => cell.Background(Tint(primaryColor, 35)),
+                        "heritage" => cell.BorderTop(1).BorderBottom(1).BorderColor(accentColor),
+                        "orbit" => cell.BorderBottom(2).BorderColor(accentColor),
+                        "bloom" => cell.Background(Tint(primaryColor, 60)),
                         _ => cell.Background(totalsSurface),
                     };
                     return cell.PaddingHorizontal(6).PaddingVertical(layout == "ledger" ? 4 : 7);
                 }
 
                 IContainer TableBodyCell(IContainer cell) =>
-                    cell.BorderBottom(1).BorderColor(rule).PaddingHorizontal(6).PaddingVertical(layout == "ledger" ? 3 : 5);
+                    (layout switch
+                    {
+                        "grid" => cell.Border(0.75f).BorderColor(accentColor),
+                        "typewriter" => cell.BorderLeft(0.75f).BorderRight(0.75f).BorderBottom(0.75f).BorderColor(accentColor),
+                        _ => cell.BorderBottom(1).BorderColor(rule),
+                    }).PaddingHorizontal(6).PaddingVertical(layout == "ledger" ? 3 : 5);
 
                 var totalsBox = column.Item().PaddingTop(12);
                 totalsBox = layout == "horizon"
@@ -222,7 +295,12 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                     : totalsBox.AlignRight().MaxWidth(230);
                 totalsBox = layout switch
                 {
-                    "ledger" => totalsBox.Border(1).BorderColor(accentColor),
+                    "ledger" or "grid" or "typewriter" or "heritage" => totalsBox.Border(1).BorderColor(accentColor),
+                    "wave" => totalsBox.Background(Tint(primaryColor, 20)),
+                    "bloom" => totalsBox.Background(Tint(primaryColor, 40)),
+                    "bookends" => totalsBox.BorderTop(2).BorderBottom(2).BorderColor(accentColor),
+                    "masthead" => totalsBox.Background(Tint(primaryColor, 35)),
+                    "margin" => totalsBox.Background(Tint(primaryColor, 40)),
                     "studio" => totalsBox.Background(Tint(primaryColor, 14)),
                     "legacy" => totalsBox.Background(totalsSurface),
                     _ => totalsBox,
@@ -255,8 +333,14 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
                             var right = row.RelativeItem(2).AlignRight().Text(value);
                             if (emphasis)
                             {
-                                left.SemiBold().FontSize(13);
-                                right.SemiBold().FontSize(13);
+                                var size = layout is "bold" or "bookends" ? 16 : 13;
+                                left.SemiBold().FontSize(size);
+                                right.SemiBold().FontSize(size);
+                                if (layout == "bold")
+                                {
+                                    left.FontColor(accentColor);
+                                    right.FontColor(accentColor);
+                                }
                             }
                         });
                     }
@@ -302,6 +386,13 @@ public sealed class InvoicePdfDocument(InvoicePdfRequest request) : IDocument
 
     private static string SafeColor(string? value, string fallback) =>
         value is { Length: 7 } && value[0] == '#' && value.Skip(1).All(Uri.IsHexDigit) ? value : fallback;
+
+    // Same rule as readableTextOn in templateCustomization.ts.
+    private static string ReadableTextOn(string color)
+    {
+        int Channel(int start) => int.Parse(color.AsSpan(start, 2), System.Globalization.NumberStyles.HexNumber);
+        return (Channel(1) * 299 + Channel(3) * 587 + Channel(5) * 114) / 1000 > 150 ? "#171717" : "#FFFFFF";
+    }
 
     // Blend towards white, so customised colours never obscure text on a panel.
     private static string Tint(string color, int strength)

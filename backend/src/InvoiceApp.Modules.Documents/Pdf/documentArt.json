@@ -1,0 +1,54 @@
+{
+  "wave": {
+    "paper": null,
+    "padTop": 26,
+    "padBottom": 70,
+    "top": {
+      "height": 46,
+      "svg": "<path d=\"M0 0H595V18C480 46 390 6 270 20C160 33 80 44 0 24Z\" fill=\"{primary}\"/><path d=\"M0 0H595V8C470 34 380 2 250 12C140 21 70 30 0 12Z\" fill=\"{accent}\" opacity=\"0.85\"/>"
+    },
+    "bottom": {
+      "height": 100,
+      "svg": "<path d=\"M0 60C90 10 190 20 300 52C410 84 500 60 595 22V100H0Z\" fill=\"{primary}\"/><path d=\"M0 82C110 40 220 56 330 76C440 96 520 74 595 52V100H0Z\" fill=\"{accent}\" opacity=\"0.55\"/><path d=\"M0 94C140 68 260 100 390 90C480 83 540 76 595 80V100H0Z\" fill=\"{accent}\"/>"
+    }
+  },
+  "heritage": {
+    "paper": "{primary}",
+    "padTop": 44,
+    "padBottom": 34,
+    "top": {
+      "height": 70,
+      "svg": "<path d=\"M297 40 C270 18 232 22 214 40 C200 54 178 48 184 36 C189 28 200 34 196 40 M214 40 C180 24 120 34 80 40 C62 44 48 34 58 28 C68 24 74 36 66 36\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><g transform=\"translate(595 0) scale(-1 1)\"><path d=\"M297 40 C270 18 232 22 214 40 C200 54 178 48 184 36 C189 28 200 34 196 40 M214 40 C180 24 120 34 80 40 C62 44 48 34 58 28 C68 24 74 36 66 36\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><circle cx=\"297\" cy=\"40\" r=\"3.5\" fill=\"{accent}\"/>"
+    },
+    "bottom": {
+      "height": 56,
+      "svg": "<path d=\"M297 26 C270 48 232 44 214 26 C200 12 178 18 184 30 C189 38 200 32 196 26 M214 26 C180 42 120 32 80 26 C62 22 48 32 58 38 C68 42 74 30 66 30\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"1.4\" stroke-linecap=\"round\"/><g transform=\"translate(595 0) scale(-1 1)\"><path d=\"M297 26 C270 48 232 44 214 26 C200 12 178 18 184 30 C189 38 200 32 196 26 M214 26 C180 42 120 32 80 26 C62 22 48 32 58 38 C68 42 74 30 66 30\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"1.4\" stroke-linecap=\"round\"/></g><circle cx=\"297\" cy=\"26\" r=\"3.5\" fill=\"{accent}\"/>"
+    }
+  },
+  "orbit": {
+    "paper": null,
+    "padTop": 0,
+    "padBottom": 44,
+    "top": {
+      "height": 170,
+      "svg": "<circle cx=\"545\" cy=\"40\" r=\"118\" fill=\"none\" stroke=\"{primary}\" stroke-width=\"2\"/><circle cx=\"545\" cy=\"40\" r=\"96\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"14\" opacity=\"0.9\"/><circle cx=\"545\" cy=\"40\" r=\"70\" fill=\"{primary}\"/><circle cx=\"545\" cy=\"40\" r=\"42\" fill=\"{accent}\"/><circle cx=\"428\" cy=\"92\" r=\"9\" fill=\"{accent}\" opacity=\"0.6\"/><circle cx=\"452\" cy=\"132\" r=\"5\" fill=\"{primary}\"/>"
+    },
+    "bottom": {
+      "height": 84,
+      "svg": "<circle cx=\"30\" cy=\"84\" r=\"58\" fill=\"none\" stroke=\"{accent}\" stroke-width=\"10\" opacity=\"0.9\"/><circle cx=\"92\" cy=\"84\" r=\"36\" fill=\"none\" stroke=\"{primary}\" stroke-width=\"9\"/><circle cx=\"140\" cy=\"84\" r=\"20\" fill=\"{accent}\" opacity=\"0.55\"/>"
+    }
+  },
+  "bloom": {
+    "paper": null,
+    "padTop": 34,
+    "padBottom": 52,
+    "top": {
+      "height": 110,
+      "svg": "<circle cx=\"18\" cy=\"6\" r=\"70\" fill=\"{primary}\" opacity=\"0.9\"/><circle cx=\"84\" cy=\"-8\" r=\"48\" fill=\"{accent}\" opacity=\"0.22\"/><circle cx=\"8\" cy=\"66\" r=\"30\" fill=\"{accent}\" opacity=\"0.18\"/>"
+    },
+    "bottom": {
+      "height": 110,
+      "svg": "<circle cx=\"560\" cy=\"112\" r=\"86\" fill=\"{primary}\" opacity=\"0.9\"/><circle cx=\"486\" cy=\"128\" r=\"60\" fill=\"{accent}\" opacity=\"0.22\"/><circle cx=\"592\" cy=\"44\" r=\"32\" fill=\"{accent}\" opacity=\"0.3\"/>"
+    }
+  }
+}
